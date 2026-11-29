@@ -18,6 +18,7 @@ import pytest
 from scipy.optimize import differential_evolution
 
 import enoppy.paper_based.rwco_2020 as rwco
+from tests.paper_based._rwco_support import make_problem, penalized_objective
 
 #: rc -> warm-start point taken from the engineering literature (never f_global,
 #: which is only an objective value). Clipped into bounds before use.
@@ -50,21 +51,6 @@ REL_TOL_OVERRIDE = {
 }
 
 
-def _penalized(problem: object) -> callable:
-    """Return a quadratic-penalty scalar objective over the bounded box."""
-
-    def penalty(x: np.ndarray) -> float:
-        x = np.asarray(x, dtype=float)
-        objs = np.asarray(problem.get_objs(x), dtype=float).ravel()
-        cons = np.asarray(problem.get_cons(x), dtype=float).ravel()
-        if not np.all(np.isfinite(objs)) or not np.all(np.isfinite(cons)):
-            return 1e30
-        violation = float(np.sum(np.clip(cons, 0.0, None)))
-        return float(objs[0]) + 1e10 * violation * violation
-
-    return penalty
-
-
 @pytest.mark.slow
 @pytest.mark.parametrize("rc", sorted(WARM_STARTS))
 def test_optimum_matches_published_value(rc: str) -> None:
@@ -72,7 +58,7 @@ def test_optimum_matches_published_value(rc: str) -> None:
     tol = REL_TOL_OVERRIDE.get(rc, REL_TOL)
     if tol is None:  # discrete lattice problem; see REL_TOL_OVERRIDE
         return
-    problem = getattr(rwco, rc)()
+    problem = make_problem(rc)
     lb, ub = problem.lb, problem.ub
     warm = np.clip(np.asarray(WARM_STARTS[rc], dtype=float), lb, ub)
     rng = np.random.default_rng(2)
@@ -81,7 +67,7 @@ def test_optimum_matches_published_value(rc: str) -> None:
     init = np.clip(np.vstack([warm, warm + 0.05 * (ub - lb) * rng.standard_normal((7, problem.n_dims))]), lb, ub)
 
     result = differential_evolution(
-        _penalized(problem),
+        penalized_objective(problem),
         list(zip(lb, ub, strict=True)),
         seed=1,
         maxiter=800,
