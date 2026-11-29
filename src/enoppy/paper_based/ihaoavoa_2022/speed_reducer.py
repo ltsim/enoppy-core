@@ -44,11 +44,7 @@ class SpeedReducerProblem(Engineer):
             + 7.4777 * (x[5] ** 3 + x[6] ** 3)
             + 0.7854 * (x[3] * x[5] ** 2 + x[4] * x[6] ** 2)
         )
-        return np.array(
-            [
-                f1,
-            ]
-        )
+        return np.array([f1])
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""

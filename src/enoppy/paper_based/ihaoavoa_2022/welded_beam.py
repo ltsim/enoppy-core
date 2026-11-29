@@ -39,11 +39,7 @@ class WeldedBeamProblem(Engineer):
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 1.10471 * x[0] ** 2 * x[1] + 0.04811 * x[2] * x[3] * (14 + x[1])
-        return np.array(
-            [
-                f1,
-            ]
-        )
+        return np.array([f1])
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""

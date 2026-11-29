@@ -26,11 +26,7 @@ class TensionCompressionSpringProblem(Engineer):
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (x[2] + 2) * x[1] * x[0] ** 2
-        return np.array(
-            [
-                f1,
-            ]
-        )
+        return np.array([f1])
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""

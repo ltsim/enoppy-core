@@ -44,11 +44,7 @@ class RollingElementBearingProblem(Engineer):
         t1 = 37.91 * (1 + (1.04 * ((1 - gama) / (1 + gama)) ** 1.72 * (x[3] / x[4] * (2 * x[4] - 1) / (2 * x[3] - 1)) ** 0.41) ** (10.0 / 3)) ** (-0.3)
         fc = t1 * (gama**0.3 * (1 - gama) ** 1.39 / ((1 + gama) ** (1.0 / 3))) * (2 * x[3] / (2 * x[3] - 1)) ** 0.41
         f1 = fc * x[2] ** (2.0 / 3) * x[1] ** 1.8 if x[1] <= 25.4 else 3.647 * fc * x[2] ** (2.0 / 3) * x[1] ** 1.4
-        return np.array(
-            [
-                f1,
-            ]
-        )
+        return np.array([f1])
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""

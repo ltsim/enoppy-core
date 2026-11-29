@@ -26,20 +26,12 @@ class CantileverBeamProblem(Engineer):
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 0.6224 * np.sum(x)
-        return np.array(
-            [
-                f1,
-            ]
-        )
+        return np.array([f1])
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 61 / x[0] ** 3 + 27 / x[1] ** 3 + 19 / x[2] ** 3 + 7 / x[3] ** 3 + 1 / x[4] ** 3
-        return np.array(
-            [
-                g1,
-            ]
-        )
+        return np.array([g1])
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
