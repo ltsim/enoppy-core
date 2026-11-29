@@ -46,7 +46,8 @@ so you can jump straight to what you need.
 
     ---
 
-    Real-world constrained optimization problems from the RWCO 2020 test suite.
+    Real-world constrained optimization problems from the RWCO 2020 test suite —
+    all 57 CEC2020 benchmarks, importable as `RC01` … `RC57`.
 
 </div>
 

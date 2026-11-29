@@ -4,6 +4,35 @@ Every problem in enoppy shares the same `Engineer` interface. You pick a
 problem class (see the [API reference](api/index.md)), instantiate it, and
 evaluate candidate solutions.
 
+## 0. The 57 CEC2020 real-world problems
+
+The RWCO 2020 suite is the IEEE CEC2020 competition benchmark: 57 constrained
+real-world problems, each reachable by its canonical code.
+
+```python
+from enoppy.paper_based.rwco_2020 import RC01, RC34, RC57
+
+problem = RC01()  # Heat Exchanger Network Design (case 1)
+print(problem.name)  # official problem name
+print(problem.n_dims)  # 9 decision variables
+print(problem.n_cons)  # 8 constraints
+print(problem.f_global)  # best-known objective value from the paper
+
+x0 = problem.create_solution()
+fitness = problem.evaluate(x0)
+```
+
+The areas map to these ranges: industrial chemical processes RC01–RC07, process
+synthesis and design RC08–RC14, mechanical engineering RC15–RC33, power systems
+RC34–RC44, power electronics RC45–RC50, livestock feed ration RC51–RC57. Each
+area lives in its own module inside `enoppy.paper_based.rwco_2020`, so you can
+also import the descriptive name (`BlendingPoolingSeparationProblem`).
+
+Constraints follow the competition convention: `g(x) <= 0` is feasible, and an
+equality `h(x) = 0` is folded into `|h(x)| - 1e-4 <= 0`. Integer variables are
+rounded inside the evaluator, exactly like the official MATLAB code, so passing
+a continuous vector still gives the black-box value.
+
 ## 1. Get a problem and evaluate it
 
 ```python

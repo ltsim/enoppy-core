@@ -19,7 +19,7 @@
 This library is a fork of the [ENOPPY (ENgineering Optimization Problems in PYthon)](https://github.com/thieu1995/enoppy) library, which was originally the largest Python library for real-world engineering optimization problems. It was refactored to work with the latest versions of Python and NumPy. It contains all the real-world engineering problems from CEC competitions and research papers.
 
 * **Free software:** GNU General Public License (GPL) V3 license
-* **Total problems:** more than 50 problems
+* **Total problems:** 82 problems (57 from the CEC2020 RWCO suite, 25 from other papers)
 * **Documentation:** https://ltsim.github.io/enoppy-core/
 
 ## Installation
@@ -54,7 +54,27 @@ $ python
 
 This is a minimal usage example of the enoppy library.
 
-1) Get a problem and evaluate it:
+1) Get one of the 57 CEC2020 real-world problems by its benchmark code:
+
+```python
+import numpy as np
+
+from enoppy.paper_based.rwco_2020 import RC01, RC34, RC57
+
+problem = RC01()  # Heat Exchanger Network Design (case 1)
+print(problem.name, problem.n_dims, problem.n_cons, problem.f_global)
+
+x0 = np.asarray(problem.create_solution(), dtype=float)
+print(problem.get_objs(x0))  # objectives
+print(problem.get_cons(x0))  # g(x) <= 0, equalities folded as |h| - 1e-4
+print(problem.evaluate(x0))  # penalized fitness
+```
+
+Every problem is also importable under its descriptive class name
+(`HeatExchangerNetworkDesignCase1Problem`), grouped by area inside
+`enoppy.paper_based.rwco_2020`.
+
+2) Get a problem from another paper and evaluate it:
 
 ```python
 from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
@@ -77,11 +97,12 @@ print("Get the constraint values of x0: ", srp_prob.get_cons(x0))
 print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
 ```
 
-2) Design your own penalty function:
+3) Design your own penalty function:
 
 ```python
 import numpy as np
 from enoppy.paper_based.moeosma_2023 import HTBP
+
 # HTBP = HydrostaticThrustBearingProblem
 
 

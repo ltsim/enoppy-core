@@ -10,7 +10,7 @@ The problems implemented in this library come from the following publications.
 
 * **pdo 2022**: [@ezugwu-2022] — *Prairie dog optimization algorithm.*
 
-* **rwco 2020**: [@kumar-2020] — *A test-suite of non-convex constrained optimization problems from the real-world and some baseline results.*
+* **rwco 2020**: [@kumar-2020] — *A test-suite of non-convex constrained optimization problems from the real-world and some baseline results.* All **57** problems (RC01–RC57) are implemented, ported from the official competition evaluator [@suganthan-2020-rwco-code] under the published rules [@kumar-2020-cec2020-guidelines].
 
 The full bibliography is maintained in [`references.bib`](https://github.com/ltsim/enoppy-core/blob/main/references.bib).
 

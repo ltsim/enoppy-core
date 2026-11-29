@@ -7,6 +7,11 @@
 + Migrate GitHub Actions workflows to `uv` and add a docs (GitHub Pages) workflow
 + Move documentation to MkDocs with the Material theme, `mkdocstrings` API reference, and `.bib` citations via `mkdocs-bibtex`
 + Refactor `README.md` and remove the legacy Sphinx/ReadTheDocs configuration
++ Complete the RWCO 2020 test suite: all **57** CEC2020 problems are now implemented (`RC01`–`RC57`), ported from the official competition evaluator
++ Restructure `enoppy.paper_based.rwco_2020` as a package split by engineering area, with canonical `RCnn` aliases and an explicit `__all__`
++ Fix pre-existing RWCO deviations from the official benchmark: RC01/RC02 heat-exchanger formulas, the RC06/RC07 problem swap, RC11 dimensions, RC13 indices, RC14 constraint grouping, RC20 truss constraint, and the RC22–RC24 crashes
++ Ship the official CEC2020 input tables inside the package and load them through `importlib.resources`
++ Add golden-value regression tests against the pre-refactor behaviour plus structural checks for all 57 problems
 
 ---------------------------------------------------------------------
 

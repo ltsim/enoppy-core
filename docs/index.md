@@ -23,10 +23,11 @@ hide:
 
 <div class="grid cards" markdown>
 
--   :material-engine: **50+ engineering problems**
+-   :material-engine: **82 engineering problems**
 
     Real-world design problems from CEC competitions and research papers,
-    from speed reducers to heat exchanger networks.
+    including the complete 57-problem IEEE CEC2020 real-world constrained
+    suite (RC01–RC57), from speed reducers to heat exchanger networks.
 
 -   :material-file-document-outline: **Faithful to the papers**
 
