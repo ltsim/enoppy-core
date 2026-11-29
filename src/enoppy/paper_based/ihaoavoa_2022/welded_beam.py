@@ -29,7 +29,7 @@ class WeldedBeamProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=7, bounds=[(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=4, n_objs=1, n_cons=7, bounds=[(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.L = 14
         self.E = 30 * 10**6
         self.G = 12 * 10**6

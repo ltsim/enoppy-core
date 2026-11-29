@@ -63,7 +63,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
             n_eq_cons=8,
             n_ineq_cons=0,
             bounds=np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[1]
@@ -177,7 +177,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
                     (100.0, 400.0),
                 ]
             ),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[2]
@@ -278,7 +278,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
             n_eq_cons=0,
             n_ineq_cons=14,
             bounds=np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[3]
@@ -390,7 +390,7 @@ class ReactorNetworkDesignProblem(Engineer):
             n_eq_cons=4,
             n_ineq_cons=1,
             bounds=np.array([(0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (1e-05, 16.0), (1e-05, 16.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[4]
@@ -502,7 +502,7 @@ class HaverlyPoolingProblem(Engineer):
             n_eq_cons=4,
             n_ineq_cons=2,
             bounds=np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[5]
@@ -613,7 +613,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         """Initialize RC06 with D=38, thirty-two equalities and Cal_par bounds."""
         ub = [90, 150, 90, 150, 90, 90, 150, 90, 90, 90, 150, 150, 90, 90, 150, 90, 150, 90, 150, 90, 1, 1.2, 1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 0.5, 1.2, 0.5, 1.2, 1.2, 0.5, 1.2, 1.2]
         super().__init__(
-            n_dims=38, n_objs=1, n_cons=(RC_META[6][2]), n_eq_cons=32, n_ineq_cons=0, bounds=np.array([(0.0, float(hi)) for hi in ub]), epsilon=10 ** (-4), f_penalty=f_penalty
+            n_dims=38, n_objs=1, n_cons=(RC_META[6][2]), n_eq_cons=32, n_ineq_cons=0, bounds=np.array([(0.0, float(hi)) for hi in ub]), epsilon=1e-4, f_penalty=f_penalty
         )
         self.f_global = F_GLOBAL[6]
 
@@ -742,7 +742,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         ub[[1, 2, 4, 12, 13, 14]] = 90.0
         ub[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
         self.c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
-        super().__init__(n_dims=48, n_objs=1, n_cons=(RC_META[7][2]), n_eq_cons=38, n_ineq_cons=0, bounds=np.column_stack([lb, ub]), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=48, n_objs=1, n_cons=(RC_META[7][2]), n_eq_cons=38, n_ineq_cons=0, bounds=np.column_stack([lb, ub]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[7]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:

@@ -27,7 +27,7 @@ class TubularColumnProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=2, n_objs=1, n_cons=6, bounds=[(2.0, 14.0), (0.2, 0.8)], f_penalty=f_penalty)
+        super().__init__(n_dims=2, n_objs=1, n_cons=6, bounds=[(2.0, 14.0), (0.2, 0.8)], epsilon=1e-4, f_penalty=f_penalty)
         self.xichma_y = 450
         self.E = 0.65 * 10**6
         self.P = 2300

@@ -30,7 +30,7 @@ class CompressionSpringProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=3, n_objs=1, n_cons=4, bounds=[(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=3, n_objs=1, n_cons=4, bounds=[(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)], epsilon=1e-4, f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

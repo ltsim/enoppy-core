@@ -47,7 +47,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=11,
             bounds=np.array([(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5, 5.5)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[15]
@@ -103,7 +103,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=14, n_objs=1, n_cons=15, n_eq_cons=-1, n_ineq_cons=15, bounds=np.array([(0.001, 5.0)] * 14), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=14, n_objs=1, n_cons=15, n_eq_cons=-1, n_ineq_cons=15, bounds=np.array([(0.001, 5.0)] * 14), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[16]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -176,9 +176,7 @@ class TensionCompressionSpringDesignProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=3, n_objs=1, n_cons=4, n_eq_cons=-1, n_ineq_cons=4, bounds=np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)]), epsilon=10 ** (-4), f_penalty=f_penalty
-        )
+        super().__init__(n_dims=3, n_objs=1, n_cons=4, n_eq_cons=-1, n_ineq_cons=4, bounds=np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[17]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -231,7 +229,7 @@ class PressureVesselDesignProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=4,
             bounds=np.array([(0.51, 99.49), (0.51, 99.49), (10.0, 200), (10.0, 200)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[18]
@@ -295,7 +293,7 @@ class WeldedBeamDesignProblem(Engineer):
         self.T_max = 13600
         self.sigma_max = 30000
         super().__init__(
-            n_dims=4, n_objs=1, n_cons=5, n_eq_cons=-1, n_ineq_cons=5, bounds=np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)]), epsilon=10 ** (-4), f_penalty=f_penalty
+            n_dims=4, n_objs=1, n_cons=5, n_eq_cons=-1, n_ineq_cons=5, bounds=np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)]), epsilon=1e-4, f_penalty=f_penalty
         )
         self.f_global = F_GLOBAL[19]
 
@@ -351,7 +349,7 @@ class ThreeBarTrussDesignProblem(Engineer):
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.PP = 2
         self.xichma = 2
-        super().__init__(n_dims=2, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(0.0, 1.0), (0.0, 1.0)]), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=2, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(0.0, 1.0), (0.0, 1.0)]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[20]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -416,7 +414,7 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=8,
             bounds=np.array([(60, 80.99), (90, 110.99), (1, 3.99), (0, 1000.99), (2, 9.99)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[21]
@@ -492,7 +490,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
             n_eq_cons=1,
             n_ineq_cons=10,
             bounds=np.array([(16.51, 96.49), (13.51, 54.49), (13.51, 51.49), (16.51, 46.49), (13.51, 51.49), (47.51, 124.49), (0.51, 3.49), (0.51, 6.49), (0.51, 6.49)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[22]
@@ -597,7 +595,7 @@ class StepConePulleyProblem(Engineer):
             n_eq_cons=3,
             n_ineq_cons=8,
             bounds=np.array([(0, 60.0), (0, 60.0), (0, 90.0), (0, 90.0), (0, 90.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[23]
@@ -683,7 +681,7 @@ class RobotGripperProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=7,
             bounds=np.array([(10, 150), (10, 150), (100, 200), (0, 50), (10, 150), (100, 300), (1, 3.14)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[24]
@@ -758,7 +756,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
         self.gg = 386.4
         self.N = 750
         super().__init__(
-            n_dims=4, n_objs=1, n_cons=7, n_eq_cons=-1, n_ineq_cons=7, bounds=np.array([(1, 16), (1, 16), (1e-06, 16 * 1e-06), (1, 16)]), epsilon=10 ** (-4), f_penalty=f_penalty
+            n_dims=4, n_objs=1, n_cons=7, n_eq_cons=-1, n_ineq_cons=7, bounds=np.array([(1, 16), (1, 16), (1e-06, 16 * 1e-06), (1, 16)]), epsilon=1e-4, f_penalty=f_penalty
         )
         self.f_global = F_GLOBAL[25]
 
@@ -850,7 +848,7 @@ class FourStageGearBoxProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=86,
             bounds=np.array([(6.51, 76.49)] * 8 + [(0.51, 4.49)] * 4 + [(0.51, 9.49)] * 10),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[26]
@@ -1022,7 +1020,7 @@ class TenBarTrussDesignProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=10, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(6.45e-05, 0.005)] * 10), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=10, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(6.45e-05, 0.005)] * 10), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[27]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1071,7 +1069,7 @@ class RollingElementBearingProblem(Engineer):
             n_eq_cons=-1,
             n_ineq_cons=9,
             bounds=np.array([(125, 150), (10.5, 31.5), (4.51, 50.49), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[28]
@@ -1153,9 +1151,7 @@ class GasTransmissionCompressorDesignProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=4, n_objs=1, n_cons=1, n_eq_cons=-1, n_ineq_cons=1, bounds=np.array([(20, 50), (1, 10), (20, 50), (0.1, 60)]), epsilon=10 ** (-4), f_penalty=f_penalty
-        )
+        super().__init__(n_dims=4, n_objs=1, n_cons=1, n_eq_cons=-1, n_ineq_cons=1, bounds=np.array([(20, 50), (1, 10), (20, 50), (0.1, 60)]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[29]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1245,9 +1241,7 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=3, n_objs=1, n_cons=8, n_eq_cons=-1, n_ineq_cons=8, bounds=np.array([(0.51, 70.49), (0.6, 3.0), (0.51, 42.49)]), epsilon=10 ** (-4), f_penalty=f_penalty
-        )
+        super().__init__(n_dims=3, n_objs=1, n_cons=8, n_eq_cons=-1, n_ineq_cons=8, bounds=np.array([(0.51, 70.49), (0.6, 3.0), (0.51, 42.49)]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[30]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
@@ -1321,7 +1315,7 @@ class GearTrainDesignProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=4, n_objs=1, n_cons=2, n_eq_cons=1, n_ineq_cons=1, bounds=np.array([(12.0, 60.0)] * 4), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=4, n_objs=1, n_cons=2, n_eq_cons=1, n_ineq_cons=1, bounds=np.array([(12.0, 60.0)] * 4), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[31]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1364,7 +1358,7 @@ class HimmelblauConstrainedProblem(Engineer):
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(
-            n_dims=5, n_objs=1, n_cons=6, n_eq_cons=-1, n_ineq_cons=6, bounds=np.array([(78, 102), (33, 45), (27, 45), (27, 45), (27, 45)]), epsilon=10 ** (-4), f_penalty=f_penalty
+            n_dims=5, n_objs=1, n_cons=6, n_eq_cons=-1, n_ineq_cons=6, bounds=np.array([(78, 102), (33, 45), (27, 45), (27, 45), (27, 45)]), epsilon=1e-4, f_penalty=f_penalty
         )
         self.f_global = F_GLOBAL[32]
 
@@ -1499,7 +1493,7 @@ class TopologyOptimizationProblem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=30, n_objs=1, n_cons=30, n_eq_cons=-1, n_ineq_cons=30, bounds=np.array([(0.001, 1.0)] * 30), epsilon=10 ** (-4), f_penalty=f_penalty)
+        super().__init__(n_dims=30, n_objs=1, n_cons=30, n_eq_cons=-1, n_ineq_cons=30, bounds=np.array([(0.001, 1.0)] * 30), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[33]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:

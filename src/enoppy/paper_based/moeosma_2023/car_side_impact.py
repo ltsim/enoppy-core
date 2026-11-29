@@ -27,7 +27,9 @@ class CarSideImpactProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=7, n_objs=3, n_cons=10, bounds=[(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)], f_penalty=f_penalty)
+        super().__init__(
+            n_dims=7, n_objs=3, n_cons=10, bounds=[(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)], epsilon=1e-4, f_penalty=f_penalty
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

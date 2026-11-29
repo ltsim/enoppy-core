@@ -32,7 +32,7 @@ class SpringProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=3, n_objs=2, n_cons=8, bounds=[(0, 41.99), (1.0, 30.0), (1, 32)], f_penalty=f_penalty)
+        super().__init__(n_dims=3, n_objs=2, n_cons=8, bounds=[(0, 41.99), (1.0, 30.0), (1, 32)], epsilon=1e-4, f_penalty=f_penalty)
         self.x0 = [
             0.009,
             0.0095,

@@ -200,7 +200,7 @@ class _LivestockFeedRationProblem(Engineer):
             n_eq_cons=(1 if self.beef else 6),
             n_ineq_cons=(14 if self.beef else 1),
             bounds=(np.array([(0.0, 10.0)] * self.dims)),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[self.rc]

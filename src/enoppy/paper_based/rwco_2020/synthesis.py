@@ -83,9 +83,7 @@ class ProcessSynthesis01Problem(Engineer):
         epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC08 with D=2, two inequalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=2, n_objs=1, n_cons=(RC_META[8][2]), n_eq_cons=0, n_ineq_cons=2, bounds=np.array([(0.0, 1.6), (-0.51, 1.49)]), epsilon=10 ** (-4), f_penalty=f_penalty
-        )
+        super().__init__(n_dims=2, n_objs=1, n_cons=(RC_META[8][2]), n_eq_cons=0, n_ineq_cons=2, bounds=np.array([(0.0, 1.6), (-0.51, 1.49)]), epsilon=1e-4, f_penalty=f_penalty)
         self.f_global = F_GLOBAL[8]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
@@ -214,7 +212,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
             n_eq_cons=1,
             n_ineq_cons=1,
             bounds=np.array([(0.5, 1.4), (0.5, 1.4), (-0.51, 1.49)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[9]
@@ -360,7 +358,7 @@ class ProcessFlowSheetingProblem(Engineer):
             n_eq_cons=0,
             n_ineq_cons=3,
             bounds=np.array([(0.2, 1.0), (-2.22554, -1.0), (-0.51, 1.49)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[10]
@@ -501,7 +499,7 @@ class TwoReactorProblem(Engineer):
             n_eq_cons=4,
             n_ineq_cons=4,
             bounds=np.array([(0.0, 20.0), (0.0, 20.0), (0.0, 10.0), (0.0, 10.0), (-0.51, 1.49), (-0.51, 1.49), (0.0, 40.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[11]
@@ -679,7 +677,7 @@ class ProcessSynthesis02Problem(Engineer):
             n_eq_cons=0,
             n_ineq_cons=9,
             bounds=np.array([(0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[12]
@@ -831,7 +829,7 @@ class ProcessDesignProblem(Engineer):
             n_eq_cons=0,
             n_ineq_cons=3,
             bounds=np.array([(27.0, 45.0), (27.0, 45.0), (27.0, 45.0), (77.51, 102.49), (32.51, 45.49)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[13]
@@ -983,7 +981,7 @@ class MultiProductBatchPlantProblem(Engineer):
             n_eq_cons=0,
             n_ineq_cons=10,
             bounds=np.array([(0.51, 3.49), (0.51, 3.49), (0.51, 3.49), (250.0, 2500.0), (250.0, 2500.0), (250.0, 2500.0), (6.0, 20.0), (4.0, 16.0), (40.0, 700.0), (10.0, 450.0)]),
-            epsilon=10 ** (-4),
+            epsilon=1e-4,
             f_penalty=f_penalty,
         )
         self.f_global = F_GLOBAL[14]

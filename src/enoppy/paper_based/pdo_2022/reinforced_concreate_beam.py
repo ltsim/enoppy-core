@@ -29,7 +29,7 @@ class ReinforcedConcreateBeamProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=3, n_objs=1, n_cons=2, bounds=[(0.0, 10.99), (28.0, 40.99), (5.0, 10.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=3, n_objs=1, n_cons=2, bounds=[(0.0, 10.99), (28.0, 40.99), (5.0, 10.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.x0 = [6.0, 6.16, 6.32, 6.6, 7.0, 7.11, 7.2, 7.8, 7.9, 8.0, 8.4]
         self.le = LabelEncoder()
         self.le.fit(self.x0)

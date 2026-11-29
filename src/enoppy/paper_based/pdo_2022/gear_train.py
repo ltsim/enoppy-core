@@ -27,7 +27,7 @@ class GearTrainProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=0, bounds=[(12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99)], f_penalty=f_penalty)
+        super().__init__(n_dims=4, n_objs=1, n_cons=0, bounds=[(12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99)], epsilon=1e-4, f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

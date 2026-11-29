@@ -23,7 +23,7 @@ class PistonLeverProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=4, bounds=[(0.05, 500), (0.05, 500.0), (0.05, 120.0), (0.05, 500.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=4, n_objs=1, n_cons=4, bounds=[(0.05, 500), (0.05, 500.0), (0.05, 120.0), (0.05, 500.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.L = 240
         self.M_max = 1.8 * 10**6
         self.P = 1500

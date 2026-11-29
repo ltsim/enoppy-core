@@ -27,7 +27,7 @@ class ThreeBarTrussProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=2, n_objs=1, n_cons=3, bounds=[(0.0, 1.0), (0.0, 1.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=2, n_objs=1, n_cons=3, bounds=[(0.0, 1.0), (0.0, 1.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.L = 100
         self.P = 2
         self.xichma = 2

@@ -28,7 +28,9 @@ class SpeedReducerProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=7, n_objs=2, n_cons=11, bounds=[(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)], f_penalty=f_penalty)
+        super().__init__(
+            n_dims=7, n_objs=2, n_cons=11, bounds=[(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)], epsilon=1e-4, f_penalty=f_penalty
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

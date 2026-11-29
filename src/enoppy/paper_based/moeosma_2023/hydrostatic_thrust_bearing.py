@@ -23,7 +23,7 @@ class HydrostaticThrustBearingProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=4, n_objs=2, n_cons=7, bounds=[(1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)], f_penalty=f_penalty)
+        super().__init__(n_dims=4, n_objs=2, n_cons=7, bounds=[(1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.gamma = 0.0307
         self.g = 386.4
         self.N = 750

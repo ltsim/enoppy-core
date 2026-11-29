@@ -27,7 +27,7 @@ class BulkCarriersProblem(Engineer):
         *,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
-        super().__init__(n_dims=6, n_objs=3, n_cons=9, bounds=[(150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)], f_penalty=f_penalty)
+        super().__init__(n_dims=6, n_objs=3, n_cons=9, bounds=[(150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)], epsilon=1e-4, f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
