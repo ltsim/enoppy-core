@@ -277,7 +277,7 @@ This project uses `uv` with a `src/` layout:
 
 ```sh
 uv sync --extra dev --extra docs   # project + dev + docs dependencies
-uv run pytest                      # 499 tests: structure, golden values, optima
+uv run pytest                      # 707 tests: structure, golden values, optima, baselines
 uv run ruff check .                # lint
 uv run ruff format --check .       # formatting (CI enforces it)
 uv run mypy --config-file pyproject.toml
@@ -289,6 +289,11 @@ official evaluator, golden values from the pre-refactor module, and independent
 global re-solves that must reproduce the published optima. See
 [`tests/paper_based/`](tests/paper_based/) and
 [`docs/api/rwco_2020.md`](docs/api/rwco_2020.md).
+
+The other 25 problems have recorded baselines in `tests/fixtures/<module>/`
+(refresh with `uv run pytest --update-baseline` and review the diff). Baselines
+catch drift, not wrong formulas; see the
+[formulation notes](docs/formulations.md) for what has been checked.
 
 ## References and citation
 

@@ -1,6 +1,6 @@
 # ihaoavoa 2022
 
-Engineering problems from the *IHAOAVOA* paper ([@unknown-author-no-date]).
+Engineering problems from the *IHAOAVOA* paper ([@xiao-2022]).
 
 ## Classes
 
