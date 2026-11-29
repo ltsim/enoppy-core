@@ -44,24 +44,6 @@ from ._matlab_helpers import ybus
 
 
 @functools.cache
-def _table(name: str) -> np.ndarray:
-    """Load one power-system input table lazily and cache it.
-
-    Parameters
-    ----------
-    name : str
-        File name inside the package ``data`` directory, e.g.
-        ``"FunctionPS2_G.csv"``.
-
-    Returns
-    -------
-    np.ndarray
-        The table exactly as MATLAB's ``load`` would return it.
-    """
-    return load_data(name)
-
-
-@functools.cache
 def _admittance(prefix: str) -> np.ndarray:
     """Return the bus admittance matrix ``Y = G + 1j*B`` of one network table.
 
@@ -76,7 +58,7 @@ def _admittance(prefix: str) -> np.ndarray:
     np.ndarray
         Complex ``n_buses x n_buses`` admittance matrix.
     """
-    return _table(f"{prefix}_G.csv") + 1j * _table(f"{prefix}_B.csv")
+    return load_data(f"{prefix}_G.csv") + 1j * load_data(f"{prefix}_B.csv")
 
 
 #: Distribution buses hosting the five DG units / capacitors of the 38-bus network.
@@ -192,7 +174,7 @@ def _load_table(kind: str) -> np.ndarray:
     np.ndarray
         The ``38 x 6`` table ``FunctionPS2_P.csv`` or ``FunctionPS2_Q.csv``.
     """
-    return _table(f"FunctionPS2_{kind}.csv")
+    return load_data(f"FunctionPS2_{kind}.csv")
 
 
 def _voltage_load(V: np.ndarray, table: np.ndarray) -> np.ndarray:
@@ -263,24 +245,6 @@ def _dg_schedules(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np
     return V, _admittance("FunctionPS2") @ V, Psp, Qsp
 
 
-def _slice(vector: np.ndarray, start: int) -> np.ndarray:
-    """Drop the leading entries MATLAB excludes from ``h`` (the slack bus rows).
-
-    Parameters
-    ----------
-    vector : np.ndarray
-        Full bus vector.
-    start : int
-        Zero-based index of the first retained entry.
-
-    Returns
-    -------
-    np.ndarray
-        ``vector[start:]``.
-    """
-    return np.asarray(vector)[start:]
-
-
 def _stack_equalities(*parts: np.ndarray) -> np.ndarray:
     """Concatenate the equality blocks in the order MATLAB stacks them."""
     return np.concatenate([np.asarray(p, dtype=float).ravel() for p in parts])
@@ -319,18 +283,6 @@ def _power_mismatch_squares(V: np.ndarray, curr: np.ndarray, Psp: np.ndarray, Qs
     return float(np.sum(delP**2) + np.sum(delQ**2))
 
 
-@functools.cache
-def _microgrid_lines() -> np.ndarray:
-    """Return the microgrid line table ``FunctionPS14_linedata.csv``.
-
-    Returns
-    -------
-    np.ndarray
-        The ``37 x 6`` line data used by MATLAB's ``L``.
-    """
-    return _table("FunctionPS14_linedata.csv")
-
-
 def _microgrid_admittance(w: float) -> np.ndarray:
     """Build the islanded-microgrid admittance matrix ``ybus(linedata, w)``.
 
@@ -344,7 +296,7 @@ def _microgrid_admittance(w: float) -> np.ndarray:
     np.ndarray
         Complex ``38 x 38`` admittance matrix.
     """
-    return ybus(_microgrid_lines(), float(w))
+    return ybus(load_data("FunctionPS14_linedata.csv"), float(w))
 
 
 def _current_residuals_from_currents(curr: np.ndarray, Psp: np.ndarray, Qsp: np.ndarray, V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -649,9 +601,9 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
         Pdg = _spread(x[108:113], _DG_BUSES_30, _N30)
         Qdg = _spread(x[113:118], _DG_BUSES_30, _N30)
         delIr, delIm = _current_residuals_from_currents(_admittance("FunctionPS1") @ V, Psp, Qsp, V)
-        delP = Psp - Pdg - _table("FunctionPS1_P.csv")
-        delQ = Qsp - Qdg - _table("FunctionPS1_Q.csv")
-        return _stack_equalities(_slice(delIr, 3), _slice(delIm, 3), _slice(delP, 3), _slice(delQ, 3))
+        delP = Psp - Pdg - load_data("FunctionPS1_P.csv")
+        delQ = Qsp - Qdg - load_data("FunctionPS1_Q.csv")
+        return _stack_equalities(delIr[3:], delIm[3:], delP[3:], delQ[3:])
 
 
 class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
@@ -716,7 +668,7 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
         delP = Psp - Pdg + _voltage_load(V, _load_table("P"))
         # MATLAB's RC35 never subtracts a reactive DG output; Qdg is all zeros there.
         delQ = Qsp - Qdg + _voltage_load(V, _load_table("Q"))
-        return _stack_equalities(_slice(delIr, 1), _slice(delIm, 1), _slice(delP, 1), _slice(delQ, 1))
+        return _stack_equalities(delIr[1:], delIm[1:], delP[1:], delQ[1:])
 
 
 class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
@@ -775,7 +727,7 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
         delIr, delIm = _current_residuals_from_currents(curr, Psp, Qsp, V)
         delP = Psp - Pdg + _voltage_load(V, _load_table("P"))
         delQ = Qsp - Qdg + _voltage_load(V, _load_table("Q"))
-        return _stack_equalities(_slice(delIr, 1), _slice(delIm, 1), _slice(delP, 1), _slice(delQ, 1))
+        return _stack_equalities(delIr[1:], delIm[1:], delP[1:], delQ[1:])
 
 
 class _IEEEThirtyBusProblem(_PowerFlowProblem):
@@ -833,9 +785,9 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         """
         V, curr, Psp, Qsp, Pg, Qg = self._dispatch(x)
         delIr, delIm = _current_residuals_from_currents(curr, Psp, Qsp, V)
-        delP = Psp - Pg + _table("FunctionPS11_P.csv")
-        delQ = Qsp - Qg + _table("FunctionPS11_Q.csv")
-        return _stack_equalities(_slice(delIr, 1), _slice(delIm, 1), _slice(delP, 1), _slice(delQ, 1))
+        delP = Psp - Pg + load_data("FunctionPS11_P.csv")
+        delQ = Qsp - Qg + load_data("FunctionPS11_Q.csv")
+        return _stack_equalities(delIr[1:], delIm[1:], delP[1:], delQ[1:])
 
     def _active_power_loss(self, x: np.ndarray) -> float:
         """Return MATLAB's loss objective ``real(V1*conj(I1)) + sum(Psp(2:30))``.
@@ -896,7 +848,7 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         V, curr, _, _, Pg, _ = self._dispatch(x)
         generation = Pg.copy()
         generation[0] = float(np.real(V[0] * np.conj(curr[0])))
-        return self._fuel_cost(x) + 0.75 * float(np.sum(generation - _table("FunctionPS11_P.csv")))
+        return self._fuel_cost(x) + 0.75 * float(np.sum(generation - load_data("FunctionPS11_P.csv")))
 
 
 class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
@@ -1142,7 +1094,7 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
         """
         V, Psp, Qsp, curr = self._injections(x)
         delIr, delIm = _current_residuals_from_currents(curr, Psp, Qsp, V)
-        return _stack_equalities(_slice(delIr, 1), _slice(delIm, 1))
+        return _stack_equalities(delIr[1:], delIm[1:])
 
 
 class _DroopControllerProblem(_PowerFlowProblem):
