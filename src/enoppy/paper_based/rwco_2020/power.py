@@ -341,6 +341,7 @@ _WF_SPEED_STEP = 0.3
 #: Wind-speed bins between cut-in and rated speed (MATLAB ``n_ws = (rated - cut_in) / 0.3``).
 _WF_N_WS = int((_WF_RATED - _WF_CUT_IN) / _WF_SPEED_STEP)
 _WF_CATEGORIES = np.array([7, 5, 5, 5, 5, 4, 5, 6, 7, 7, 8, 9.5, 10, 8.5, 8.5, 6.5, 4.6, 2.6, 8, 5, 6.4, 5.2, 4.5, 3.9], dtype=float)
+#: Energy weight of each of the 24 direction sectors (1-based sector 1 first).
 _WF_FREQUENCIES = np.array(
     [
         0.0003,
@@ -367,8 +368,7 @@ _WF_FREQUENCIES = np.array(
         0.0031,
         0.0085,
         0.0222,
-    ],
-    dtype=float,
+    ]
 )
 _WF_J = np.arange(1, _WF_N_WS + 1, dtype=float)
 _WF_V1 = _WF_CUT_IN + (_WF_J - 1) * _WF_SPEED_STEP
