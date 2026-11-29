@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``WeldedBeamProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -32,8 +32,6 @@ class WeldedBeamProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=4, n_objs=1, n_cons=7, bounds=[(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.xichma_max = 30000

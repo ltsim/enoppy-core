@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``SpringProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -29,8 +29,6 @@ class SpringProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=3, n_objs=2, n_cons=8, bounds=[(0, 41.99), (1.0, 30.0), (1, 32)], epsilon=1e-4, f_penalty=f_penalty)
         self.x0 = [

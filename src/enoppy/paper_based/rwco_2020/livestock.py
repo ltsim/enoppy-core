@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -183,14 +183,6 @@ class _LivestockFeedRationProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        n_dims: int | None = None,
-        n_objs: int = 1,
-        n_cons: int = 0,
-        n_eq_cons: int = -1,
-        n_ineq_cons: int = -1,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the ration problem with bounds ``[0, 10]`` per ingredient."""
         super().__init__(

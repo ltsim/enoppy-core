@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``PistonLeverProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -20,8 +20,6 @@ class PistonLeverProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=4, n_objs=1, n_cons=4, bounds=[(0.05, 500), (0.05, 500.0), (0.05, 120.0), (0.05, 500.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.L = 240

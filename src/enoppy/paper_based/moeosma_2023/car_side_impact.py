@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``CarSideImpactProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -24,8 +24,6 @@ class CarSideImpactProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(
             n_dims=7, n_objs=3, n_cons=10, bounds=[(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)], epsilon=1e-4, f_penalty=f_penalty

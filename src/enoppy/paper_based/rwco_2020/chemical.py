@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -51,9 +51,6 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC01 with D=9, eight equalities and bounds from Cal_par."""
         super().__init__(
@@ -151,9 +148,6 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC02 with D=11, nine equalities and bounds from Cal_par."""
         super().__init__(
@@ -266,9 +260,6 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC03 with D=7, fourteen inequalities and bounds from Cal_par."""
         super().__init__(
@@ -374,9 +365,6 @@ class ReactorNetworkDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC04 with D=6, four equalities, one inequality, Cal_par bounds."""
         self.k1 = 0.09755988
@@ -490,9 +478,6 @@ class HaverlyPoolingProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC05 with D=9, four equalities, two inequalities, Cal_par bounds."""
         super().__init__(
@@ -606,9 +591,6 @@ class BlendingPoolingSeparationProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC06 with D=38, thirty-two equalities and Cal_par bounds."""
         ub = [90, 150, 90, 150, 90, 90, 150, 90, 90, 90, 150, 150, 90, 90, 150, 90, 150, 90, 150, 90, 1, 1.2, 1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 0.5, 1.2, 0.5, 1.2, 1.2, 0.5, 1.2, 1.2]
@@ -729,9 +711,6 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC07 with D=48, thirty-eight equalities and Cal_par bounds."""
         lb = np.zeros(48)

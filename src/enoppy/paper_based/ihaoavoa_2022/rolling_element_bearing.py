@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``RollingElementBearingProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -20,8 +20,6 @@ class RollingElementBearingProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(
             n_dims=10,

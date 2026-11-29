@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``ThreeBarTrussProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -24,8 +24,6 @@ class ThreeBarTrussProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=2, n_objs=1, n_cons=3, bounds=[(0.0, 1.0), (0.0, 1.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.L = 100

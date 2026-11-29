@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -35,9 +35,6 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(
@@ -98,9 +95,6 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=14, n_objs=1, n_cons=15, n_eq_cons=-1, n_ineq_cons=15, bounds=np.array([(0.001, 5.0)] * 14), epsilon=1e-4, f_penalty=f_penalty)
@@ -171,9 +165,6 @@ class TensionCompressionSpringDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=3, n_objs=1, n_cons=4, n_eq_cons=-1, n_ineq_cons=4, bounds=np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)]), epsilon=1e-4, f_penalty=f_penalty)
@@ -217,9 +208,6 @@ class PressureVesselDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(
@@ -280,9 +268,6 @@ class WeldedBeamDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.P = 6000
@@ -342,9 +327,6 @@ class ThreeBarTrussDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.PP = 2
@@ -389,9 +371,6 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.Mf = 3
@@ -469,9 +448,6 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.Pind = np.array([3, 4, 5], dtype=float)
@@ -573,9 +549,6 @@ class StepConePulleyProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.N = 350
@@ -665,9 +638,6 @@ class RobotGripperProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.Ymin = 50
@@ -740,9 +710,6 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.gamma = 0.0307
@@ -820,9 +787,6 @@ class FourStageGearBoxProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.Pvalue = np.array([3.175, 5.715, 8.255, 12.7])
@@ -1015,9 +979,6 @@ class TenBarTrussDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=10, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(6.45e-05, 0.005)] * 10), epsilon=1e-4, f_penalty=f_penalty)
@@ -1054,9 +1015,6 @@ class RollingElementBearingProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         self.D = 160
@@ -1146,9 +1104,6 @@ class GasTransmissionCompressorDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=4, n_objs=1, n_cons=1, n_eq_cons=-1, n_ineq_cons=1, bounds=np.array([(20, 50), (1, 10), (20, 50), (0.1, 60)]), epsilon=1e-4, f_penalty=f_penalty)
@@ -1236,9 +1191,6 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=3, n_objs=1, n_cons=8, n_eq_cons=-1, n_ineq_cons=8, bounds=np.array([(0.51, 70.49), (0.6, 3.0), (0.51, 42.49)]), epsilon=1e-4, f_penalty=f_penalty)
@@ -1310,9 +1262,6 @@ class GearTrainDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=4, n_objs=1, n_cons=2, n_eq_cons=1, n_ineq_cons=1, bounds=np.array([(12.0, 60.0)] * 4), epsilon=1e-4, f_penalty=f_penalty)
@@ -1352,9 +1301,6 @@ class HimmelblauConstrainedProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(
@@ -1488,9 +1434,6 @@ class TopologyOptimizationProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__(n_dims=30, n_objs=1, n_cons=30, n_eq_cons=-1, n_ineq_cons=30, bounds=np.array([(0.001, 1.0)] * 30), epsilon=1e-4, f_penalty=f_penalty)

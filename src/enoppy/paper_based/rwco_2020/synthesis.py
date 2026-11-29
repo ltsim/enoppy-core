@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -78,9 +78,6 @@ class ProcessSynthesis01Problem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC08 with D=2, two inequalities and bounds from Cal_par."""
         super().__init__(n_dims=2, n_objs=1, n_cons=(RC_META[8][2]), n_eq_cons=0, n_ineq_cons=2, bounds=np.array([(0.0, 1.6), (-0.51, 1.49)]), epsilon=1e-4, f_penalty=f_penalty)
@@ -200,9 +197,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC09 with D=3, one equality, one inequality, Cal_par bounds."""
         super().__init__(
@@ -346,9 +340,6 @@ class ProcessFlowSheetingProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC10 with D=3, three inequalities and bounds from Cal_par."""
         super().__init__(
@@ -487,9 +478,6 @@ class TwoReactorProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC11 with D=7, four equalities, four inequalities, Cal_par bounds."""
         super().__init__(
@@ -665,9 +653,6 @@ class ProcessSynthesis02Problem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC12 with D=7, nine inequalities and bounds from Cal_par."""
         super().__init__(
@@ -816,9 +801,6 @@ class ProcessDesignProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC13 with D=5, three inequalities and bounds from Cal_par."""
         self.a = np.array([85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085])
@@ -962,9 +944,6 @@ class MultiProductBatchPlantProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC14 with D=10, ten inequalities and bounds from Cal_par."""
         self.S = np.array([[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]])

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``VibratingPlatformProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -27,8 +27,6 @@ class VibratingPlatformProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=5, n_objs=2, n_cons=5, bounds=[(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)], epsilon=1e-4, f_penalty=f_penalty)
         self.E1 = 1.6

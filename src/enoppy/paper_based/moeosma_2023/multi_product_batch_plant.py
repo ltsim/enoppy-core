@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -26,8 +26,6 @@ class MultiProductBatchPlantProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         self.N = 2
         self.M = 3

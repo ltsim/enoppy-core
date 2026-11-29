@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -587,9 +587,6 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC34: 118 normalized variables, 108 equalities, no inequalities."""
         super().__init__(n_dims=118, n_objs=1, n_cons=108, n_eq_cons=108, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 118), epsilon=1e-4, f_penalty=f_penalty)
@@ -676,9 +673,6 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC35: 153 normalized variables, 148 equalities, no inequalities."""
         super().__init__(n_dims=153, n_objs=1, n_cons=148, n_eq_cons=148, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 153), epsilon=1e-4, f_penalty=f_penalty)
@@ -738,9 +732,6 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC36: 158 normalized variables, 148 equalities, no inequalities."""
         super().__init__(n_dims=158, n_objs=1, n_cons=148, n_eq_cons=148, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 158), epsilon=1e-4, f_penalty=f_penalty)
@@ -801,14 +792,6 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        n_dims: int | None = None,
-        n_objs: int = 1,
-        n_cons: int = 0,
-        n_eq_cons: int = -1,
-        n_ineq_cons: int = -1,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the shared 30-bus body: 126 variables, 116 equalities, no inequalities."""
         super().__init__(n_dims=126, n_objs=1, n_cons=116, n_eq_cons=116, n_ineq_cons=0, bounds=(_IEEE_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
@@ -924,12 +907,9 @@ class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC37: 126 variables (generator dispatches in ``[0, 1]``), 116 equalities."""
-        super().__init__(n_dims=126, n_objs=1, n_cons=116, n_eq_cons=116, n_ineq_cons=0, bounds=(_IEEE_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[37]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -956,7 +936,7 @@ class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem):
 
     def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC38 and set its published best-known objective value."""
-        super().__init__(epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[38]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -989,7 +969,7 @@ class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
 
     def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC39 and set its published best-known objective value."""
-        super().__init__(epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[39]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1025,9 +1005,6 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC40: 76 variables (droop in ``[0, 2]``), 76 equalities, no inequalities."""
         super().__init__(
@@ -1107,9 +1084,6 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC41: 74 normalized variables, 74 equalities, no inequalities."""
         super().__init__(n_dims=74, n_objs=1, n_cons=74, n_eq_cons=74, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 74), epsilon=1e-4, f_penalty=f_penalty)
@@ -1184,14 +1158,6 @@ class _DroopControllerProblem(_PowerFlowProblem):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        n_dims: int | None = None,
-        n_objs: int = 1,
-        n_cons: int = 0,
-        n_eq_cons: int = -1,
-        n_ineq_cons: int = -1,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize the shared droop-controller state: 86 variables, 76 equalities."""
         super().__init__(n_dims=86, n_objs=1, n_cons=76, n_eq_cons=76, n_ineq_cons=0, bounds=(_DROOP_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
@@ -1238,7 +1204,7 @@ class OptimalDroopControllerActivePowerLossProblem(_DroopControllerProblem):
 
     def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC42 and set its published best-known objective value."""
-        super().__init__(epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[42]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1265,7 +1231,7 @@ class OptimalDroopControllerReactivePowerLossProblem(_DroopControllerProblem):
 
     def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC43 and set its published best-known objective value."""
-        super().__init__(epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[43]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
@@ -1307,9 +1273,6 @@ class WindFarmLayoutProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-8,
     ) -> None:
         """Initialize RC44: 30 coordinates in ``[40, 1960]``, 91 inequalities."""
         super().__init__(n_dims=30, n_objs=1, n_cons=91, n_eq_cons=0, n_ineq_cons=91, bounds=np.array([(40.0, 1960.0)] * 30), epsilon=1e-4, f_penalty=f_penalty)

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``HydrostaticThrustBearingProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import numpy as np
 
@@ -20,8 +20,6 @@ class HydrostaticThrustBearingProblem(Engineer):
     def __init__(
         self,
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-        *,
-        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
     ) -> None:
         super().__init__(n_dims=4, n_objs=2, n_cons=7, bounds=[(1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)], epsilon=1e-4, f_penalty=f_penalty)
         self.gamma = 0.0307
