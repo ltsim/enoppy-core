@@ -358,3 +358,6 @@ pyrightconfig.json
 
 # Sphinx documentation
 docs/build/
+
+# graphify knowledge graph (generated)
+graphify-out/
