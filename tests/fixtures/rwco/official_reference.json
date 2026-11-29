@@ -1,0 +1,359 @@
+{
+  "source": "Kumar, Wu, Ali, Mallipeddi, Suganthan & Das (2020), Swarm and Evolutionary Computation 56:100693, Table 4. f_best is the best-known objective value reported by the original paper; dims/cons follow the official evaluator cec20_func.m.",
+  "problems": {
+    "RC01": {
+      "name": "Heat Exchanger Network Design (case 1)",
+      "dims": 9,
+      "cons": 8,
+      "f_best": 189.3116
+    },
+    "RC02": {
+      "name": "Heat Exchanger Network Design (case 2)",
+      "dims": 11,
+      "cons": 9,
+      "f_best": 7049.037
+    },
+    "RC03": {
+      "name": "Optimal Operation of Alkylation Unit",
+      "dims": 7,
+      "cons": 14,
+      "f_best": -4529.1197
+    },
+    "RC04": {
+      "name": "Reactor Network Design",
+      "dims": 6,
+      "cons": 5,
+      "f_best": -0.3883
+    },
+    "RC05": {
+      "name": "Haverly's Pooling Problem",
+      "dims": 9,
+      "cons": 6,
+      "f_best": -400.0056
+    },
+    "RC06": {
+      "name": "Blending-Pooling-Separation Problem",
+      "dims": 38,
+      "cons": 32,
+      "f_best": 1.567
+    },
+    "RC07": {
+      "name": "Propane, Isobutane, n-Butane Nonsharp Separation",
+      "dims": 48,
+      "cons": 38,
+      "f_best": 1.8638
+    },
+    "RC08": {
+      "name": "Process Synthesis Problem (case 1)",
+      "dims": 2,
+      "cons": 2,
+      "f_best": 2.0
+    },
+    "RC09": {
+      "name": "Process Synthesis and Design Problem",
+      "dims": 3,
+      "cons": 2,
+      "f_best": 2.5577
+    },
+    "RC10": {
+      "name": "Process Flow Sheeting Problem",
+      "dims": 3,
+      "cons": 3,
+      "f_best": 1.0765
+    },
+    "RC11": {
+      "name": "Two-Reactor Problem",
+      "dims": 7,
+      "cons": 8,
+      "f_best": 99.2385
+    },
+    "RC12": {
+      "name": "Process Synthesis Problem (case 2)",
+      "dims": 7,
+      "cons": 9,
+      "f_best": 2.9248
+    },
+    "RC13": {
+      "name": "Process Design Problem",
+      "dims": 5,
+      "cons": 3,
+      "f_best": 26887.0
+    },
+    "RC14": {
+      "name": "Multi-Product Batch Plant",
+      "dims": 10,
+      "cons": 10,
+      "f_best": 53638.9427
+    },
+    "RC15": {
+      "name": "Weight Minimization of a Speed Reducer",
+      "dims": 7,
+      "cons": 11,
+      "f_best": 2994.4245
+    },
+    "RC16": {
+      "name": "Optimal Design of Industrial Refrigeration System",
+      "dims": 14,
+      "cons": 15,
+      "f_best": 0.0322
+    },
+    "RC17": {
+      "name": "Tension/Compression Spring Design (case 1)",
+      "dims": 3,
+      "cons": 4,
+      "f_best": 0.0127
+    },
+    "RC18": {
+      "name": "Pressure Vessel Design",
+      "dims": 4,
+      "cons": 4,
+      "f_best": 5885.3328
+    },
+    "RC19": {
+      "name": "Welded Beam Design",
+      "dims": 4,
+      "cons": 5,
+      "f_best": 1.6702
+    },
+    "RC20": {
+      "name": "Three-Bar Truss Design",
+      "dims": 2,
+      "cons": 3,
+      "f_best": 263.8958
+    },
+    "RC21": {
+      "name": "Multiple Disk Clutch Brake Design",
+      "dims": 5,
+      "cons": 8,
+      "f_best": 0.2352
+    },
+    "RC22": {
+      "name": "Planetary Gear Train Design Optimization",
+      "dims": 9,
+      "cons": 11,
+      "f_best": 0.5258
+    },
+    "RC23": {
+      "name": "Step-Cone Pulley Problem",
+      "dims": 5,
+      "cons": 11,
+      "f_best": 16.0699
+    },
+    "RC24": {
+      "name": "Robot Gripper Problem",
+      "dims": 7,
+      "cons": 7,
+      "f_best": 2.5288
+    },
+    "RC25": {
+      "name": "Hydro-Static Thrust Bearing Design",
+      "dims": 4,
+      "cons": 7,
+      "f_best": 1616.1198
+    },
+    "RC26": {
+      "name": "Four-Stage Gear Box Problem",
+      "dims": 22,
+      "cons": 86,
+      "f_best": 35.3592
+    },
+    "RC27": {
+      "name": "10-Bar Truss Design",
+      "dims": 10,
+      "cons": 3,
+      "f_best": 524.4508
+    },
+    "RC28": {
+      "name": "Rolling Element Bearing",
+      "dims": 10,
+      "cons": 9,
+      "f_best": 14614.1357
+    },
+    "RC29": {
+      "name": "Gas Transmission Compressor Design",
+      "dims": 4,
+      "cons": 1,
+      "f_best": 2964895.4173
+    },
+    "RC30": {
+      "name": "Tension/Compression Spring Design (case 2)",
+      "dims": 3,
+      "cons": 8,
+      "f_best": 2.6139
+    },
+    "RC31": {
+      "name": "Gear Train Design Problem",
+      "dims": 4,
+      "cons": 2,
+      "f_best": 0.0
+    },
+    "RC32": {
+      "name": "Himmelblau's Function (constrained)",
+      "dims": 5,
+      "cons": 6,
+      "f_best": -30665.5387
+    },
+    "RC33": {
+      "name": "Topology Optimization",
+      "dims": 30,
+      "cons": 30,
+      "f_best": 2.6393
+    },
+    "RC34": {
+      "name": "Optimal Sizing of Single-Phase DG (Phase Balancing)",
+      "dims": 118,
+      "cons": 108,
+      "f_best": 0.0
+    },
+    "RC35": {
+      "name": "Optimal Sizing of DG (Active Power Loss)",
+      "dims": 153,
+      "cons": 148,
+      "f_best": 0.08
+    },
+    "RC36": {
+      "name": "Optimal Sizing of DG and Capacitors (Reactive Power Loss)",
+      "dims": 158,
+      "cons": 148,
+      "f_best": 0.0477
+    },
+    "RC37": {
+      "name": "Optimal Power Flow (Min. Active Power Loss)",
+      "dims": 126,
+      "cons": 116,
+      "f_best": 0.0186
+    },
+    "RC38": {
+      "name": "Optimal Power Flow (Min. Fuel Cost)",
+      "dims": 126,
+      "cons": 116,
+      "f_best": 2.7139
+    },
+    "RC39": {
+      "name": "Optimal Power Flow (Active Power Loss and Fuel Cost)",
+      "dims": 126,
+      "cons": 116,
+      "f_best": 2.7516
+    },
+    "RC40": {
+      "name": "Microgrid Power Flow (Islanded Case)",
+      "dims": 76,
+      "cons": 76,
+      "f_best": 0.0
+    },
+    "RC41": {
+      "name": "Microgrid Power Flow (Grid-Connected Case)",
+      "dims": 74,
+      "cons": 74,
+      "f_best": 0.0
+    },
+    "RC42": {
+      "name": "Optimal Setting of Droop Controller (Active Power Loss)",
+      "dims": 86,
+      "cons": 76,
+      "f_best": 0.077
+    },
+    "RC43": {
+      "name": "Optimal Setting of Droop Controller (Reactive Power Loss)",
+      "dims": 86,
+      "cons": 76,
+      "f_best": 0.0798
+    },
+    "RC44": {
+      "name": "Wind Farm Layout Problem",
+      "dims": 30,
+      "cons": 91,
+      "f_best": -6273.1715
+    },
+    "RC45": {
+      "name": "SOPWM for 3-Level Inverters",
+      "dims": 25,
+      "cons": 25,
+      "f_best": 0.0307
+    },
+    "RC46": {
+      "name": "SOPWM for 5-Level Inverters",
+      "dims": 25,
+      "cons": 25,
+      "f_best": 0.0202
+    },
+    "RC47": {
+      "name": "SOPWM for 7-Level Inverters",
+      "dims": 25,
+      "cons": 25,
+      "f_best": 0.0128
+    },
+    "RC48": {
+      "name": "SOPWM for 9-Level Inverters",
+      "dims": 30,
+      "cons": 30,
+      "f_best": 0.0168
+    },
+    "RC49": {
+      "name": "SOPWM for 11-Level Inverters",
+      "dims": 30,
+      "cons": 30,
+      "f_best": 0.0093
+    },
+    "RC50": {
+      "name": "SOPWM for 13-Level Inverters",
+      "dims": 30,
+      "cons": 30,
+      "f_best": 0.0151
+    },
+    "RC51": {
+      "name": "Livestock Feed Ration - Beef Cattle (case 1)",
+      "dims": 59,
+      "cons": 15,
+      "f_best": 4550.8511
+    },
+    "RC52": {
+      "name": "Livestock Feed Ration - Beef Cattle (case 2)",
+      "dims": 59,
+      "cons": 15,
+      "f_best": 3348.9821
+    },
+    "RC53": {
+      "name": "Livestock Feed Ration - Beef Cattle (case 3)",
+      "dims": 59,
+      "cons": 15,
+      "f_best": 4997.6069
+    },
+    "RC54": {
+      "name": "Livestock Feed Ration - Beef Cattle (case 4)",
+      "dims": 59,
+      "cons": 15,
+      "f_best": 4240.5483
+    },
+    "RC55": {
+      "name": "Livestock Feed Ration - Dairy Cattle (case 1)",
+      "dims": 64,
+      "cons": 7,
+      "f_best": 6696.4145
+    },
+    "RC56": {
+      "name": "Livestock Feed Ration - Dairy Cattle (case 2)",
+      "dims": 64,
+      "cons": 7,
+      "f_best": 14746.58
+    },
+    "RC57": {
+      "name": "Livestock Feed Ration - Dairy Cattle (case 3)",
+      "dims": 64,
+      "cons": 7,
+      "f_best": 3213.2917
+    }
+  },
+  "intentional_divergences": {
+    "note": "The pre-refactor module deviated from the official suite on these problems; their legacy golden values are deliberately NOT enforced by test_rwco_legacy_golden.py.",
+    "rc": [
+      11,
+      14
+    ],
+    "broken_in_legacy": [
+      22,
+      23,
+      24
+    ]
+  }
+}

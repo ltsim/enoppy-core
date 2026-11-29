@@ -87,6 +87,9 @@ packages = ["src/enoppy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "slow: full global (differential-evolution) searches over a benchmark problem",
+]
 
 [tool.ruff]
 target-version = "py310"
