@@ -6,8 +6,24 @@
 """Abstract base class for engineering design problems."""
 
 import abc
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import numpy as np
+
+
+class _BoundsNotSetError(ValueError):
+    """Raised when a problem subclass does not set its ``_bounds``."""
+
+    def __init__(self) -> None:
+        super().__init__("bounds are not set; subclasses must set _bounds")
+
+
+class _NdimNotSetError(ValueError):
+    """Raised when a problem subclass does not set its ``_n_dims``."""
+
+    def __init__(self) -> None:
+        super().__init__("n_dims is not set; subclasses must set _n_dims")
 
 
 class Engineer(abc.ABC):
@@ -42,39 +58,39 @@ class Engineer(abc.ABC):
     differentiable = True
     parametric = True
 
-    def __init__(self):
-        self._bounds = None
-        self._n_dims = None
-        self._n_objs = 1
-        self._n_cons = 0
-        self._n_ineq_cons = -1
-        self._n_eq_cons = -1
+    def __init__(self) -> None:
+        self._bounds: Sequence[tuple[float, float]] | np.ndarray | None = None
+        self._n_dims: int | None = None
+        self._n_objs: int = 1
+        self._n_cons: int = 0
+        self._n_ineq_cons: int = -1
+        self._n_eq_cons: int = -1
 
-        self.f_penalty = self.default_penalty
-        self.f_global = None
-        self.x_global = None
-        self.n_fe = 0
-        self.paras = {}
-        self.epsilon = 1e-8
-        self.w = 1e8
+        self.f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] = self.default_penalty
+        self.f_global: float | None = None
+        self.x_global: np.ndarray | None = None
+        self.n_fe: int = 0
+        self.paras: dict[str, Any] = {}
+        self.epsilon: float = 1e-8
+        self.w: float = 1e8
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the objective functions for a given set of input values."""
-        pass
+        return np.zeros(self.n_objs)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the constraint functions for a given set of input values."""
-        pass
+        return np.zeros(self.n_cons)
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the equality constraint functions for a given set of input values."""
-        pass
+        return np.zeros(0)
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the inequality constraint functions for a given set of input values."""
-        pass
+        return np.zeros(0)
 
-    def get_paras(self):
+    def get_paras(self) -> dict[str, Any]:
         """Return the parameters of the problem. Depended on function."""
         default = {
             "bounds": self._bounds,
@@ -83,41 +99,45 @@ class Engineer(abc.ABC):
         return {**default, **self.paras}
 
     @property
-    def bounds(self):
+    def bounds(self) -> Sequence[tuple[float, float]] | np.ndarray:
         """
         The lower/upper bounds to be used for optimization problem. This a 2D-matrix of [lower, upper] array that contain the lower and upper.
 
         bounds for the problem. The problem should not be asked for evaluation outside these bounds. ``len(bounds) == n_dims``.
         """
+        if self._bounds is None:
+            raise _BoundsNotSetError
         return self._bounds
 
     @property
-    def n_dims(self):
+    def n_dims(self) -> int:
         """The dimensionality of the problem."""
+        if self._n_dims is None:
+            raise _NdimNotSetError
         return self._n_dims
 
     @property
-    def n_objs(self):
+    def n_objs(self) -> int:
         """The number of objective functions of the problem."""
         return self._n_objs
 
     @property
-    def n_cons(self):
+    def n_cons(self) -> int:
         """The number of constraint functions of the problem."""
         return self._n_cons
 
     @property
-    def n_eq_cons(self):
+    def n_eq_cons(self) -> int:
         """The number of equality constraint functions of the problem."""
         return self._n_eq_cons
 
     @property
-    def n_ineq_cons(self):
+    def n_ineq_cons(self) -> int:
         """The number of inequality constraint functions of the problem."""
         return self._n_ineq_cons
 
     @property
-    def lb(self):
+    def lb(self) -> np.ndarray:
         """
         The lower bounds for the problem.
 
@@ -126,10 +146,13 @@ class Engineer(abc.ABC):
         lb : 1D-vector
             The lower bounds for the problem
         """
-        return np.array([x[0] for x in self.bounds])
+        bounds = self.bounds
+        if bounds is None:
+            raise _BoundsNotSetError
+        return np.array([x[0] for x in bounds])
 
     @property
-    def ub(self):
+    def ub(self) -> np.ndarray:
         """
         The upper bounds for the problem.
 
@@ -138,9 +161,12 @@ class Engineer(abc.ABC):
         ub : 1D-vector
             The upper bounds for the problem
         """
-        return np.array([x[1] for x in self.bounds])
+        bounds = self.bounds
+        if bounds is None:
+            raise _BoundsNotSetError
+        return np.array([x[1] for x in bounds])
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """
         Amend position to fit the format of the problem.
 
@@ -151,7 +177,7 @@ class Engineer(abc.ABC):
         """
         return x
 
-    def create_solution(self):
+    def create_solution(self) -> np.ndarray:
         """
         Create a random solution for the current problem.
 
@@ -162,7 +188,7 @@ class Engineer(abc.ABC):
         """
         return np.random.uniform(self.lb, self.ub)
 
-    def check_solution(self, x):
+    def check_solution(self, x: np.ndarray) -> None:
         """
         Raise the error if the problem size is not equal to the solution length.
 
@@ -172,17 +198,18 @@ class Engineer(abc.ABC):
             The solution
         """
         if len(x) != self._n_dims:
-            raise ValueError(f"The length of solution should has {self._n_dims} variables!")
+            msg = f"The length of solution should has {self._n_dims} variables!"
+            raise ValueError(msg)
 
-    def default_penalty(self, list_objs=None, list_cons=None):
+    def default_penalty(self, list_objs: np.ndarray, list_cons: np.ndarray) -> np.ndarray:
         """Apply the default penalty to the given objectives and constraints."""
-        list_objs_new = np.zeros_like(list_objs)
+        list_objs_new: np.ndarray = np.zeros_like(list_objs)
         for idx, val in enumerate(list_objs):
             temp = val + self.w * np.sum([max(0, f_con) for f_con in list_cons])
             list_objs_new[idx] = temp
         return list_objs_new
 
-    def check_penalty_func(self, func=None):
+    def check_penalty_func(self, func: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Set the penalty function used for evaluation."""
         if callable(func):
             self.f_penalty = func
@@ -190,7 +217,7 @@ class Engineer(abc.ABC):
             self.f_penalty = self.default_penalty
 
     @abc.abstractmethod
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """
         Evaluate the benchmark function.
 
@@ -201,11 +228,10 @@ class Engineer(abc.ABC):
 
         Returns
         -------
-        val : float
+        val : np.ndarray
               the evaluated benchmark function
         """
-        pass
 
-    def __call__(self, x):
+    def __call__(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution."""
         return self.evaluate(x)
