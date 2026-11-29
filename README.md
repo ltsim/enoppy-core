@@ -277,7 +277,7 @@ This project uses `uv` with a `src/` layout:
 
 ```sh
 uv sync --extra dev --extra docs   # project + dev + docs dependencies
-uv run pytest                      # 707 tests: structure, golden values, optima, baselines
+uv run pytest                      # 711 tests: structure, golden values, optima, baselines
 uv run ruff check .                # lint
 uv run ruff format --check .       # formatting (CI enforces it)
 uv run mypy --config-file pyproject.toml

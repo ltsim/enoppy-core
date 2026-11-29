@@ -21,6 +21,7 @@ import numpy as np
 import pytest
 
 import enoppy.paper_based.rwco_2020 as rwco
+from enoppy.engineer import Engineer
 from enoppy.paper_based import _rwco_2020_legacy as legacy
 from tests.paper_based._rwco_support import REFERENCE, SEEDS, make_problem, random_point
 
@@ -94,7 +95,7 @@ def _legacy_point(old, seed: int) -> np.ndarray:
     """Reproduce the pre-refactor random sample (same bounds, same repair hook)."""
     rng = np.random.default_rng(seed)
     x = np.asarray(rng.uniform(old.lb, old.ub), dtype=float)
-    if type(old).amend_position is not legacy.Engineer.amend_position:
+    if type(old).amend_position is not Engineer.amend_position:
         x = np.asarray(old.amend_position(np.array(x, dtype=float), old.lb, old.ub), dtype=float)
     return x
 

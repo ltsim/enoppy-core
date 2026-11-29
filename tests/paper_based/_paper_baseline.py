@@ -33,7 +33,7 @@ def _keys() -> list[str]:
     for module in MODULES:
         mod = importlib.import_module(f"enoppy.paper_based.{module}")
         for _, cls in inspect.getmembers(mod, inspect.isclass):
-            if issubclass(cls, Engineer) and cls.__module__ == mod.__name__:
+            if issubclass(cls, Engineer) and cls.__module__.startswith(f"{mod.__name__}."):
                 keys.append(f"{module}.{cls.__name__}")
     return sorted(set(keys))
 
