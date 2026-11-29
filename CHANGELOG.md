@@ -12,6 +12,18 @@
 + Fix pre-existing RWCO deviations from the official benchmark: RC01/RC02 heat-exchanger formulas, the RC06/RC07 problem swap, RC11 dimensions, RC13 indices, RC14 constraint grouping, RC20 truss constraint, and the RC22–RC24 crashes
 + Ship the official CEC2020 input tables inside the package and load them through `importlib.resources`
 + Add golden-value regression tests against the pre-refactor behaviour plus structural checks for all 57 problems
++ Fix crashes in `moeosma_2023` `SpringProblem` and `pdo_2022` `ReinforcedConcreateBeamProblem`; their `amend_position` now returns a copy
++ Fix `pdo_2022.WeldedBeamProblem.n_cons` (11 -> 7, the number of constraints computed)
++ Fix `pdo_2022.SpeedReducerProblem` fifth bound, written as the 3-tuple `(7.3, 8, 3)` (upper bound 8 -> 8.3)
++ **Values change**, `ihaoavoa_2022.SpeedReducerProblem`: `g6` uses `+ 157.5e6` (was always NaN) and the objective coefficient is `0.7854` (was `0.7584`), both as in the IHAOAVOA paper
++ **Values change**, `moeosma_2023.SpeedReducerProblem`: `g10` and `g11` drop an extra `- 1`, as in the MOEOSMA authors' code
++ **Values change**, `moeosma_2023.VibratingPlatformProblem`: layer constants and `sqrt(|EI/mu|)` follow the MOEOSMA authors' code; no more NaN objectives
++ **Values change**, `moeosma_2023.SpringProblem`: spring index `C = x2/x1` (was always 1), as in the MOEOSMA authors' code
++ **Values and shape change**, `moeosma_2023.MultiProductBatchPlantProblem`: rebuilt with 10 bounds and 10 constraints, matching the MOEOSMA authors' code (it raised `IndexError`)
++ **Values change**, `pdo_2022.ReinforcedConcreateBeamProblem`: cost coefficient `29.4` (was `2.9`), after Prayogo et al. 2017; not checked against the PDO paper
++ **Values change**, `pdo_2022.WeldedBeamProblem`: polar moment `J` follows the Coello form; not checked against the PDO paper
++ Add recorded baselines for the 25 non-CEC2020 problems; `pytest --update-baseline` now refreshes these and the CEC2020 files
++ Add a "Formulation notes" documentation page listing sources, kept quirks and known discrepancies
 
 ---------------------------------------------------------------------
 

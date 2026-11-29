@@ -52,7 +52,13 @@ class TensionCompressionSpringProblem(Engineer):
 
 
 class WeldedBeamProblem(Engineer):
-    """x = [x1, x2, x3, x4] = [h, l, t, b]."""
+    """
+    x = [x1, x2, x3, x4] = [h, l, t, b].
+
+    Transcribed as printed in Xiao et al. 2022 (IHAOAVOA), section 5.2. The printed bending stress and
+    deflection differ from the usual Coello form (E appears in the stress, so g2 is practically never
+    active), as does the x2^2/4 term of J. Use ``pdo_2022.WeldedBeamProblem`` for the usual J.
+    """
 
     name = "Welded beam design problem"
 
@@ -157,6 +163,13 @@ class SpeedReducerProblem(Engineer):
     x = [x1, x2, x3, x4, x5, x6, x7].
 
     Ref: https://www.hindawi.com/journals/mpe/2013/419043/
+
+    g6 uses ``+ 157.5e6`` as in the speed reducer of the CEC2021 RWMOP evaluator (Golinski);
+    with a minus sign the square root is undefined over the whole domain. The IHAOAVOA paper
+    (Xiao et al. 2022, section 5.4) prints the same plus sign and the objective coefficient 0.7854.
+
+    The bound 7.8 <= x5 is the paper's printed range, although its reported best solution has
+    x5 = 7.71532.
     """
 
     name = "Speed reducer design problem"
@@ -172,7 +185,7 @@ class SpeedReducerProblem(Engineer):
     def get_objs(self, x):
         """Compute the objective function values for the candidate solution."""
         f1 = (
-            0.7584 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934)
+            0.7854 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934)
             - 1.508 * x[0] * (x[5] ** 2 + x[6] ** 2)
             + 7.4777 * (x[5] ** 3 + x[6] ** 3)
             + 0.7854 * (x[3] * x[5] ** 2 + x[4] * x[6] ** 2)
@@ -190,7 +203,7 @@ class SpeedReducerProblem(Engineer):
         g3 = 1.93 * x[3] ** 3 / (x[1] * x[2] * x[5] ** 4) - 1
         g4 = 1.93 * x[4] ** 3 / (x[1] * x[2] * x[6] ** 4) - 1
         g5 = np.sqrt((745 * x[3] / (x[1] * x[2])) ** 2 + 16.9 * 10**6) / (110 * x[5] ** 3) - 1
-        g6 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 - 157.5 * 10**6) / (85 * x[6] ** 3) - 1
+        g6 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 + 157.5 * 10**6) / (85 * x[6] ** 3) - 1
         g7 = x[1] * x[2] / 40 - 1
         g8 = 5 * x[1] / x[0] - 1
         g9 = x[0] / (12 * x[1]) - 1

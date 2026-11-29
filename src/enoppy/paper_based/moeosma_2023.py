@@ -14,7 +14,12 @@ from enoppy.utils.encoder import LabelEncoder
 
 
 class SpeedReducerProblem(Engineer):
-    """x = [x1, x2, x3, x4, x5, x6, x7] = [b, m, z, l1, l2, d1, d2]."""
+    """
+    x = [x1, x2, x3, x4, x5, x6, x7] = [b, m, z, l1, l2, d1, d2].
+
+    g10 = f2 - 1100 and g11 = stress - 850, as in the MOEOSMA authors' code
+    (https://github.com/Shihong-Yin/MOEOSMA).
+    """
 
     name = "Speed Reducer Design Problem"
 
@@ -48,8 +53,8 @@ class SpeedReducerProblem(Engineer):
         g7 = 5 * x[1] / x[0] - 1
         g8 = (1.5 * x[5] + 1.9) / x[3] - 1
         g9 = (1.1 * x[6] + 1.9) / x[4] - 1
-        g10 = np.sqrt((745 * x[3] / (x[1] * x[2])) ** 2 + 16.9 * 10**6) / (0.1 * x[5] ** 3) - 1100 - 1
-        g11 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 + 157.5 * 10**6) / (0.1 * x[6] ** 3) - 850 - 1
+        g10 = np.sqrt((745 * x[3] / (x[1] * x[2])) ** 2 + 16.9 * 10**6) / (0.1 * x[5] ** 3) - 1100
+        g11 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 + 157.5 * 10**6) / (0.1 * x[6] ** 3) - 850
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
     def amend_position(self, x, lb=None, ub=None):
@@ -67,7 +72,15 @@ class SpeedReducerProblem(Engineer):
 
 
 class SpringProblem(Engineer):
-    """x = [x1, x2, x3] = [d, D, N]."""
+    """
+    x = [x1, x2, x3] = [d, D, N].
+
+    The spring index is C = D / d, and the constraints follow the MOEOSMA authors' code
+    (https://github.com/Shihong-Yin/MOEOSMA).
+
+    The wire list keeps the entry 0.0105 as that code has it, although the standard wire gauge
+    table suggests 0.105. ``LabelEncoder`` sorts the list, so the index refers to the sorted values.
+    """
 
     name = "Spring Design Problem"
 
@@ -127,7 +140,8 @@ class SpringProblem(Engineer):
 
     def amend_position(self, x, lb=None, ub=None):
         """Amend the candidate solution so it satisfies the problem's constraints."""
-        x[0] = self.le.inverse_transform([int(x[0])])
+        x = np.array(x, dtype=float)
+        x[0] = self.le.inverse_transform([int(x[0])])[0]
         x[2] = int(x[2])
         return x
 
@@ -147,7 +161,7 @@ class SpringProblem(Engineer):
         G = 11.5 * 10**6
         K = G * (x[0] ** 4) / (8 * x[2] * (x[1] ** 3))
         lf = 1.05 * x[0] * (x[2] + 2) + 1000 / K
-        C = x[0] / x[0]
+        C = x[1] / x[0]
         cf = (4 * C - 1) / (4 * C - 4) + 0.615 / C
         f2 = 8000 * cf * x[1] / (np.pi * x[0] ** 3)
         g1 = 0.25 * np.pi**2 * x[0] ** 2 * x[1] * (x[2] + 2) - 30
@@ -238,6 +252,9 @@ class VibratingPlatformProblem(Engineer):
     x = [d1, d2, d3, b, L] = [x0, x1, x2, x3, x4].
 
     Original Ref: On improving multiobjective genetic algorithms for design optimization
+
+    Layer constants and f1 = -pi / (2 L^2) sqrt(|EI / mu|) follow the MOEOSMA authors' code
+    (https://github.com/Shihong-Yin/MOEOSMA).
     """
 
     name = "Vibrating platform design problem"
@@ -248,14 +265,14 @@ class VibratingPlatformProblem(Engineer):
         self._n_objs = 2
         self._n_cons = 5
         # Define constants
-        self.E1 = 70 * 10**9
-        self.E2 = 1.6 * 10**9
-        self.E3 = 200 * 10**9
-        self.rho1 = 2770
-        self.rho2 = 100
+        self.E1 = 1.6
+        self.E2 = 70
+        self.E3 = 200
+        self.rho1 = 100
+        self.rho2 = 2770
         self.rho3 = 7780
-        self.c1 = 1500
-        self.c2 = 500
+        self.c1 = 500
+        self.c2 = 1500
         self.c3 = 800
         self._bounds = [(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)]
         self.check_penalty_func(f_penalty)
@@ -265,7 +282,7 @@ class VibratingPlatformProblem(Engineer):
         d1, d2, d3, b, L = x
         EI = (2 * b / 3) * (self.E1 * d1**3 - self.E2 * (d1**3 - d2**3) - self.E3 * (d2**3 - d3**3))
         mu = 2 * b * (self.rho1 * d1 - self.rho2 * (d1 - d2) - self.rho3 * (d2 - d3))
-        f1 = -np.pi / (2 * L**2) * np.sqrt(EI / mu)
+        f1 = -np.pi / (2 * L**2) * np.sqrt(np.abs(EI / mu))
         f2 = 2 * b * L * (self.c1 * d1 - self.c2 * (d1 - d2) - self.c3 * (d2 - d3))
         return np.array([f1, f2])
 
@@ -468,7 +485,9 @@ class MultiProductBatchPlantProblem(Engineer):
     """
     x = [N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2] = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10].
 
-    Original Ref:
+    Ref: Kumar et al., CEC2021 real-world multi-objective suite (RWMOP), problem RCM19,
+    Swarm Evol. Comput. 67:100961. N1..N3 are rounded half away from zero, as in its evaluator.
+    Bounds and constraints also match the MOEOSMA authors' code (https://github.com/Shihong-Yin/MOEOSMA).
     """
 
     name = "Multi-product batch plant problem"
@@ -477,7 +496,7 @@ class MultiProductBatchPlantProblem(Engineer):
         super().__init__()
         self._n_dims = 10
         self._n_objs = 3
-        self._n_cons = 3
+        self._n_cons = 10
         self.N = 2
         self.M = 3
         self.alpha = np.array([250, 250, 250])
@@ -486,31 +505,32 @@ class MultiProductBatchPlantProblem(Engineer):
         self.Q = np.array([40000, 20000])
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
-        self._bounds = [(1, 3.99)] * self.N + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
+        self._bounds = [(0.51, 3.49)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
-        """Amend the candidate solution so it satisfies the problem's constraints."""
-        x[0] = int(x[0])
-        x[1] = int(x[1])
-        x[2] = int(x[2])
+        """Round the unit counts N1..N3 on a copy of the solution."""
+        x = np.array(x, dtype=float)
+        x[: self.M] = np.sign(x[: self.M]) * np.floor(np.abs(x[: self.M]) + 0.5)  # MATLAB round(): half away from zero
         return x
 
     def get_objs(self, x):
         """Compute the objective function values for the candidate solution."""
+        x = self.amend_position(x)
         f1 = np.sum(self.alpha * x[: self.M] * (x[self.M : 2 * self.M] ** self.beta))
         f2 = 65 * (self.Q[0] / x[8] + self.Q[1] / x[9]) + 0.08 * self.Q[0] + 0.1 * self.Q[1]
-        f3 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9]
+        f3 = self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
         return np.array([f1, f2, f3])
 
     def get_cons(self, x):
         """Compute the constraint function values for the candidate solution."""
-        g1 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9] - self.H
-        b = np.array(x[-2:])
-        v = np.array(x[self.M : 2 * self.M])
-        g2 = np.sum(b * self.S - v)
-        g3 = np.sum([self.t[i, j] - x[j] * x[2 * self.M + i + self.N] for i in range(self.N) for j in range(self.N, 2 * self.M)])
-        return np.array([g1, g2, g3])
+        x = self.amend_position(x)
+        units, volumes = x[: self.M], x[self.M : 2 * self.M]
+        cycle_times, batches = x[2 * self.M : 2 * self.M + self.N], x[2 * self.M + self.N :]
+        g1 = np.array([np.sum(self.Q * cycle_times / batches) - self.H])
+        g2 = self.S.T @ batches - volumes
+        g3 = (self.t - np.outer(cycle_times, units)).ravel()
+        return np.concatenate([g1, g2, g3])
 
     def evaluate(self, x):
         """Evaluate the candidate solution using the configured penalty function."""

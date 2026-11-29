@@ -17,11 +17,15 @@ class WeldedBeamProblem(Engineer):
     """
     x = [x1, x2, x3, x4].
 
-    WBD is subjected to 4 design constraints: shear, beam blending stress, bar buckling load beam, and deflection
+    WBD is subjected to 7 design constraints: shear stress, bending stress, x1 <= x4, cost limit, minimum weld size,
+    deflection, and bar buckling load.
     variables: h=x1, l=x2, t=x3, b=x4
     l: length, h: height, t: thickness, b: weld thickness of the bar
 
     https://sci-hub.se/10.1016/s0166-3615(99)00046-9
+
+    J follows the Coello (2000) form, also used by the CEC2021 RWMOP evaluator: the shear constraint is
+    then active at the published optimum x = [0.205730, 3.470489, 9.036624, 0.205730], f = 1.72486.
     """
 
     name = "Welded Beam Design Problem"
@@ -30,7 +34,7 @@ class WeldedBeamProblem(Engineer):
         super().__init__()
         self._n_dims = 4
         self._n_objs = 1
-        self._n_cons = 11
+        self._n_cons = 7
         self._bounds = [(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)]
         self.xichma_max = 30000
         self.P = 6000
@@ -49,7 +53,7 @@ class WeldedBeamProblem(Engineer):
     def get_cons(self, x):
         """Compute the constraint function values for the candidate solution."""
         Pc_X = 4.013 * self.E * np.sqrt(x[2] ** 2 * x[3] ** 6 / 36) / self.L**2 * (1.0 - x[2] * np.sqrt(self.E / (4 * self.G)) / (2 * self.L))
-        J = 2 * (np.sqrt(2) * x[0] * x[1] * (x[1] ** 2 / 4 + (x[0] + x[2] / 2) ** 2))
+        J = 2 * (np.sqrt(2) * x[0] * x[1] * (x[1] ** 2 / 12 + ((x[0] + x[2]) / 2) ** 2))
         M = self.P * (self.L + x[1] / 2)
         R = np.sqrt(x[1] ** 2 / 4 + (x[0] + x[2]) ** 2 / 4)
         t2 = M * R / J
@@ -173,7 +177,7 @@ class SpeedReducerProblem(Engineer):
         self._n_dims = 7
         self._n_objs = 1
         self._n_cons = 11
-        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28.99), (7.3, 8.3), (7.3, 8, 3), (2.9, 3.9), (5.0, 5.5)]
+        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28.99), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)]
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -508,7 +512,12 @@ class CorrugatedBulkheadProblem(Engineer):
 
 
 class ReinforcedConcreateBeamProblem(Engineer):
-    """[x1, x2, x3]."""
+    """
+    x = [x1, x2, x3] = [index of the steel area As, width b, depth h].
+
+    Formulation of Amir & Hasegawa (1989) as reproduced by Prayogo et al., Civil Engineering Dimension
+    19(1), 2017: f = 29.4 As + 0.6 b h. Their optimum (As=6.32, b=34, h=8.5) gives f = 359.208.
+    """
 
     name = "Reinforced Concreate Beam Design Problem"
 
@@ -525,13 +534,14 @@ class ReinforcedConcreateBeamProblem(Engineer):
 
     def amend_position(self, x, lb=None, ub=None):
         """Amend the candidate solution so it satisfies the problem's constraints."""
-        x[0] = self.le.inverse_transform([int(x[0])])
+        x = np.array(x, dtype=float)
+        x[0] = self.le.inverse_transform([int(x[0])])[0]
         x[1] = int(x[1])
         return x
 
     def get_objs(self, x):
         """Compute the objective function values for the candidate solution."""
-        f1 = 2.9 * x[0] + 0.6 * x[1] * x[2]
+        f1 = 29.4 * x[0] + 0.6 * x[1] * x[2]
         return np.array([f1])
 
     def get_cons(self, x):
