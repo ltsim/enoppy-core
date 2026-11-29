@@ -24,6 +24,7 @@
 + **Values change**, `pdo_2022.WeldedBeamProblem`: polar moment `J` follows the Coello form; not checked against the PDO paper
 + Add recorded baselines for the 25 non-CEC2020 problems; `pytest --update-baseline` now refreshes these and the CEC2020 files
 + Add a "Formulation notes" documentation page listing sources, kept quirks and known discrepancies
++ Restructure `ihaoavoa_2022`, `moeosma_2023`, `pdo_2022` and `_rwco_2020_legacy` into packages with one module per class; class and alias import paths are unchanged, but `__module__` is now the submodule
 
 ---------------------------------------------------------------------
 

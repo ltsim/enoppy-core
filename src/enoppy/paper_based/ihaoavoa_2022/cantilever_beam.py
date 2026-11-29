@@ -1,0 +1,52 @@
+#!/usr/bin/env python
+# Created by "Thieu" at 16:25, 09/05/2023 ----------%
+#       Email: nguyenthieu2102@gmail.com            %
+#       Github: https://github.com/thieu1995        %
+# --------------------------------------------------%
+"""``CantileverBeamProblem`` from ``ihaoavoa_2022``."""
+
+import numpy as np
+
+from enoppy.engineer import Engineer
+
+
+class CantileverBeamProblem(Engineer):
+    """x = [x1, x2, x3, x4, x5]."""
+
+    name = "Cantilever beam design problem"
+
+    def __init__(self, f_penalty=None):
+        super().__init__()
+        self._n_dims = 5
+        self._n_objs = 1
+        self._n_cons = 1
+        self._bounds = [
+            (0.01, 100.0),
+        ] * 5
+        self.check_penalty_func(f_penalty)
+
+    def get_objs(self, x):
+        """Compute the objective function values for the candidate solution."""
+        f1 = 0.6224 * np.sum(x)
+        return np.array(
+            [
+                f1,
+            ]
+        )
+
+    def get_cons(self, x):
+        """Compute the constraint function values for the candidate solution."""
+        g1 = 61 / x[0] ** 3 + 27 / x[1] ** 3 + 19 / x[2] ** 3 + 7 / x[3] ** 3 + 1 / x[4] ** 3
+        return np.array(
+            [
+                g1,
+            ]
+        )
+
+    def evaluate(self, x):
+        """Evaluate the candidate solution using the configured penalty function."""
+        self.n_fe += 1
+        self.check_solution(x)
+        list_objs = self.get_objs(x)
+        list_cons = self.get_cons(x)
+        return self.f_penalty(list_objs, list_cons)

@@ -1,0 +1,78 @@
+#!/usr/bin/env python
+# Created by "Thieu" at 08:04, 21/09/2020 ----------%
+#       Email: nguyenthieu2102@gmail.com            %
+#       Github: https://github.com/thieu1995        %
+# --------------------------------------------------%
+"""``HeatExchangerNetworkDesignCase2Problem`` from ``_rwco_2020_legacy``."""
+
+import numpy as np
+
+from enoppy.engineer import Engineer
+
+
+class HeatExchangerNetworkDesignCase2Problem(Engineer):
+    """
+    Industrial Chemical Processes.
+
+    [x1, x2, x3, x4,..., x10, x11]
+    Heat Exchanger Network Design (case 2).
+    """
+
+    name = "Heat Exchanger Network Design Case 2 (Industrial Chemical Processes)"
+
+    def __init__(self, f_penalty=None):
+        super().__init__()
+        self.epsilon = 10 ** (-4)
+        self._n_dims = 11
+        self._n_objs = 1
+        self._n_eq_cons = 9
+        self._n_cons = 9
+        self._bounds = np.array(
+            [
+                (10**4, 81.9 * 10**4),
+                (10**4, 113.1 * 10**4),
+                (10**4, 205 * 10**4),
+                (0.0, 5.074 * 10 ** (-2)),
+                (0.0, 5.074 * 10 ** (-2)),
+                (0.0, 5.074 * 10 ** (-2)),
+                (100, 200.0),
+                (100.0, 300.0),
+                (100.0, 300),
+                (100.0, 300),
+                (100, 400.0),
+            ]
+        )
+        self.check_penalty_func(f_penalty)
+
+    def get_objs(self, x):
+        """Compute the objective function values for the candidate solution."""
+        f1 = (x[0] / (120 * x[3])) ** 0.6 + (x[1] / (80 * x[4])) ** 0.6 + (x[2] / (40 * x[5])) * 0.6
+        return np.array([f1])
+
+    def get_eq_cons(self, x):
+        """Compute the equality constraint function values for the candidate solution."""
+        hx = np.zeros(self.n_eq_cons)
+        hx[0] = x[0] - 1e4 * (x[6] - 100)
+        hx[1] = x[1] - 1e4 * (x[7] - x[6])
+        hx[2] = x[2] - 1e4 * (500 - x[7])
+        hx[3] = x[0] - 1e4 * (300 - x[8])
+        hx[4] = x[1] - 1e4 * (400 - x[9])
+        hx[5] = x[2] - 1e4 * (600 - x[10])
+        hx[6] = x[3] * np.log(np.abs(x[8] - 100) + 1e-8) - x[3] * np.log(300 - x[6] + 1e-8) - x[8] - x[6] + 400
+        hx[7] = x[4] * np.log(np.abs(x[9] - x[6]) + 1e-8) - x[4] * np.log(np.abs(400 - x[7]) + 1e-8) - x[9] + x[6] - x[7] + 400
+        hx[8] = x[5] * np.log(np.abs(x[10] - x[7]) + 1e-8) - x[5] * np.log(100) - x[10] + x[7] + 100
+        return hx
+
+    def get_cons(self, x):
+        """Compute the constraint function values for the candidate solution."""
+        hx_list = self.get_eq_cons(x)
+        gx = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
+        return gx
+
+    def evaluate(self, x):
+        """Evaluate the candidate solution using the configured penalty function."""
+        self.n_fe += 1
+        self.check_solution(x)
+        list_objs = self.get_objs(x)
+        list_cons = self.get_cons(x)
+        return self.f_penalty(list_objs, list_cons)
