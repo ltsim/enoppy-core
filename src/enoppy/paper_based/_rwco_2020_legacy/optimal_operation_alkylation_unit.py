@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``OptimalOperationAlkylationUnitProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
 
     name = "Optimal Operation of Alkylation Unit (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 7
@@ -30,12 +32,12 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         self._bounds = np.array([(1000.0, 2000), (0.0, 100), (2000, 4000.0), (0.0, 100), (0.0, 100), (0.0, 20), (0, 200.0)])
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = -1.715 * x[0] - 0.035 * x[0] * x[5] - 4.0565 * x[2] - 10.0 * x[1] + 0.063 * x[2] * x[4]
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = 0.0059553571 * x[5] ** 2 * x[0] + 0.88392857 * x[2] - 0.1175625 * x[5] * x[0] - x[0]
@@ -54,12 +56,11 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         gx[13] = 1.22 * x[2] - x[5] * x[0] - x[0] + 1.0
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
+        return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

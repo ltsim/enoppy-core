@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``TensionCompressionSpringProblem`` from ``ihaoavoa_2022``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -15,7 +17,7 @@ class TensionCompressionSpringProblem(Engineer):
 
     name = "Tension/compression spring design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 3
         self._n_objs = 1
@@ -23,7 +25,7 @@ class TensionCompressionSpringProblem(Engineer):
         self._bounds = [(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (x[2] + 2) * x[1] * x[0] ** 2
         return np.array(
@@ -32,7 +34,7 @@ class TensionCompressionSpringProblem(Engineer):
             ]
         )
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 1 - (x[1] ** 3 * x[2]) / (71785 * x[0] ** 4)
         g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[1] * x[0] ** 3 - x[0] ** 4)) + 1.0 / (5108 * x[0] ** 2)
@@ -40,7 +42,7 @@ class TensionCompressionSpringProblem(Engineer):
         g4 = (x[0] + x[1]) / 1.5 - 1
         return np.array([g1, g2, g3, g4])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

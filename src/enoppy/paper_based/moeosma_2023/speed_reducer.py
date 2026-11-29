@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``SpeedReducerProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class SpeedReducerProblem(Engineer):
 
     name = "Speed Reducer Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 7
         self._n_objs = 2
@@ -28,7 +30,7 @@ class SpeedReducerProblem(Engineer):
         self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (
             0.7854 * x[0] * x[1] ** 2 * (14.9334 * x[2] + 3.3333 * x[2] ** 2 - 43.0934)
@@ -39,7 +41,7 @@ class SpeedReducerProblem(Engineer):
         f2 = np.sqrt((745 * x[3] / (x[1] * x[2])) ** 2 + 16.9 * 10**6) / (0.1 * x[5] ** 3)
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 27 / (x[0] * x[2] * x[1] ** 2) - 1
         g2 = 397.5 / (x[0] * x[1] ** 2 * x[2] ** 2) - 1
@@ -54,12 +56,12 @@ class SpeedReducerProblem(Engineer):
         g11 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 + 157.5 * 10**6) / (0.1 * x[6] ** 3) - 850
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x[2] = int(x[2])
         return x
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

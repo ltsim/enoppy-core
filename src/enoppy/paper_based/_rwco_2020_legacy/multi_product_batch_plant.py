@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-product batch plant (Process design and synthesis problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 10
@@ -37,20 +39,20 @@ class MultiProductBatchPlantProblem(Engineer):
         self.Q2 = 20000
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
-        N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2 = x
+        N1, N2, N3, V1, V2, V3, _TL1, _TL2, _B1, _B2 = x
         f1 = self.alp * (N1 * V1**self.beta + N2 * V2**self.beta + N3 * V3**self.beta)
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x[0] = int(x[0])
         x[1] = int(x[1])
         x[2] = int(x[2])
         return x
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2 = x
         g1 = self.S[0, 0] * B1 - V1
@@ -68,12 +70,11 @@ class MultiProductBatchPlantProblem(Engineer):
         g13 = self.t[1, 2] - N3 * TL2
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
+        return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

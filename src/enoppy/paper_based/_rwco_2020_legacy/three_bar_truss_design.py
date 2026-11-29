@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``ThreeBarTrussDesignProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     name = "Three-bar truss design problem (Mechanical design problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 2
@@ -33,12 +35,12 @@ class ThreeBarTrussDesignProblem(Engineer):
         self.xichma = 2
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (2 * np.sqrt(2) * x[0] + x[1]) * 100
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = x[1] / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
@@ -46,12 +48,11 @@ class ThreeBarTrussDesignProblem(Engineer):
         gx[2] = 1 / (np.sqrt(2) * x[1] + x[0]) * self.PP - self.xichma
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
+        return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``CarSideImpactProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -19,7 +21,7 @@ class CarSideImpactProblem(Engineer):
 
     name = "Car side impact design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 7
         self._n_objs = 3
@@ -27,7 +29,7 @@ class CarSideImpactProblem(Engineer):
         self._bounds = [(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         c1 = np.array([4.90, 6.67, 6.98, 4.01, 1.78, 1e-5, 2.73])
         V_mbp = 10.58 - 0.67275 * x[1] - 0.674 * x[0] * x[1]
@@ -37,7 +39,7 @@ class CarSideImpactProblem(Engineer):
         f3 = 0.5 * (V_mbp + V_fd)
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         V_mbp = 10.58 - 0.67275 * x[1] - 0.674 * x[0] * x[1]
         V_fd = 16.45 - 0.489 * x[2] * x[6] - 0.843 * x[4] * x[5]
@@ -53,7 +55,7 @@ class CarSideImpactProblem(Engineer):
         g10 = V_fd - 15.7
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

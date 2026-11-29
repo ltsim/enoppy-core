@@ -86,12 +86,13 @@ OFFICIAL_AT_SAMPLE: dict[str, dict[str, list[float]]] = {
 }
 
 
-def _legacy_problem(rc: str):
+def _legacy_problem(rc: str) -> Engineer:
     """Instantiate the frozen pre-refactor class for ``rc``."""
-    return getattr(legacy, LEGACY_CLASS[rc])()
+    problem: Engineer = getattr(legacy, LEGACY_CLASS[rc])()
+    return problem
 
 
-def _legacy_point(old, seed: int) -> np.ndarray:
+def _legacy_point(old: Engineer, seed: int) -> np.ndarray:
     """Reproduce the pre-refactor random sample (same bounds, same repair hook)."""
     rng = np.random.default_rng(seed)
     x = np.asarray(rng.uniform(old.lb, old.ub), dtype=float)

@@ -20,14 +20,14 @@ SRP = SpeedReducerProblem
 REBP = RollingElementBearingProblem
 
 __all__ = [
-    "TensionCompressionSpringProblem",
-    "WeldedBeamProblem",
-    "CantileverBeamProblem",
-    "SpeedReducerProblem",
-    "RollingElementBearingProblem",
+    "CBP",
+    "REBP",
+    "SRP",
     "TCSP",
     "WBP",
-    "CBP",
-    "SRP",
-    "REBP",
+    "CantileverBeamProblem",
+    "RollingElementBearingProblem",
+    "SpeedReducerProblem",
+    "TensionCompressionSpringProblem",
+    "WeldedBeamProblem",
 ]

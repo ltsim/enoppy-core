@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``PropaneIsobutaneNButaneNonsharpSeparationProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
 
     name = "Propane, Isobutane, n-Butane Nonsharp Separation (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 48
@@ -46,7 +48,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         self.c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (
             self.c[0, 0]
@@ -56,7 +58,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         hx = np.zeros(self.n_eq_cons)
         hx[0] = x[0] + x[1] + x[2] + x[3] - 300
@@ -99,13 +101,12 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         hx[37] = x[45]
         return hx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        return hx_values
+        return np.array([np.abs(hval) - self.epsilon for hval in hx_list])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

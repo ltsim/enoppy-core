@@ -9,7 +9,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -17,7 +22,7 @@ from ._common import F_GLOBAL, RC_META
 from ._matlab_helpers import cons_bar10, obj11, truss_weight
 
 
-def _as_float(x):
+def _as_float(x: np.ndarray | list[float]) -> np.ndarray:
     """Return a private float copy of ``x`` so amendments never mutate caller data."""
     return np.asarray(x, dtype=float).copy()
 
@@ -27,7 +32,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     name = RC_META[15][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -40,7 +45,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         self.f_global = F_GLOBAL[15]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = (
@@ -51,7 +56,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         gx = np.zeros(11)
@@ -68,11 +73,11 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         gx[10] = 1.1 * x[6] - x[4] + 1.9
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -84,7 +89,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     name = RC_META[16][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -97,7 +102,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         self.f_global = F_GLOBAL[16]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = (
@@ -119,7 +124,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         gx = np.zeros(15)
@@ -140,11 +145,11 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         gx[14] = x[11] / x[10] - 1
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -160,7 +165,7 @@ class TensionCompressionSpringDesignProblem(Engineer):
 
     name = RC_META[17][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -173,13 +178,13 @@ class TensionCompressionSpringDesignProblem(Engineer):
         self.f_global = F_GLOBAL[17]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = x[0] ** 2 * x[1] * (x[2] + 2)
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         gx = np.zeros(4)
@@ -189,11 +194,11 @@ class TensionCompressionSpringDesignProblem(Engineer):
         gx[3] = (x[0] + x[1]) / 1.5 - 1
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -209,7 +214,7 @@ class PressureVesselDesignProblem(Engineer):
 
     name = RC_META[18][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -222,14 +227,14 @@ class PressureVesselDesignProblem(Engineer):
         self.f_global = F_GLOBAL[18]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Snap the two thickness variables to the 0.0625 grid MATLAB rounds to."""
         x = _as_float(x)
         x[0] = np.round(x[0] / 0.0625)
         x[1] = np.round(x[1] / 0.0625)
         return x
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = self.amend_position(x)
         z1 = 0.0625 * x[0]
@@ -237,7 +242,7 @@ class PressureVesselDesignProblem(Engineer):
         f1 = 0.6224 * z1 * x[2] * x[3] + 1.7781 * z2 * x[2] ** 2 + 3.1661 * z1**2 * x[3] + 19.84 * z1**2 * x[2]
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = self.amend_position(x)
         z1 = 0.0625 * x[0]
@@ -249,11 +254,11 @@ class PressureVesselDesignProblem(Engineer):
         gx[3] = x[3] - 240
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -266,7 +271,7 @@ class WeldedBeamDesignProblem(Engineer):
 
     name = RC_META[19][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -286,13 +291,13 @@ class WeldedBeamDesignProblem(Engineer):
         self.f_global = F_GLOBAL[19]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = 1.10471 * x[0] ** 2 * x[1] + 0.04811 * x[2] * x[3] * (14 + x[1])
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         P, L = self.P, self.L
@@ -313,11 +318,11 @@ class WeldedBeamDesignProblem(Engineer):
         gx[4] = P - Pc
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -329,7 +334,7 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     name = RC_META[20][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -344,13 +349,13 @@ class ThreeBarTrussDesignProblem(Engineer):
         self.f_global = F_GLOBAL[20]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = (2 * np.sqrt(2) * x[0] + x[1]) * 100
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         gx = np.zeros(3)
@@ -359,11 +364,11 @@ class ThreeBarTrussDesignProblem(Engineer):
         gx[2] = 1 / (np.sqrt(2) * x[1] + x[0]) * self.PP - self.xichma
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -379,7 +384,7 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
 
     name = RC_META[21][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -405,13 +410,13 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         self.f_global = F_GLOBAL[21]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = np.pi * (x[1] ** 2 - x[0] ** 2) * x[2] * (x[4] + 1) * self.rho
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         Rsr = 2 / 3 * (x[1] ** 3 - x[0] ** 3) / (x[1] ** 2 * x[0] ** 2)
@@ -432,11 +437,11 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         gx[7] = -T
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -453,7 +458,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
 
     name = RC_META[22][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -475,7 +480,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         self.f_global = F_GLOBAL[22]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round every variable to an integer, mirroring ``round(abs(x))``."""
         x = np.abs(_as_float(x))
         x = np.round(x)
@@ -484,7 +489,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         x[8] = min(max(x[8], 1), 6)
         return x
 
-    def _teeth_and_moduli(self, x):
+    def _teeth_and_moduli(self, x: np.ndarray) -> tuple[float, ...]:
         """Split an amended solution into tooth counts, planet count and modules."""
         N1, N2, N3, N4, N5, N6 = x[:6]
         p = self.Pind[int(x[6]) - 1]
@@ -492,9 +497,9 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         m2 = self.mind[int(x[8]) - 1]
         return N1, N2, N3, N4, N5, N6, p, m1, m2
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        N1, N2, N3, N4, N5, N6, _, _, _ = self._teeth_and_moduli(self.amend_position(x))
+        N1, N2, N3, N4, _N5, N6, _, _, _ = self._teeth_and_moduli(self.amend_position(x))
         i1 = N6 / N4
         i01 = 3.11
         i2 = N6 * (N1 * N3 + N2 * N4) / (N1 * N3 * (N6 - N4))
@@ -504,13 +509,13 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         f1 = max(i1 - i01, i2 - i02, iR - i0R)
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the raw equality constraint values h(x)."""
-        N1, N2, N3, N4, N5, N6, p, _, _ = self._teeth_and_moduli(self.amend_position(x))
+        _N1, _N2, _N3, N4, _N5, N6, p, _, _ = self._teeth_and_moduli(self.amend_position(x))
         hx = np.remainder(N6 - N4, p)
-        return np.atleast_1d(hx).ravel()
+        return np.atleast_1d(np.asarray(hx, dtype=float)).ravel()
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         N1, N2, N3, N4, N5, N6, p, m1, m2 = self._teeth_and_moduli(self.amend_position(x))
         gx = np.zeros(10)
@@ -531,14 +536,14 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         gx[9] = -(N6 - N4 - 2 * N5 - 4 - 2 * self.dlt56)
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         x = self.amend_position(x)
         hx_values = np.abs(self.get_eq_cons(x)) - self.epsilon
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values.ravel(), gx_values.ravel()))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -551,7 +556,7 @@ class StepConePulleyProblem(Engineer):
 
     name = RC_META[23][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -574,7 +579,7 @@ class StepConePulleyProblem(Engineer):
         self.f_global = F_GLOBAL[23]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         d1, d2, d3, d4, w = x * 1e-3
@@ -587,7 +592,7 @@ class StepConePulleyProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the raw equality constraint values h(x)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         d1, d2, d3, d4 = x[:4] * 1e-3
@@ -597,7 +602,7 @@ class StepConePulleyProblem(Engineer):
         C4 = np.pi * d4 / 2 * (1 + self.N4 / self.N) + (self.N4 / self.N - 1) ** 2 * d4**2 / (4 * self.a) + 2 * self.a
         return np.array([C1 - C2, C1 - C3, C1 - C4])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         d1, d2, d3, d4, w = x * 1e-3
@@ -613,13 +618,13 @@ class StepConePulleyProblem(Engineer):
         gx[4:] = -Pk + (0.75 * 745.6998)
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         hx_values = np.abs(self.get_eq_cons(x)).ravel() - self.epsilon
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -637,7 +642,7 @@ class RobotGripperProblem(Engineer):
 
     name = RC_META[24][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -655,12 +660,12 @@ class RobotGripperProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     @staticmethod
-    def _sanitize(value):
+    def _sanitize(value: np.ndarray | float) -> np.ndarray:
         """Replace non-finite entries with 1e4 (MATLAB guards ``imag(...) ~= 0``)."""
         value = np.atleast_1d(np.asarray(value, dtype=float)).ravel()
         return np.where(np.isfinite(value), value, 1e4)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         with np.errstate(all="ignore"):
@@ -670,7 +675,7 @@ class RobotGripperProblem(Engineer):
                 f1 = np.nan
         return self._sanitize(f1)
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         a, b, c, e, ff, arm, delta = x
@@ -690,11 +695,11 @@ class RobotGripperProblem(Engineer):
             gx[6] = Zmax - arm
             return self._sanitize(gx)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -706,7 +711,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     name = RC_META[25][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -729,7 +734,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
         self.f_global = F_GLOBAL[25]
         self.check_penalty_func(f_penalty)
 
-    def _bearing_state(self, x):
+    def _bearing_state(self, x: np.ndarray) -> tuple[float, float, float, float, float]:
         """Compute the intermediate bearing quantities (delT, Ef, h, Po, W)."""
         R, Ro, mu, Q = np.atleast_1d(np.asarray(x, dtype=float))
         P = (np.log10(np.log10(8.122e6 * mu + 0.8)) - self.C1) / self.nn
@@ -740,7 +745,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
         W = np.pi * Po / 2 * (R**2 - Ro**2) / (np.log(R / Ro) - 1e-5)
         return delT, Ef, h, Po, W
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         Q = x[3]
@@ -749,10 +754,10 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
             f1 = (Q * Po / 0.7 + Ef) / 12
         return RobotGripperProblem._sanitize(f1)
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
-        R, Ro, mu, Q = x
+        R, Ro, _mu, Q = x
         with np.errstate(all="ignore"):
             delT, _, h, Po, W = self._bearing_state(x)
             gx = np.zeros(7)
@@ -765,11 +770,11 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
             gx[6] = W / (np.pi * (R**2 - Ro**2) + 1e-5) - 5000
         return RobotGripperProblem._sanitize(gx)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -787,7 +792,7 @@ class FourStageGearBoxProblem(Engineer):
 
     name = RC_META[26][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -816,14 +821,14 @@ class FourStageGearBoxProblem(Engineer):
         self.f_global = F_GLOBAL[26]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round every variable and clamp the table indices into range."""
         x = np.round(_as_float(x))
         x[8:12] = np.clip(x[8:12], 1, 4)
         x[12:22] = np.clip(x[12:22], 1, 9)
         return x
 
-    def _gear_terms(self, x):
+    def _gear_terms(self, x: np.ndarray) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...], tuple[float, float, float, float]]:
         """Unpack an amended solution into tooth counts, widths and coordinates."""
         Np1, Ng1, Np2, Ng2, Np3, Ng3, Np4, Ng4 = x[:8]
         b1 = self.Pvalue[int(x[8]) - 1]
@@ -837,7 +842,7 @@ class FourStageGearBoxProblem(Engineer):
         c4 = np.sqrt((xg4 - xp1) ** 2 + (yg4 - yp1) ** 2)
         return (Np1, Ng1, Np2, Ng2, Np3, Ng3, Np4, Ng4), (b1, b2, b3, b4), (xp1, xg1, xg2, xg3, xg4, yp1, yg1, yg2, yg3, yg4), (c1, c2, c3, c4)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         (Np1, Ng1, Np2, Ng2, Np3, Ng3, Np4, Ng4), (b1, b2, b3, b4), _, (c1, c2, c3, c4) = self._gear_terms(self.amend_position(x))
         f1 = (
@@ -852,7 +857,7 @@ class FourStageGearBoxProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         (Np1, Ng1, Np2, Ng2, Np3, Ng3, Np4, Ng4), (b1, b2, b3, b4), coords, (c1, c2, c3, c4) = self._gear_terms(self.amend_position(x))
         xp1, xg1, xg2, xg3, xg4, yp1, yg1, yg2, yg3, yg4 = coords
@@ -863,14 +868,14 @@ class FourStageGearBoxProblem(Engineer):
         ratio2 = Np1 * Np2 / (Ng1 * Ng2)
         ratio3 = Np1 * Np2 * Np3 / (Ng1 * Ng2 * Ng3)
 
-        def root_load(n_p, n_g, b, c, front):
+        def root_load(n_p: float, n_g: float, b: float, c: float, front: float) -> tuple[float, float]:
             total = n_p + n_g
             pinion_bending = (front + 2 * c * n_p / total) * (total**2 / (4 * b * c**2 * n_p)) - bend_rhs
             surface_durability = (front + 2 * c * n_p / total) * (total**3 / (4 * b * c**2 * n_g * n_p**2)) - cont_rhs
             return pinion_bending, surface_durability
 
-        def undercut(n_p, n_g):
-            return (
+        def undercut(n_p: float, n_g: float) -> float:
+            return float(
                 self.CRmin * np.pi * np.cos(phi)
                 - n_p * np.sqrt(np.sin(phi) ** 2 / 4 + 1 / n_p + (1 / n_p) ** 2)
                 - n_g * np.sqrt(np.sin(phi) ** 2 / 4 + 1 / n_g + (1 / n_g) ** 2)
@@ -955,11 +960,11 @@ class FourStageGearBoxProblem(Engineer):
         assert k == 86, f"constraint count mismatch: {k}"
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -976,7 +981,7 @@ class TenBarTrussDesignProblem(Engineer):
 
     name = RC_META[27][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -989,21 +994,21 @@ class TenBarTrussDesignProblem(Engineer):
         self.f_global = F_GLOBAL[27]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         return np.array([truss_weight(x)])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         return np.atleast_1d(cons_bar10(x)).ravel()
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1018,7 +1023,7 @@ class RollingElementBearingProblem(Engineer):
 
     name = RC_META[28][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1034,13 +1039,13 @@ class RollingElementBearingProblem(Engineer):
         self.f_global = F_GLOBAL[28]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the integer number of rolling elements."""
         x = _as_float(x)
         x[2] = np.round(x[2])
         return x
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = self.amend_position(x)
         Dm, Db, Z = x[0], x[1], x[2]
@@ -1063,7 +1068,7 @@ class RollingElementBearingProblem(Engineer):
                 f1 = 3.647 * fc * Z ** (2 / 3) * Db**1.4
         return RobotGripperProblem._sanitize(f1)
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = self.amend_position(x)
         Dm, Db, Z = x[0], x[1], x[2]
@@ -1087,11 +1092,11 @@ class RollingElementBearingProblem(Engineer):
             gx[8] = 0.515 - fo
         return RobotGripperProblem._sanitize(gx)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1104,7 +1109,7 @@ class GasTransmissionCompressorDesignProblem(Engineer):
 
     name = RC_META[29][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1117,23 +1122,23 @@ class GasTransmissionCompressorDesignProblem(Engineer):
         self.f_global = F_GLOBAL[29]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = 8.61e5 * x[0] ** 0.5 * x[1] * x[2] ** (-2 / 3) * x[3] ** (-1 / 2) + 3.69e4 * x[2] + 7.72e8 * x[0] ** (-1) * x[1] ** 0.219 - 765.43e6 * x[0] ** (-1)
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         gx = x[3] * x[1] ** (-2) + x[1] ** (-2) - 1
-        return np.atleast_1d(gx).ravel()
+        return np.atleast_1d(np.asarray(gx, dtype=float)).ravel()
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1197,7 +1202,7 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
         ]
     )
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1211,14 +1216,14 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
         self.f_global = F_GLOBAL[30]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round coils and index, clamp the diameter-table index, keep x2 continuous."""
         x = _as_float(x)
         x[0] = np.round(x[0])
         x[2] = min(max(np.round(x[2]), 1), len(self.DIAMETERS))
         return x
 
-    def _spring_state(self, x):
+    def _spring_state(self, x: np.ndarray) -> tuple[float, float, float, float, float]:
         """Compute (K, lf, sigp, cf) for an amended solution."""
         x1, x2 = x[0], x[1]
         x3 = self.DIAMETERS[int(x[2]) - 1]
@@ -1228,15 +1233,15 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
         sigp = 300 / K
         return x3, cf, K, lf, sigp
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = self.amend_position(x)
         with np.errstate(all="ignore"):
-            x3, cf, K, lf, sigp = self._spring_state(x)
+            x3, _cf, _K, _lf, _sigp = self._spring_state(x)
             f1 = (np.pi**2 * x[1] * x3**2 * (x[0] + 2)) / 4
         return RobotGripperProblem._sanitize(f1)
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = self.amend_position(x)
         x1, x2 = x[0], x[1]
@@ -1253,11 +1258,11 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
             gx[7] = 1.25 - 700 / K
         return RobotGripperProblem._sanitize(gx)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1275,7 +1280,7 @@ class GearTrainDesignProblem(Engineer):
 
     name = RC_META[31][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1288,27 +1293,27 @@ class GearTrainDesignProblem(Engineer):
         self.f_global = F_GLOBAL[31]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = (1 / 6.931 - (x[0] * x[1]) / (x[2] * x[3])) ** 2
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (placeholder zero, as in MATLAB)."""
         return np.zeros(1)
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint values (placeholder zero, as in MATLAB)."""
         return np.zeros(1)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         hx_values = np.abs(self.get_eq_cons(x)).ravel() - self.epsilon
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1320,7 +1325,7 @@ class HimmelblauConstrainedProblem(Engineer):
 
     name = RC_META[32][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1333,13 +1338,13 @@ class HimmelblauConstrainedProblem(Engineer):
         self.f_global = F_GLOBAL[32]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         f1 = 5.3578547 * x[2] ** 2 + 0.8356891 * x[0] * x[4] + 37.293239 * x[0] - 40792.141
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         G1 = 85.334407 + 0.0056858 * x[1] * x[4] + 0.0006262 * x[0] * x[3] - 0.0022053 * x[2] * x[4]
@@ -1354,11 +1359,11 @@ class HimmelblauConstrainedProblem(Engineer):
         gx[5] = -G3 + 20
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)
@@ -1372,7 +1377,7 @@ _TOPO_NELY = 10
 _TOPO_PENAL = 3
 
 
-def _topo_lk():
+def _topo_lk() -> np.ndarray:
     """Element stiffness matrix of the bilinear Q4 element. Port of ``lk.m``."""
     E = 206000000.0
     nu = 0.3
@@ -1388,7 +1393,7 @@ def _topo_lk():
             1 / 8 - 3 * nu / 8,
         ]
     )
-    KE = (
+    return (
         E
         / (1 - nu**2)
         * np.array(
@@ -1404,10 +1409,9 @@ def _topo_lk():
             ]
         )
     )
-    return KE
 
 
-def _topo_fe(nelx, nely, X, penal):
+def _topo_fe(nelx: int, nely: int, X: np.ndarray, penal: float) -> np.ndarray:
     """Half-MBB-beam FE solve. Port of ``FE(nelx, nely, x, penal)``.
 
     ``X`` is the ``(nely, nelx)`` density matrix; returns the displacement
@@ -1432,7 +1436,7 @@ def _topo_fe(nelx, nely, X, penal):
     return U
 
 
-def _topo_check(nelx, nely, rmin, X, dc):
+def _topo_check(nelx: int, nely: int, rmin: float, X: np.ndarray, dc: np.ndarray) -> np.ndarray:
     """Mesh-independency filter of the sensitivities. Port of ``check(...)``."""
     dcn = np.zeros((nely, nelx))
     for i in range(1, nelx + 1):
@@ -1458,7 +1462,7 @@ class TopologyOptimizationProblem(Engineer):
 
     name = RC_META[33][0]
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the problem's dimensions, bounds and penalty function."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -1471,7 +1475,7 @@ class TopologyOptimizationProblem(Engineer):
         self.f_global = F_GLOBAL[33]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the compliance objective for the density vector."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         X = x.reshape((_TOPO_NELX, _TOPO_NELY)).T
@@ -1488,7 +1492,7 @@ class TopologyOptimizationProblem(Engineer):
                 c += X[ely - 1, elx - 1] ** _TOPO_PENAL * (Ue @ KE @ Ue)
         return np.array([c])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the filtered sensitivity vector returned as g by the evaluator."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         X = x.reshape((_TOPO_NELX, _TOPO_NELY)).T
@@ -1505,11 +1509,11 @@ class TopologyOptimizationProblem(Engineer):
         dcn = _topo_check(_TOPO_NELX, _TOPO_NELY, 1.5, X, dc)
         return np.asarray(dcn, dtype=float).ravel()
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

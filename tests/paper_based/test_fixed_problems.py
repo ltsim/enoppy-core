@@ -2,24 +2,29 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pytest
 
 from enoppy.paper_based import ihaoavoa_2022, moeosma_2023, pdo_2022, rwco_2020
 
+if TYPE_CHECKING:
+    from enoppy.engineer import Engineer
 
-def _points(problem, count: int = 100) -> np.ndarray:
+
+def _points(problem: Engineer, count: int = 100) -> np.ndarray:
     return np.random.default_rng(0).uniform(problem.lb, problem.ub, (count, problem.n_dims))
 
 
-def test_speed_reducer_constraints_are_finite():
+def test_speed_reducer_constraints_are_finite() -> None:
     """No constraint is NaN anywhere in the box."""
     problem = ihaoavoa_2022.SpeedReducerProblem()
     for x in _points(problem):
         assert np.isfinite(problem.get_cons(x)).all()
 
 
-def test_batch_plant_matches_cec2020_rc14():
+def test_batch_plant_matches_cec2020_rc14() -> None:
     """Constraints and the first objective agree with CEC2020 RC14."""
     problem = moeosma_2023.MultiProductBatchPlantProblem()
     reference = rwco_2020.RC14()
@@ -31,7 +36,7 @@ def test_batch_plant_matches_cec2020_rc14():
         np.testing.assert_allclose(problem.get_objs(x)[0], np.ravel(reference.get_objs(x.copy()))[0], rtol=1e-9)
 
 
-def test_reinforced_concrete_beam_published_optimum():
+def test_reinforced_concrete_beam_published_optimum() -> None:
     """The published optimum is feasible and reproduces f = 359.208."""
     problem = pdo_2022.ReinforcedConcreateBeamProblem()
     x = np.array([2.0, 34.0, 8.5])  # index 2 is As = 6.32
@@ -40,7 +45,7 @@ def test_reinforced_concrete_beam_published_optimum():
     assert problem.evaluate(x)[0] == pytest.approx(359.208)
 
 
-def test_welded_beam_published_optimum():
+def test_welded_beam_published_optimum() -> None:
     """The published optimum is near-feasible with the shear constraint active."""
     problem = pdo_2022.WeldedBeamProblem()
     x = np.array([0.205730, 3.470489, 9.036624, 0.205730])
@@ -51,7 +56,7 @@ def test_welded_beam_published_optimum():
     assert problem.get_objs(x)[0] == pytest.approx(1.72486, abs=1e-4)
 
 
-def test_spring_evaluate_does_not_mutate_its_input():
+def test_spring_evaluate_does_not_mutate_its_input() -> None:
     """Repeated evaluation of one array gives the same result."""
     problem = moeosma_2023.SpringProblem()
     x = np.array([20.0, 5.0, 9.0])
@@ -61,13 +66,13 @@ def test_spring_evaluate_does_not_mutate_its_input():
     assert np.isfinite(problem.get_cons(problem.amend_position(x))).all()
 
 
-def test_discrete_indices_decode_to_sorted_catalogue_values():
+def test_discrete_indices_decode_to_sorted_catalogue_values() -> None:
     """Baselines store decoded values, so pin the index-to-value step separately."""
     assert moeosma_2023.SpringProblem().amend_position(np.array([3.0, 5.0, 9.0]))[0] == 0.0105
     assert pdo_2022.ReinforcedConcreateBeamProblem().amend_position(np.array([2.0, 34.0, 8.5]))[0] == 6.32
 
 
-def test_ihaoavoa_speed_reducer_published_optimum():
+def test_ihaoavoa_speed_reducer_published_optimum() -> None:
     """The IHAOAVOA paper's best solution reproduces its weight and is feasible."""
     problem = ihaoavoa_2022.SpeedReducerProblem()
     x = np.array([3.5, 0.7, 17, 7.3, 7.71532, 3.35021, 5.28665])
@@ -75,7 +80,7 @@ def test_ihaoavoa_speed_reducer_published_optimum():
     assert (problem.get_cons(x) <= 1e-5).all()
 
 
-def test_ihaoavoa_welded_beam_published_optimum():
+def test_ihaoavoa_welded_beam_published_optimum() -> None:
     """The IHAOAVOA paper's best solution reproduces its cost and is feasible."""
     problem = ihaoavoa_2022.WeldedBeamProblem()
     x = np.array([0.20573, 3.4705, 9.0366, 0.20573])
@@ -83,7 +88,7 @@ def test_ihaoavoa_welded_beam_published_optimum():
     assert (problem.get_cons(x) <= 1e-6).all()
 
 
-def test_moeosma_speed_reducer_stress_limits():
+def test_moeosma_speed_reducer_stress_limits() -> None:
     """g10 and g11 are the stresses minus 1100 and 850, as in the authors' code."""
     problem = moeosma_2023.SpeedReducerProblem()
     for x in _points(problem):
@@ -93,7 +98,7 @@ def test_moeosma_speed_reducer_stress_limits():
         assert cons[10] == pytest.approx(shaft2 - 850)
 
 
-def test_vibrating_platform_matches_authors_code():
+def test_vibrating_platform_matches_authors_code() -> None:
     """Objectives equal a transcription of the MOEOSMA authors' MATLAB and are never NaN."""
     problem = moeosma_2023.VibratingPlatformProblem()
     for x in _points(problem):
@@ -106,7 +111,7 @@ def test_vibrating_platform_matches_authors_code():
         assert problem.get_cons(x)[0] == pytest.approx(mu * length - 2800)
 
 
-def test_pdo_speed_reducer_bounds():
+def test_pdo_speed_reducer_bounds() -> None:
     """The fifth bound is (7.3, 8.3)."""
     problem = pdo_2022.SpeedReducerProblem()
     assert (problem.lb[4], problem.ub[4]) == (7.3, 8.3)

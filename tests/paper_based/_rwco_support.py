@@ -8,12 +8,15 @@ implementation they are checking.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 import enoppy.paper_based.rwco_2020 as rwco
 from enoppy.engineer import Engineer
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 #: Every canonical benchmark code, RC01..RC57.
 ALL_RC: list[str] = [f"RC{i:02d}" for i in range(1, 58)]
@@ -94,7 +97,8 @@ NONFINITE_OUTSIDE_FEASIBLE: frozenset[str] = frozenset({"RC01", "RC02", "RC24", 
 
 def make_problem(rc: str) -> Engineer:
     """Instantiate the problem registered under ``rc`` (``"RC01"`` ... ``"RC57"``)."""
-    return getattr(rwco, rc)()
+    problem: Engineer = getattr(rwco, rc)()
+    return problem
 
 
 def random_point(problem: Engineer, seed: int) -> np.ndarray:

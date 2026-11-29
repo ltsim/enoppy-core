@@ -18,13 +18,16 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 import enoppy.paper_based.rwco_2020 as rwco
 from enoppy.paper_based import _rwco_2020_legacy as legacy
 from tests.paper_based._rwco_support import REFERENCE, SEEDS, make_problem, random_point
+
+if TYPE_CHECKING:
+    from enoppy.engineer import Engineer
 
 #: Where the per-problem CSV files live.
 DATA_DIR: Path = Path(__file__).parent.parent / "fixtures" / "rwco" / "data"
@@ -46,21 +49,19 @@ def path_for(rc: str) -> Path:
     return DATA_DIR / f"{rc}.csv"
 
 
-def _legacy_problem(rc: str):
+def _legacy_problem(rc: str) -> Engineer:
     """Instantiate the frozen pre-refactor class that shares ``rc``'s name."""
-    return getattr(legacy, getattr(rwco, rc).__name__)()
+    problem: Engineer = getattr(legacy, getattr(rwco, rc).__name__)()
+    return problem
 
 
 def capture(rc: str) -> dict[str, Any]:
     """Compute the baseline record for ``rc`` from its declared source."""
-    name, dims, n_cons, f_global = REFERENCE[rc]
+    _name, dims, n_cons, f_global = REFERENCE[rc]
     source = "legacy" if rc in LEGACY_SOURCE else "snapshot"
     samples = []
     for seed in SAMPLES:
-        if source == "legacy":
-            model = _legacy_problem(rc)
-        else:
-            model = make_problem(rc)
+        model = _legacy_problem(rc) if source == "legacy" else make_problem(rc)
         x = random_point(model, seed)
         objs = np.asarray(model.get_objs(x), dtype=float).ravel()
         cons = np.sort(np.asarray(model.get_cons(x), dtype=float).ravel())
@@ -107,14 +108,16 @@ def load(rc: str) -> dict[str, Any]:
 
     rows = list(csv.DictReader(line for line in text if not line.startswith("#")))
     if not rows:
-        raise ValueError(f"{path_for(rc)} contains no samples")
+        msg = f"{path_for(rc)} contains no samples"
+        raise ValueError(msg)
 
     grouped: dict[int, dict[str, list[tuple[int, float]]]] = {}
     for row in rows:
         seed = int(row["seed"])
         kind = row["kind"]
         if kind not in KINDS:
-            raise ValueError(f"{path_for(rc)}: unknown kind {kind!r}")
+            msg = f"{path_for(rc)}: unknown kind {kind!r}"
+            raise ValueError(msg)
         grouped.setdefault(seed, {}).setdefault(kind, []).append((int(row["index"]), float(row["value"])))
 
     samples = []
@@ -123,10 +126,12 @@ def load(rc: str) -> dict[str, Any]:
         sample: dict[str, Any] = {"seed": seed}
         for kind in KINDS:
             if kind not in buckets:
-                raise ValueError(f"{path_for(rc)}: seed {seed} is missing the {kind!r} column")
+                msg = f"{path_for(rc)}: seed {seed} is missing the {kind!r} column"
+                raise ValueError(msg)
             entries = sorted(buckets[kind])
             if [i for i, _ in entries] != list(range(len(entries))):
-                raise ValueError(f"{path_for(rc)}: seed {seed}, {kind!r} has a gap or duplicate index")
+                msg = f"{path_for(rc)}: seed {seed}, {kind!r} has a gap or duplicate index"
+                raise ValueError(msg)
             sample[kind] = np.asarray([v for _, v in entries], dtype=float)
         samples.append(sample)
 

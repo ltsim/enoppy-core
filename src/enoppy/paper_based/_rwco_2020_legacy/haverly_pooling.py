@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``HaverlyPoolingProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class HaverlyPoolingProblem(Engineer):
 
     name = "Haverly's Pooling Problem (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 9
@@ -31,12 +33,12 @@ class HaverlyPoolingProblem(Engineer):
         self._bounds = np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)])
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Maximum to minimum by using negative sign."""
         f1 = -(9 * x[0] + 15 * x[1] - 6 * x[2] - 16 * x[3] - 10 * (x[4] + x[5]))
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         hx = np.zeros(self.n_eq_cons)
         hx[0] = x[6] + x[7] - x[2] - x[3]
@@ -45,21 +47,21 @@ class HaverlyPoolingProblem(Engineer):
         hx[3] = x[8] * x[6] + x[8] * x[7] - 3 * x[2] - x[3]
         return hx
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = x[8] * x[6] + 2 * x[4] - 2.5 * x[0]
         gx[1] = x[8] * x[7] + 2 * x[5] - 1.5 * x[1]
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

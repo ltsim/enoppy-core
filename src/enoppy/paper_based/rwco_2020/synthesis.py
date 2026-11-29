@@ -36,14 +36,19 @@ code computes):
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
 from ._common import F_GLOBAL, RC_META, equality_as_inequality
 
 
-def _matlab_round(values):
+def _matlab_round(values: np.ndarray | float) -> np.ndarray | float:
     """Round half away from zero, matching MATLAB's scalar ``round``.
 
     Parameters
@@ -70,7 +75,7 @@ class ProcessSynthesis01Problem(Engineer):
 
     name = "Process Synthesis Problem (case 1)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC08 with D=2, two inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -83,7 +88,7 @@ class ProcessSynthesis01Problem(Engineer):
         self.f_global = F_GLOBAL[8]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x2`` rounded.
 
         Parameters
@@ -104,7 +109,7 @@ class ProcessSynthesis01Problem(Engineer):
         x[1] = _matlab_round(x[1])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the integer variable internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -119,7 +124,7 @@ class ProcessSynthesis01Problem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the synthesis cost ``2*x1 + x2`` after internal rounding.
 
         Parameters
@@ -135,7 +140,7 @@ class ProcessSynthesis01Problem(Engineer):
         x = self.get_constraint_values(x)
         return np.array([2.0 * x[0] + x[1]])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the two inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -153,7 +158,7 @@ class ProcessSynthesis01Problem(Engineer):
         g2 = x[0] + x[1] - 1.6
         return np.array([g1, g2])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -168,7 +173,7 @@ class ProcessSynthesis01Problem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal integer rounding.
 
         Parameters
@@ -195,7 +200,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
 
     name = "Process Synthesis and Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC09 with D=3, one equality, one inequality, Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -208,7 +213,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         self.f_global = F_GLOBAL[9]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x3`` rounded.
 
         Parameters
@@ -229,7 +234,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         x[2] = _matlab_round(x[2])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the integer variable internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -244,7 +249,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the design cost ``-x3 + 2*x1 + x2`` after internal rounding.
 
         Parameters
@@ -260,7 +265,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         x = self.get_constraint_values(x)
         return np.array([-x[2] + 2.0 * x[0] + x[1]])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw equality ``x1 - 2*exp(-x2)``.
 
         Parameters
@@ -275,7 +280,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         """
         return np.array([x[0] - 2.0 * np.exp(-x[1])])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the inequality ``-x1 + x2 + x3`` on the internally rounded ``x``.
 
         Parameters
@@ -291,7 +296,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         x = self.get_constraint_values(x)
         return np.array([-x[0] + x[1] + x[2]])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, the equality folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -306,7 +311,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal integer rounding.
 
         Parameters
@@ -335,7 +340,7 @@ class ProcessFlowSheetingProblem(Engineer):
 
     name = "Process Flow Sheeting Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC10 with D=3, three inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -348,7 +353,7 @@ class ProcessFlowSheetingProblem(Engineer):
         self.f_global = F_GLOBAL[10]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x3`` rounded.
 
         Parameters
@@ -369,7 +374,7 @@ class ProcessFlowSheetingProblem(Engineer):
         x[2] = _matlab_round(x[2])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the integer variable internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -384,7 +389,7 @@ class ProcessFlowSheetingProblem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the sheeting cost ``-0.7*x3 + 5*(x1 - 0.5)**2 + 0.8`` after rounding.
 
         Parameters
@@ -400,7 +405,7 @@ class ProcessFlowSheetingProblem(Engineer):
         x = self.get_constraint_values(x)
         return np.array([-0.7 * x[2] + 5.0 * (x[0] - 0.5) ** 2 + 0.8])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the three inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -419,7 +424,7 @@ class ProcessFlowSheetingProblem(Engineer):
         g3 = x[0] - x[2] - 0.2
         return np.array([g1, g2, g3])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -434,7 +439,7 @@ class ProcessFlowSheetingProblem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal integer rounding.
 
         Parameters
@@ -470,7 +475,7 @@ class TwoReactorProblem(Engineer):
 
     name = "Two-Reactor Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC11 with D=7, four equalities, four inequalities, Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -483,7 +488,7 @@ class TwoReactorProblem(Engineer):
         self.f_global = F_GLOBAL[11]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the binary selections ``y1`` and ``y2`` rounded.
 
         Parameters
@@ -505,7 +510,7 @@ class TwoReactorProblem(Engineer):
         x[5] = _matlab_round(x[5])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the binary variables internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -521,7 +526,7 @@ class TwoReactorProblem(Engineer):
         return self.amend_position(x)
 
     @staticmethod
-    def _conversions(x):
+    def _conversions(x: np.ndarray) -> tuple[float, float]:
         """Compute the intermediate reactor outputs ``z1`` and ``z2``.
 
         Parameters
@@ -538,7 +543,7 @@ class TwoReactorProblem(Engineer):
         z2 = 0.8 * (1.0 - np.exp(-0.4 * x[3])) * x[1]
         return float(z1), float(z2)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the production cost after internal rounding of ``y1`` and ``y2``.
 
         Parameters
@@ -555,7 +560,7 @@ class TwoReactorProblem(Engineer):
         f1 = 7.5 * x[4] + 5.5 * x[5] + 7.0 * x[2] + 6.0 * x[3] + 5.0 * x[6]
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw four selection/balance/output equalities ``h(x)``.
 
         Parameters
@@ -578,7 +583,7 @@ class TwoReactorProblem(Engineer):
         hx[3] = z1 * x[4] + z2 * x[5] - 10.0
         return hx
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the four capacity inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -599,7 +604,7 @@ class TwoReactorProblem(Engineer):
         gx[3] = x[1] - 20.0 * x[5]
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -614,7 +619,7 @@ class TwoReactorProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal binary rounding.
 
         Parameters
@@ -642,7 +647,7 @@ class ProcessSynthesis02Problem(Engineer):
 
     name = "Process Synthesis Problem (case 2)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC12 with D=7, nine inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -655,7 +660,7 @@ class ProcessSynthesis02Problem(Engineer):
         self.f_global = F_GLOBAL[12]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the four binary variables rounded.
 
         Parameters
@@ -676,7 +681,7 @@ class ProcessSynthesis02Problem(Engineer):
         x[3:] = _matlab_round(x[3:])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the binary variables internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -691,7 +696,7 @@ class ProcessSynthesis02Problem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the synthesis objective after internal rounding.
 
         ``(y1-1)**2 + (y2-1)**2 + (y3-1)**2 - log(y4+1) + (x1-1)**22 + (x2-2)**2 + (x3-3)**2``
@@ -714,7 +719,7 @@ class ProcessSynthesis02Problem(Engineer):
         f1 = (x[3] - 1.0) ** 2 + (x[4] - 1.0) ** 2 + (x[5] - 1.0) ** 2 - np.log(x[6] + 1.0) + (x[0] - 1.0) ** 22 + (x[1] - 2.0) ** 2 + (x[2] - 3.0) ** 2
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the nine inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -740,7 +745,7 @@ class ProcessSynthesis02Problem(Engineer):
         gx[8] = x[4] ** 2 + x[2] ** 2 - 4.64
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -755,7 +760,7 @@ class ProcessSynthesis02Problem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal binary rounding.
 
         Parameters
@@ -787,7 +792,7 @@ class ProcessDesignProblem(Engineer):
 
     name = "Process Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC13 with D=5, three inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -801,7 +806,7 @@ class ProcessDesignProblem(Engineer):
         self.f_global = F_GLOBAL[13]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variables ``y1`` and ``y2`` rounded.
 
         Parameters
@@ -823,7 +828,7 @@ class ProcessDesignProblem(Engineer):
         x[4] = _matlab_round(x[4])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the integer variables internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -838,7 +843,7 @@ class ProcessDesignProblem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the process design cost after internal rounding.
 
         Parameters
@@ -856,7 +861,7 @@ class ProcessDesignProblem(Engineer):
         f1 = -5.357854 * x1**2 - 0.835689 * y1 * x3 - 37.29329 * y1 + 40792.141
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the three design inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -878,7 +883,7 @@ class ProcessDesignProblem(Engineer):
         gx[2] = a[8] + a[9] * y1 * x2 + a[10] * y1 * x1 + a[11] * x1 * x2 - 20.0 - 5.0
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -893,7 +898,7 @@ class ProcessDesignProblem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal integer rounding.
 
         Parameters
@@ -927,7 +932,7 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-Product Batch Plant"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC14 with D=10, ten inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -960,7 +965,7 @@ class MultiProductBatchPlantProblem(Engineer):
         self.f_global = F_GLOBAL[14]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer tank counts ``N1..N3`` rounded.
 
         Parameters
@@ -981,7 +986,7 @@ class MultiProductBatchPlantProblem(Engineer):
         x[:3] = _matlab_round(x[:3])
         return x
 
-    def get_constraint_values(self, x):
+    def get_constraint_values(self, x: np.ndarray) -> np.ndarray:
         """Round the integer variables internally, mirroring the MATLAB evaluator.
 
         Parameters
@@ -996,7 +1001,7 @@ class MultiProductBatchPlantProblem(Engineer):
         """
         return self.amend_position(x)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the tank capital cost after internal rounding of ``N1..N3``.
 
         Parameters
@@ -1014,7 +1019,7 @@ class MultiProductBatchPlantProblem(Engineer):
         f1 = self.alp * (N1 * V1**self.beta + N2 * V2**self.beta + N3 * V3**self.beta)
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the ten inequalities in the ``g(x) <= 0`` convention.
 
         Mirrors the official ``prob_k == 14`` block: one production-horizon
@@ -1046,7 +1051,7 @@ class MultiProductBatchPlantProblem(Engineer):
         gx[9] = self.t[1, 2] - N3 * TL2
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -1061,7 +1066,7 @@ class MultiProductBatchPlantProblem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness, applying the internal integer rounding.
 
         Parameters

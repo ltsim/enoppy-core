@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``WeldedBeamProblem`` from ``ihaoavoa_2022``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,7 +23,7 @@ class WeldedBeamProblem(Engineer):
 
     name = "Welded beam design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 4
         self._n_objs = 1
@@ -36,7 +38,7 @@ class WeldedBeamProblem(Engineer):
         self.P = 6000
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 1.10471 * x[0] ** 2 * x[1] + 0.04811 * x[2] * x[3] * (14 + x[1])
         return np.array(
@@ -45,7 +47,7 @@ class WeldedBeamProblem(Engineer):
             ]
         )
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         Pc = 4.013 * self.E * np.sqrt(x[2] ** 2 * x[3] ** 6 / 36) / self.L**2 * (1 - x[2] * np.sqrt(self.E / (4 * self.G)) / (2 * self.L))
         theta_z = 6 * self.P * self.L**3 / (self.E * x[2] ** 2 * x[3])
@@ -66,7 +68,7 @@ class WeldedBeamProblem(Engineer):
         g7 = 1.10471 * x[0] ** 2 + 0.04811 * x[2] * x[3] * (14 + x[1]) - 5
         return np.array([g1, g2, g3, g4, g5, g6, g7])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

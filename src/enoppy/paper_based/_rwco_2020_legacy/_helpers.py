@@ -9,7 +9,7 @@ import numpy as np
 from scipy.optimize import fminbound
 
 
-def OBJ11(x, n):
+def OBJ11(x: np.ndarray, n: int) -> float:
     """Objective function for the pressure vessel design (case 11)."""
     a = x[0]
     b = x[1]
@@ -20,8 +20,8 @@ def OBJ11(x, n):
     P = 100
     if n == 1:
 
-        def fhd(z):
-            return (
+        def fhd(z: float) -> float:
+            return float(
                 P
                 * b
                 * np.sin(
@@ -34,19 +34,21 @@ def OBJ11(x, n):
         fhd_func = fhd
     else:
 
-        def fhd(z):
-            return -(
-                P
-                * b
-                * np.sin(
-                    np.arccos((a**2 + (l1 - z) ** 2 + e**2 - b**2) / (2 * a * np.sqrt((l1 - z) ** 2 + e**2)))
-                    + np.arccos((b**2 + (l1 - z) ** 2 + e**2 - a**2) / (2 * b * np.sqrt((l1 - z) ** 2 + e**2)))
+        def fhd(z: float) -> float:
+            return -float(
+                (
+                    P
+                    * b
+                    * np.sin(
+                        np.arccos((a**2 + (l1 - z) ** 2 + e**2 - b**2) / (2 * a * np.sqrt((l1 - z) ** 2 + e**2)))
+                        + np.arccos((b**2 + (l1 - z) ** 2 + e**2 - a**2) / (2 * b * np.sqrt((l1 - z) ** 2 + e**2)))
+                    )
                 )
                 / (2 * c * np.cos(np.arccos((a**2 + (l1 - z) ** 2 + e**2 - b**2) / (2 * a * np.sqrt((l1 - z) ** 2 + e**2))) + np.arctan(e / (l1 - z))))
             )
 
         fhd_func = fhd
-    return fminbound(fhd_func, 0, Zmax)
+    return float(fminbound(fhd_func, 0, Zmax))
 
 
 # Unported problems, kept as commented-out code from the original module.

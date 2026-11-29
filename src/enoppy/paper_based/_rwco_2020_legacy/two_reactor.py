@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``TwoReactorProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class TwoReactorProblem(Engineer):
 
     name = "Two-reactor problem (Process design and synthesis problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 8
@@ -36,18 +38,18 @@ class TwoReactorProblem(Engineer):
         self._bounds = np.array(bounds)
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 7.5 * x[6] + 5.5 * x[7] + 7 * x[4] + 6 * x[5] + 5 * (x[0] + x[1])
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x[-1] = int(x[-1])
         x[-2] = int(x[-2])
         return x
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         h1 = x[6] + x[7] - 1
         h2 = x[2] - 0.9 * (1 - np.exp(0.5 * x[4])) * x[0]
@@ -56,7 +58,7 @@ class TwoReactorProblem(Engineer):
         h5 = x[2] * x[6] + x[3] * x[7] - 10
         return np.array([h1, h2, h3, h4, h5])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         g1 = x[4] - 10 * x[6]
         g2 = x[5] - 10 * x[7]
@@ -64,14 +66,14 @@ class TwoReactorProblem(Engineer):
         g4 = x[1] - 20 * x[7]
         return np.array([g1, g2, g3, g4])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

@@ -15,6 +15,7 @@ import pytest
 
 import enoppy.paper_based.rwco_2020 as rwco
 from enoppy.engineer import Engineer
+from enoppy.paper_based.rwco_2020 import chemical, electronics, livestock, mechanical, power, synthesis
 from tests.paper_based._rwco_support import ALL_RC, NONFINITE_OUTSIDE_FEASIBLE, REFERENCE, make_problem, random_point
 
 SAMPLE_SEED = 1234
@@ -66,7 +67,8 @@ def test_create_solution_respects_bounds(rc: str) -> None:
         for _ in range(3):
             x = np.asarray(problem.create_solution(), dtype=float)
             assert len(x) == problem.n_dims
-            assert (x >= problem.lb - 1e-9).all() and (x <= problem.ub + 1e-9).all()
+            assert (x >= problem.lb - 1e-9).all()
+            assert (x <= problem.ub + 1e-9).all()
     finally:
         np.random.set_state(state)
 
@@ -139,12 +141,11 @@ def test_no_duplicate_classes_across_areas() -> None:
 
 def test_area_modules_do_not_shadow_each_other() -> None:
     """No two area modules export the same class object under different names."""
-    from enoppy.paper_based.rwco_2020 import chemical, electronics, livestock, mechanical, power, synthesis
-
     seen: dict[int, str] = {}
     for module in (chemical, electronics, livestock, mechanical, power, synthesis):
         for name, obj in vars(module).items():
             if isinstance(obj, type) and obj.__module__ == module.__name__:
                 if id(obj) in seen:
-                    raise AssertionError(f"{module.__name__}.{name} duplicates {seen[id(obj)]}")
+                    msg = f"{module.__name__}.{name} duplicates {seen[id(obj)]}"
+                    raise AssertionError(msg)
                 seen[id(obj)] = f"{module.__name__}.{name}"

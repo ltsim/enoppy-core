@@ -26,7 +26,12 @@ reverse of the legacy enoppy file order.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -43,7 +48,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 1)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC01 with D=9, eight equalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -56,7 +61,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         self.f_global = F_GLOBAL[1]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the exchanger-area cost ``35*x1**0.6 + 35*x2**0.6``.
 
         Parameters
@@ -71,7 +76,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         """
         return np.array([35.0 * x[0] ** 0.6 + 35.0 * x[1] ** 0.6])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw eight equality constraints ``h(x)`` of the network.
 
         Parameters
@@ -95,7 +100,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         hx[7] = x[5] * np.log(abs(x[8] - x[6]) + 1e-8) - x[5] * np.log(600.0) - x[8] + x[6] + 600.0
         return hx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -110,7 +115,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate heat-exchanger network.
 
         Parameters
@@ -137,7 +142,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 2)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC02 with D=11, nine equalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -164,7 +169,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         self.f_global = F_GLOBAL[2]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the three-term area cost of the exchanger network.
 
         Parameters
@@ -179,7 +184,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         """
         return np.array([(x[0] / (120.0 * x[3])) ** 0.6 + (x[1] / (80.0 * x[4])) ** 0.6 + (x[2] / (40.0 * x[5])) ** 0.6])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw nine equality constraints ``h(x)`` of the network.
 
         Parameters
@@ -204,7 +209,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         hx[8] = x[5] * np.log(abs(x[10] - x[7]) + 1e-8) - x[5] * np.log(100.0) - x[10] + x[7] + 100.0
         return hx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -219,7 +224,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate heat-exchanger network.
 
         Parameters
@@ -246,7 +251,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
 
     name = "Optimal Operation of Alkylation Unit"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC03 with D=7, fourteen inequalities and bounds from Cal_par."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -259,7 +264,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         self.f_global = F_GLOBAL[3]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated operating profit of the alkylation unit.
 
         Parameters
@@ -275,7 +280,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         f1 = -1.715 * x[0] - 0.035 * x[0] * x[5] - 4.0565 * x[2] - 10.0 * x[1] + 0.063 * x[2] * x[4]
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the fourteen process inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -305,7 +310,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         gx[13] = 1.22 * x[2] - x[5] * x[0] - x[0] + 1.0
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -320,7 +325,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate operating point.
 
         Parameters
@@ -348,7 +353,7 @@ class ReactorNetworkDesignProblem(Engineer):
 
     name = "Reactor Network Design"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC04 with D=6, four equalities, one inequality, Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -365,7 +370,7 @@ class ReactorNetworkDesignProblem(Engineer):
         self.f_global = F_GLOBAL[4]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated outlet concentration ``-x4``.
 
         Parameters
@@ -380,7 +385,7 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.array([-x[3]])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw four steady-state mass-balance equalities ``h(x)``.
 
         Parameters
@@ -400,7 +405,7 @@ class ReactorNetworkDesignProblem(Engineer):
         hx[3] = x[3] - x[2] + x[1] - x[0] + self.k4 * x[3] * x[5]
         return hx
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the reactor-volume inequality ``sqrt(x5) + sqrt(x6) - 4``.
 
         Parameters
@@ -415,7 +420,7 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.array([np.sqrt(x[4]) + np.sqrt(x[5]) - 4.0])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -430,7 +435,7 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate reactor network.
 
         Parameters
@@ -458,7 +463,7 @@ class HaverlyPoolingProblem(Engineer):
 
     name = "Haverly's Pooling Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC05 with D=9, four equalities, two inequalities, Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -471,7 +476,7 @@ class HaverlyPoolingProblem(Engineer):
         self.f_global = F_GLOBAL[5]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated pool revenue (maximum turns into a minimum).
 
         Parameters
@@ -487,7 +492,7 @@ class HaverlyPoolingProblem(Engineer):
         f1 = -(9.0 * x[0] + 15.0 * x[1] - 6.0 * x[2] - 16.0 * x[3] - 10.0 * (x[4] + x[5]))
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw four material-balance equalities ``h(x)``.
 
         Parameters
@@ -507,7 +512,7 @@ class HaverlyPoolingProblem(Engineer):
         hx[3] = x[8] * x[6] + x[8] * x[7] - 3.0 * x[2] - x[3]
         return hx
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the two quality-blending inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -525,7 +530,7 @@ class HaverlyPoolingProblem(Engineer):
         gx[1] = x[8] * x[7] + 2.0 * x[5] - 1.5 * x[1]
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -540,7 +545,7 @@ class HaverlyPoolingProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate pooling plan.
 
         Parameters
@@ -568,7 +573,7 @@ class BlendingPoolingSeparationProblem(Engineer):
 
     name = "Blending-Pooling-Separation Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC06 with D=38, thirty-two equalities and Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -582,7 +587,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         self.f_global = F_GLOBAL[6]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the blend cost ``0.9979 + 0.00432*x5 + 0.01517*x13``.
 
         Parameters
@@ -597,7 +602,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         """
         return np.array([0.9979 + 0.00432 * x[4] + 0.01517 * x[12]])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw thirty-two balance and closure equalities ``h(x)``.
 
         Follows the official ``prob_k == 6`` block of ``cec20_func.m``, where
@@ -649,7 +654,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         hx[31] = x[34]
         return hx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -664,7 +669,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate blending plan.
 
         Parameters
@@ -692,7 +697,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
 
     name = "Propane, Isobutane, n-Butane Nonsharp Separation"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC07 with D=48, thirty-eight equalities and Cal_par bounds."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -715,7 +720,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         self.f_global = F_GLOBAL[7]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the fitted two-column separation cost.
 
         Mirrors the coefficient matrix ``c`` of the official block: each column
@@ -741,7 +746,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw thirty-eight stream and composition equalities ``h(x)``.
 
         Follows the official ``prob_k == 7`` block of ``cec20_func.m``, with
@@ -798,7 +803,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         hx[37] = x[45]
         return hx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -813,7 +818,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate separation plan.
 
         Parameters

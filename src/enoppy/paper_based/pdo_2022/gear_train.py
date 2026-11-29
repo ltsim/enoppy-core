@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``GearTrainProblem`` from ``pdo_2022``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -19,7 +21,7 @@ class GearTrainProblem(Engineer):
 
     name = "Gear Train Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 4
         self._n_objs = 1
@@ -27,20 +29,20 @@ class GearTrainProblem(Engineer):
         self._bounds = [(12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (1.0 / 6.931 - x[2] * x[1] / (x[0] * x[3])) ** 2
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         return np.asarray(x, int)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         return np.array([])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

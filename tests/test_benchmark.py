@@ -11,12 +11,12 @@ from enoppy.engineer import Engineer
 
 
 class _Engineer(Engineer):
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution."""
         return self.get_objs(x)
 
 
-def test_Benchmark_class():
+def test_Benchmark_class() -> None:
     """Test the bounds and solution properties of the Engineer base class."""
     ndim = 10
     bounds = np.array(
@@ -34,7 +34,7 @@ def test_Benchmark_class():
     problem = _Engineer()
     problem._bounds = bounds
 
-    x = np.random.uniform(problem.lb, problem.ub)
+    x = np.random.default_rng(0).uniform(problem.lb, problem.ub)
 
     assert len(problem.lb) == len(x)
     assert isinstance(problem.lb, np.ndarray)

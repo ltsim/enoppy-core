@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``WeightMinimizationSpeedReducerProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     name = "Weight minimization of a speed reducer (Mechanical design problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 7
@@ -30,7 +32,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         self._bounds = np.array([(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5, 5.5)])
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (
             0.7854 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934)
@@ -40,7 +42,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         g1 = -x[0] * x[1] ** 2 * x[2] + 27
         g2 = -x[0] * x[1] ** 2 * x[2] ** 2 + 397.5
@@ -55,12 +57,11 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         g11 = 1.1 * x[6] - x[4] + 1.9
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
+        return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``CantileverBeamProblem`` from ``pdo_2022``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -19,7 +21,7 @@ class CantileverBeamProblem(Engineer):
 
     name = "Cantilever Beam Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 5
         self._n_objs = 1
@@ -29,12 +31,12 @@ class CantileverBeamProblem(Engineer):
         ] * 5
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 0.0624 * np.sum(x)
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 61.0 / x[0] ** 3 + 37.0 / x[1] ** 3 + 19.0 / x[2] ** 3 + 7.0 / x[3] ** 3 + 1.0 / x[4] ** 3 - 1
         return np.array(
@@ -43,7 +45,7 @@ class CantileverBeamProblem(Engineer):
             ]
         )
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

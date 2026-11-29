@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``ReactorNetworkDesignProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class ReactorNetworkDesignProblem(Engineer):
 
     name = "Reactor Network Design (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 6
@@ -35,12 +37,12 @@ class ReactorNetworkDesignProblem(Engineer):
         self.k4 = 0.9 * self.k3
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = -x[3]
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         hx = np.zeros(self.n_eq_cons)
         hx[0] = x[0] + self.k1 * x[1] * x[4] - 1
@@ -49,7 +51,7 @@ class ReactorNetworkDesignProblem(Engineer):
         hx[3] = x[3] - x[2] + x[1] - x[0] + self.k4 * x[3] * x[5]
         return hx
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = x[4] ** 0.5 + x[5] ** 0.5 - 4
         return np.array(
@@ -58,14 +60,14 @@ class ReactorNetworkDesignProblem(Engineer):
             ]
         )
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

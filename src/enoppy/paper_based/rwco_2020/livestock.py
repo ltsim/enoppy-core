@@ -21,15 +21,19 @@ MATLAB evaluator.
 from __future__ import annotations
 
 import functools
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
 from ._common import F_GLOBAL, equality_as_inequality, load_data
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _feed_table() -> np.ndarray:
     """Load the beef-cattle nutrient table (MATLAB rows 1-7 -> Python rows 0-6).
 
@@ -41,7 +45,7 @@ def _feed_table() -> np.ndarray:
     return load_data("FunctionRM_feed.txt")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _dairy_table() -> np.ndarray:
     """Load the dairy-cattle nutrient table (14 rows x 64 ingredients).
 
@@ -93,7 +97,8 @@ def _beef_constraints(x: np.ndarray, case: int) -> tuple[np.ndarray, np.ndarray]
     elif case == 4:
         lim = (0.56, 1.12, 3.23, 3.46, 0.018, 0.036, 0.0116, 0.040, 0.25, 0.9, 0.3, 0.4384, 7.470, 9.340, 5.6)
     else:
-        raise ValueError(f"Unknown beef case: {case}")
+        msg = f"Unknown beef case: {case}"
+        raise ValueError(msg)
 
     (tdp_lo, tdp_hi, ca_lo, ca_hi, p_lo, p_hi, dr_lo, dr_hi, nd_lo, nd_hi, de_lo, de_hi, grain_lo, grain_hi, eq_rhs) = lim
 
@@ -147,7 +152,8 @@ def _dairy_constraints(x: np.ndarray, case: int) -> np.ndarray:
     elif case == 3:
         rhs = (30.05, 0.0259, 0.077, 0.096, 0.025, 1.214)
     else:
-        raise ValueError(f"Unknown dairy case: {case}")
+        msg = f"Unknown dairy case: {case}"
+        raise ValueError(msg)
     blend = p[1:11].sum(axis=0)
     return np.array(
         [
@@ -174,7 +180,7 @@ class _LivestockFeedRationProblem(Engineer):
     rc = 51
     beef = True
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize the ration problem with bounds ``[0, 10]`` per ingredient."""
         super().__init__()
         self.epsilon = 10 ** (-4)
@@ -187,7 +193,7 @@ class _LivestockFeedRationProblem(Engineer):
         self.f_global = F_GLOBAL[self.rc]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the ration cost ``sum(x .* price_row)``.
 
         Parameters
@@ -203,7 +209,7 @@ class _LivestockFeedRationProblem(Engineer):
         table = _feed_table() if self.beef else _dairy_table()
         return np.array([float(np.asarray(x, dtype=float) @ table[0])])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the inequality constraints in the ``g(x) <= 0`` convention.
 
         For the beef cases these are the 14 nutrient-range constraints; the
@@ -223,7 +229,7 @@ class _LivestockFeedRationProblem(Engineer):
             return _beef_constraints(x, self.rc - 50)[0]
         return np.zeros(1)
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw equality constraints ``h(x)``.
 
         Parameters
@@ -240,7 +246,7 @@ class _LivestockFeedRationProblem(Engineer):
             return _beef_constraints(x, self.rc - 50)[1]
         return _dairy_constraints(x, self.rc - 54)
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -255,7 +261,7 @@ class _LivestockFeedRationProblem(Engineer):
         """
         return np.concatenate([self.get_ineq_cons(x), equality_as_inequality(self.get_eq_cons(x), self.epsilon)])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate penalized fitness for a candidate ration.
 
         Parameters

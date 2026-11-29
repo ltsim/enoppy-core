@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,7 +23,7 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-product batch plant problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 10
         self._n_objs = 3
@@ -37,13 +39,13 @@ class MultiProductBatchPlantProblem(Engineer):
         self._bounds = [(0.51, 3.49)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the unit counts N1..N3 on a copy of the solution."""
         x = np.array(x, dtype=float)
         x[: self.M] = np.sign(x[: self.M]) * np.floor(np.abs(x[: self.M]) + 0.5)  # MATLAB round(): half away from zero
         return x
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         x = self.amend_position(x)
         f1 = np.sum(self.alpha * x[: self.M] * (x[self.M : 2 * self.M] ** self.beta))
@@ -51,7 +53,7 @@ class MultiProductBatchPlantProblem(Engineer):
         f3 = self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         x = self.amend_position(x)
         units, volumes = x[: self.M], x[self.M : 2 * self.M]
@@ -61,7 +63,7 @@ class MultiProductBatchPlantProblem(Engineer):
         g3 = (self.t - np.outer(cycle_times, units)).ravel()
         return np.concatenate([g1, g2, g3])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

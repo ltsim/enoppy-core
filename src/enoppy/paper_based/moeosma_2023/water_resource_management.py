@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``WaterResourceManagementProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -19,7 +21,7 @@ class WaterResourceManagementProblem(Engineer):
 
     name = "Water resource management problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 3
         self._n_objs = 5
@@ -27,7 +29,7 @@ class WaterResourceManagementProblem(Engineer):
         self._bounds = [(0.01, 0.45), (0.01, 0.1), (0.01, 0.1)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 106780.37 * (x[1] + x[2]) + 61704.67
         f2 = 3000 * x[0]
@@ -36,7 +38,7 @@ class WaterResourceManagementProblem(Engineer):
         f5 = 25 * (1.39 / (x[0] * x[1]) + 4940 * x[2] - 80)
         return np.array([f1, f2, f3, f4, f5])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         t = x[0] * x[1]
         g1 = 4.94 * x[2] + 0.00139 / t - 1.08
@@ -48,7 +50,7 @@ class WaterResourceManagementProblem(Engineer):
         g7 = 631.13 * x[2] + 0.164 / t - 604.48
         return np.array([g1, g2, g3, g4, g5, g6, g7])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

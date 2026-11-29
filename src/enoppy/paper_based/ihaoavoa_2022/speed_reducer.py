@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``SpeedReducerProblem`` from ``ihaoavoa_2022``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -26,7 +28,7 @@ class SpeedReducerProblem(Engineer):
 
     name = "Speed reducer design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 7
         self._n_objs = 1
@@ -34,7 +36,7 @@ class SpeedReducerProblem(Engineer):
         self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.8, 8.3), (2.9, 3.9), (5.0, 5.5)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (
             0.7854 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934)
@@ -48,7 +50,7 @@ class SpeedReducerProblem(Engineer):
             ]
         )
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 27 / (x[0] * x[1] ** 2 * x[2]) - 1
         g2 = 397.5 / (x[0] * x[1] ** 2 * x[2] ** 2) - 1
@@ -63,7 +65,7 @@ class SpeedReducerProblem(Engineer):
         g11 = (1.1 * x[6] + 1.9) / x[4] - 1
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

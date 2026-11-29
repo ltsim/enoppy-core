@@ -11,6 +11,7 @@ import csv
 import importlib
 import inspect
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -25,7 +26,8 @@ DATA_DIR: Path = Path(__file__).parent.parent / "fixtures"
 def problem_class(key: str) -> type[Engineer]:
     """Return the class for a ``module.Class`` key."""
     module, name = key.split(".")
-    return getattr(importlib.import_module(f"enoppy.paper_based.{module}"), name)
+    cls: type[Engineer] = getattr(importlib.import_module(f"enoppy.paper_based.{module}"), name)
+    return cls
 
 
 def _keys() -> list[str]:
@@ -56,7 +58,7 @@ def evaluate_at(problem: Engineer, x: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def capture(key: str) -> list[dict]:
+def capture(key: str) -> list[dict[str, Any]]:
     """Compute one sample per seed at a random point with finite values.
 
     ``x`` is recorded after ``amend_position``, so discrete variables hold the
@@ -69,7 +71,8 @@ def capture(key: str) -> list[dict]:
         x = np.asarray(problem.amend_position(rng.uniform(problem.lb, problem.ub), problem.lb, problem.ub), dtype=float)
         sample = evaluate_at(problem, x)
         if not (np.isfinite(sample["objs"]).all() and np.isfinite(sample["cons"]).all()):
-            raise ValueError(f"{key}: non-finite values at seed {seed}")
+            msg = f"{key}: non-finite values at seed {seed}"
+            raise ValueError(msg)
         samples.append({"seed": seed, **sample})
     return samples
 

@@ -8,7 +8,7 @@ import pytest
 from tests.paper_based._paper_baseline import ALL_PROBLEMS, SEEDS, evaluate_at, load, problem_class
 
 
-def test_every_problem_is_covered():
+def test_every_problem_is_covered() -> None:
     """All 25 classes are discovered."""
     assert len(ALL_PROBLEMS) == 25
 

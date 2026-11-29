@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``TensionCompressionSpringDesignProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class TensionCompressionSpringDesignProblem(Engineer):
 
     name = "Tension/compression spring design (Mechanical design problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 3
@@ -30,12 +32,12 @@ class TensionCompressionSpringDesignProblem(Engineer):
         self._bounds = np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)])
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = x[0] ** 2 * x[1] * (x[2] + 2)
         return np.array([f1])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = 1 - (x[1] ** 3 * x[2]) / (71785 * x[0] ** 4)
@@ -44,12 +46,11 @@ class TensionCompressionSpringDesignProblem(Engineer):
         gx[3] = (x[0] + x[1]) / 1.5 - 1
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
+        return self.get_ineq_cons(x)
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

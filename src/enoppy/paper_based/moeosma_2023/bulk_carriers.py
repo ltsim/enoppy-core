@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``BulkCarriersProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -19,7 +21,7 @@ class BulkCarriersProblem(Engineer):
 
     name = "Bulk carriers design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 6
         self._n_objs = 3
@@ -27,7 +29,7 @@ class BulkCarriersProblem(Engineer):
         self._bounds = [(150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         L, B, D, T, Vk, CB = x
         # Calculate intermediate variables
@@ -54,7 +56,7 @@ class BulkCarriersProblem(Engineer):
         f3 = -Ca
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         L, B, D, T, Vk, CB = x
         Ws = 0.034 * L**1.7 * B**0.7 * D**0.4 * CB**0.5
@@ -77,7 +79,7 @@ class BulkCarriersProblem(Engineer):
         g9 = Dwt - 500000
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

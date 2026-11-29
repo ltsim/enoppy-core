@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``HydrostaticThrustBearingProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -15,7 +17,7 @@ class HydrostaticThrustBearingProblem(Engineer):
 
     name = "Hydrostatic thrust bearing design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 4
         self._n_objs = 2
@@ -33,7 +35,7 @@ class HydrostaticThrustBearingProblem(Engineer):
         self._bounds = [(1.0, 16.0), (1.0, 16.0), (1e-6, 16e-6), (1.0, 16.0)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         R, R0, mu, Q = x
         P0 = 6 * mu * Q
@@ -45,7 +47,7 @@ class HydrostaticThrustBearingProblem(Engineer):
         f2 = self.gamma / (self.g * P0) * (Q / (2 * np.pi * R * h))
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         R, R0, mu, Q = x
         P0 = 6 * mu * Q * np.log(R / R0)
@@ -63,7 +65,7 @@ class HydrostaticThrustBearingProblem(Engineer):
         g7 = W / (np.pi * (R**2 - R0**2)) - 5000
         return np.array([g1, g2, g3, g4, g5, g6, g7])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

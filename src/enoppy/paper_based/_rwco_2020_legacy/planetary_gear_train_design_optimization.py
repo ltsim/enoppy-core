@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``PlanetaryGearTrainDesignOptimizationProblem`` from ``_rwco_2020_legacy``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -20,7 +22,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
 
     name = "Planetary gear train design optimization problem (Mechanical design problems)"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self.epsilon = 10 ** (-4)
         self._n_dims = 9
@@ -39,14 +41,13 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         self.dlt56 = 0.5
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
-        x = np.array(x, dtype=int)
-        return x
+        return np.array(x, dtype=int)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
-        N1, N2, N3, N4, N5, N6, p = x[:6]
+        N1, N2, N3, N4, _N5, N6, _p = x[:6]
         i1 = N6 / N4
         i01 = 3.11
         i2 = N6 * (N1 * N3 + N2 * N4) / (N1 * N3 * (N6 - N4))
@@ -56,9 +57,9 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         f1 = max([i1 - i01, i2 - i02, iR - i0R])
         return np.array([f1])
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
-        N1, N2, N3, N4, N5, N6, p = x[:6]
+        _N1, _N2, _N3, N4, _N5, N6, p = x[:6]
         hx = np.remainder(N6 - N4, p)
         return np.array(
             [
@@ -66,7 +67,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
             ]
         )
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         N1, N2, N3, N4, N5, N6, p = x[:6]
         m1 = self.mind[x[7]]
@@ -88,14 +89,14 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         gx[9] = -(N6 - N4 - 2 * N5 - 4 - 2 * self.dlt56)
         return gx
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

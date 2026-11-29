@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``SpringProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -24,7 +26,7 @@ class SpringProblem(Engineer):
 
     name = "Spring Design Problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 3
         self._n_objs = 2
@@ -78,14 +80,14 @@ class SpringProblem(Engineer):
         self._bounds = [(0, 41.99), (1.0, 30.0), (1, 32)]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
+    def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x = np.array(x, dtype=float)
         x[0] = self.le.inverse_transform([int(x[0])])[0]
         x[2] = int(x[2])
         return x
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         d, D, N = x
         G = 11.5 * 10**6
@@ -96,7 +98,7 @@ class SpringProblem(Engineer):
         f2 = 8000 * cf * D / (np.pi * d**3)
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         G = 11.5 * 10**6
         K = G * (x[0] ** 4) / (8 * x[2] * (x[1] ** 3))
@@ -114,7 +116,7 @@ class SpringProblem(Engineer):
         g8 = 1.25 - 700 / K
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

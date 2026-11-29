@@ -5,6 +5,8 @@
 # --------------------------------------------------%
 """``VibratingPlatformProblem`` from ``moeosma_2023``."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -22,7 +24,7 @@ class VibratingPlatformProblem(Engineer):
 
     name = "Vibrating platform design problem"
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         super().__init__()
         self._n_dims = 5
         self._n_objs = 2
@@ -40,7 +42,7 @@ class VibratingPlatformProblem(Engineer):
         self._bounds = [(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         d1, d2, d3, b, L = x
         EI = (2 * b / 3) * (self.E1 * d1**3 - self.E2 * (d1**3 - d2**3) - self.E3 * (d2**3 - d3**3))
@@ -49,7 +51,7 @@ class VibratingPlatformProblem(Engineer):
         f2 = 2 * b * L * (self.c1 * d1 - self.c2 * (d1 - d2) - self.c3 * (d2 - d3))
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         d1, d2, d3, b, L = x
         mu = 2 * b * (self.rho1 * d1 - self.rho2 * (d1 - d2) - self.rho3 * (d2 - d3))
@@ -60,7 +62,7 @@ class VibratingPlatformProblem(Engineer):
         g5 = d3 - d2 - 0.01
         return np.array([g1, g2, g3, g4, g5])
 
-    def evaluate(self, x):
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
         self.n_fe += 1
         self.check_solution(x)

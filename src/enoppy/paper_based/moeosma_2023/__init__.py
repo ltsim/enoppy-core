@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """Engineering problems from the MOEOSMA 2023 paper."""
 
-# Paper: Multi‑objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems
+# Paper: Multi-objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems
 
 from .bulk_carriers import BulkCarriersProblem
 from .car_side_impact import CarSideImpactProblem
@@ -26,20 +26,20 @@ BCP = BulkCarriersProblem
 MPBPP = MultiProductBatchPlantProblem
 
 __all__ = [
+    "BCP",
+    "CSP",
+    "HTBP",
+    "MPBPP",
+    "SP",
+    "SRP",
+    "VPP",
+    "WRMP",
+    "BulkCarriersProblem",
+    "CarSideImpactProblem",
+    "HydrostaticThrustBearingProblem",
+    "MultiProductBatchPlantProblem",
     "SpeedReducerProblem",
     "SpringProblem",
-    "HydrostaticThrustBearingProblem",
     "VibratingPlatformProblem",
-    "CarSideImpactProblem",
     "WaterResourceManagementProblem",
-    "BulkCarriersProblem",
-    "MultiProductBatchPlantProblem",
-    "SRP",
-    "SP",
-    "HTBP",
-    "VPP",
-    "CSP",
-    "WRMP",
-    "BCP",
-    "MPBPP",
 ]
