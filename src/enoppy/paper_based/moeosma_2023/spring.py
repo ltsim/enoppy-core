@@ -10,7 +10,6 @@ from collections.abc import Callable
 import numpy as np
 
 from enoppy.engineer import Engineer
-from enoppy.utils.encoder import LabelEncoder
 
 
 class SpringProblem(Engineer):
@@ -21,7 +20,8 @@ class SpringProblem(Engineer):
     (https://github.com/Shihong-Yin/MOEOSMA).
 
     The wire list keeps the entry 0.0105 as that code has it, although the standard wire gauge
-    table suggests 0.105. ``LabelEncoder`` sorts the list, so the index refers to the sorted values.
+    table suggests 0.105. The indices below refer to this list sorted ascending, which is why it is kept in wire-gauge order
+    rather than numerical order.
     """
 
     name = "Spring Design Problem"
@@ -75,21 +75,18 @@ class SpringProblem(Engineer):
             0.4375,
             0.500,
         ]
-        self.le = LabelEncoder()
-        self.le.fit(self.x0)
+        self.wire = tuple(sorted(self.x0))
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x = np.array(x, dtype=float)
-        x[0] = self.le.inverse_transform([int(x[0])])[0]
+        x[0] = self.wire[int(x[0])]
         x[2] = int(x[2])
         return x
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         d, D, N = x
-        G = 11.5 * 10**6
-        G * (d**4) / (8 * N * (D**3))
         C = D / d
         cf = (4 * C - 1) / (4 * C - 4) + 0.615 / C
         f1 = 0.25 * np.pi**2 * (d**2) * D * (N + 2)
