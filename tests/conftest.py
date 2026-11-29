@@ -11,7 +11,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--update-baseline",
         action="store_true",
         default=False,
-        help="Rewrite tests/fixtures/rwco/data/*.csv from the current models before running.",
+        help="Rewrite the baseline CSVs under tests/fixtures/ from the current models before running.",
     )
 
 
@@ -26,7 +26,11 @@ def _refresh_baseline(request: pytest.FixtureRequest) -> None:
     if not request.config.getoption("--update-baseline"):
         return
     from tests.paper_based._baseline import capture, write
+    from tests.paper_based._paper_baseline import ALL_PROBLEMS
+    from tests.paper_based._paper_baseline import write as write_paper
     from tests.paper_based._rwco_support import ALL_RC
 
     for rc in ALL_RC:
         write(capture(rc))
+    for key in ALL_PROBLEMS:
+        write_paper(key)
