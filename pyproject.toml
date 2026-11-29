@@ -104,8 +104,9 @@ ignore = [
     "D203", "D212", "COM812", "ISC001",
     # Paper notation: Pc_X, C, EI, K, M, N keep the symbols of the source formula.
     "N802", "N803", "N806",
-    # ANN4xx-style design: formulas take long argument lists and a lot of locals.
-    "ANN401", "ARG001", "ARG002", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR0904",
+    # Every problem's __init__ forwards the Engineer shape to super(); formulas take long
+    # argument lists and a lot of locals, so the count limits would only add noise.
+    "ANN401", "ARG001", "ARG002", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR0917", "PLR0904",
     "PLR2004", "C901", "FBT001", "FBT002", "BLE001",
     # Every module keeps the upstream author header instead of a copyright notice,
     # and the shebangs are not meant to be executable.

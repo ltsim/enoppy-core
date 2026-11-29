@@ -231,7 +231,7 @@ deliberately small: bounds in, objectives and constraints out.
 
 `evaluate` combines objectives and constraints with
 `f + w * sum(max(0, g))`, `w = 1e8`. A different scheme is injected through the
-constructor and validated with `check_penalty_func`:
+constructor as `f_penalty`:
 
 ```python
 import numpy as np

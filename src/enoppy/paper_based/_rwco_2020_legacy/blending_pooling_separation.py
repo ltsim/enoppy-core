@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``BlendingPoolingSeparationProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,56 +22,63 @@ class BlendingPoolingSeparationProblem(Engineer):
 
     name = "Blending-Pooling-Separation problem (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 38
-        self._n_objs = 1
-        self._n_eq_cons = 32
-        self._n_cons = 32
-        self._bounds = np.array(
-            [
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 90),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 150),
-                (0.0, 90),
-                (0.0, 1),
-                (0.0, 1.2),
-                (0.0, 1),
-                (0.0, 1),
-                (0.0, 1),
-                (0.0, 0.5),
-                (0.0, 1),
-                (0.0, 1),
-                (0.0, 0.5),
-                (0.0, 0.5),
-                (0.0, 0.5),
-                (0.0, 1.2),
-                (0.0, 0.5),
-                (0.0, 1.2),
-                (0.0, 1.2),
-                (0.0, 0.5),
-                (0.0, 1.2),
-                (0.0, 1.2),
-            ]
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
+        super().__init__(
+            n_dims=38,
+            n_objs=1,
+            n_cons=32,
+            n_eq_cons=32,
+            bounds=np.array(
+                [
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 90),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 150),
+                    (0.0, 90),
+                    (0.0, 1),
+                    (0.0, 1.2),
+                    (0.0, 1),
+                    (0.0, 1),
+                    (0.0, 1),
+                    (0.0, 0.5),
+                    (0.0, 1),
+                    (0.0, 1),
+                    (0.0, 0.5),
+                    (0.0, 0.5),
+                    (0.0, 0.5),
+                    (0.0, 1.2),
+                    (0.0, 0.5),
+                    (0.0, 1.2),
+                    (0.0, 1.2),
+                    (0.0, 0.5),
+                    (0.0, 1.2),
+                    (0.0, 1.2),
+                ]
+            ),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
         )
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

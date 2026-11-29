@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
 from enoppy.engineer import Engineer
 
@@ -100,18 +100,30 @@ class _SOPWMInverterProblem(Engineer):
     scale = 1.0
     eq_rhs = 0.32
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        n_dims: int | None = None,
+        n_objs: int = 1,
+        n_cons: int = 0,
+        n_eq_cons: int = -1,
+        n_ineq_cons: int = -1,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize the SOPWM problem with its bounds and constraint counts."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = self.dims
-        self._n_objs = 1
-        self._n_eq_cons = 1
-        self._n_ineq_cons = self.dims - 1
-        self._n_cons = self.dims
-        self._bounds = np.array([(0.0, 90.0)] * self.dims)
+        super().__init__(
+            n_dims=(self.dims),
+            n_objs=1,
+            n_cons=(self.dims),
+            n_eq_cons=1,
+            n_ineq_cons=(self.dims - 1),
+            bounds=(np.array([(0.0, 90.0)] * self.dims)),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = None
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the weighted total harmonic distortion of the switched waveform.

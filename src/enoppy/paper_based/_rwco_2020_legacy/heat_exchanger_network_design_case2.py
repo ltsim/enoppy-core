@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``HeatExchangerNetworkDesignCase2Problem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,29 +22,36 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
 
     name = "Heat Exchanger Network Design Case 2 (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 11
-        self._n_objs = 1
-        self._n_eq_cons = 9
-        self._n_cons = 9
-        self._bounds = np.array(
-            [
-                (10**4, 81.9 * 10**4),
-                (10**4, 113.1 * 10**4),
-                (10**4, 205 * 10**4),
-                (0.0, 5.074 * 10 ** (-2)),
-                (0.0, 5.074 * 10 ** (-2)),
-                (0.0, 5.074 * 10 ** (-2)),
-                (100, 200.0),
-                (100.0, 300.0),
-                (100.0, 300),
-                (100.0, 300),
-                (100, 400.0),
-            ]
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
+        super().__init__(
+            n_dims=11,
+            n_objs=1,
+            n_cons=9,
+            n_eq_cons=9,
+            bounds=np.array(
+                [
+                    (10**4, 81.9 * 10**4),
+                    (10**4, 113.1 * 10**4),
+                    (10**4, 205 * 10**4),
+                    (0.0, 5.074 * 10 ** (-2)),
+                    (0.0, 5.074 * 10 ** (-2)),
+                    (0.0, 5.074 * 10 ** (-2)),
+                    (100, 200.0),
+                    (100.0, 300.0),
+                    (100.0, 300),
+                    (100.0, 300),
+                    (100, 400.0),
+                ]
+            ),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
         )
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

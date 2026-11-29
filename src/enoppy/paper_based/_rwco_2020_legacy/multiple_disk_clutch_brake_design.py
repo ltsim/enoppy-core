@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``MultipleDiskClutchBrakeDesignProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,15 +22,13 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
 
     name = "Multiple disk clutch brake design problem (Mechanical design problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 5
-        self._n_objs = 1
-        self._n_ineq_cons = 8
-        self._n_cons = 8
-        self._bounds = np.array([(60, 80.99), (90, 110.99), (1, 3.99), (0, 1000.99), (2, 9.99)])
-
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.Mf = 3
         self.Ms = 40
         self.Iz = 55
@@ -44,7 +42,9 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         self.mu = 0.6
         self.Lmax = 30
         self.delR = 20
-        self.check_penalty_func(f_penalty)
+        super().__init__(
+            n_dims=5, n_objs=1, n_cons=8, n_ineq_cons=8, bounds=np.array([(60, 80.99), (90, 110.99), (1, 3.99), (0, 1000.99), (2, 9.99)]), epsilon=10 ** (-4), f_penalty=f_penalty
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

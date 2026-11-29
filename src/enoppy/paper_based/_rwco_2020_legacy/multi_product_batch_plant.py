@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,14 +22,13 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-product batch plant (Process design and synthesis problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 10
-        self._n_objs = 1
-        self._n_ineq_cons = 13
-        self._n_cons = 13
-        self._bounds = np.array([(1, 3.99), (1, 3.99), (1, 3.99), (250, 2500), (250, 2500), (250, 2500), (20 / 3, 20), (16 / 3, 16), (40, 700), (10, 450)])
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
         self.H = 6000
@@ -37,7 +36,15 @@ class MultiProductBatchPlantProblem(Engineer):
         self.beta = 0.6
         self.Q1 = 40000
         self.Q2 = 20000
-        self.check_penalty_func(f_penalty)
+        super().__init__(
+            n_dims=10,
+            n_objs=1,
+            n_cons=13,
+            n_ineq_cons=13,
+            bounds=np.array([(1, 3.99), (1, 3.99), (1, 3.99), (250, 2500), (250, 2500), (250, 2500), (20 / 3, 20), (16 / 3, 16), (40, 700), (10, 450)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

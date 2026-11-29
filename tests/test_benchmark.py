@@ -31,8 +31,7 @@ def test_Benchmark_class() -> None:
             * ndim,
         ]
     ).T
-    problem = _Engineer()
-    problem._bounds = bounds
+    problem = _Engineer(n_dims=ndim, bounds=bounds)
 
     x = np.random.default_rng(0).uniform(problem.lb, problem.ub)
 

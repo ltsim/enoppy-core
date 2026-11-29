@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``PressureVesselDesignProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,15 +22,14 @@ class PressureVesselDesignProblem(Engineer):
 
     name = "Pressure vessel design (Mechanical design problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 4
-        self._n_objs = 1
-        self._n_ineq_cons = 4
-        self._n_cons = 4
-        self._bounds = np.array([(1, 99.99), (1, 99.99), (10.0, 200), (10.0, 200)])
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
+        super().__init__(n_dims=4, n_objs=1, n_cons=4, n_ineq_cons=4, bounds=np.array([(1, 99.99), (1, 99.99), (10.0, 200), (10.0, 200)]), epsilon=10 ** (-4), f_penalty=f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

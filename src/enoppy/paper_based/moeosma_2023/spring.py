@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``SpringProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -26,11 +26,13 @@ class SpringProblem(Engineer):
 
     name = "Spring Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 3
-        self._n_objs = 2
-        self._n_cons = 8
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=3, n_objs=2, n_cons=8, bounds=[(0, 41.99), (1.0, 30.0), (1, 32)], f_penalty=f_penalty)
         self.x0 = [
             0.009,
             0.0095,
@@ -77,8 +79,6 @@ class SpringProblem(Engineer):
         ]
         self.le = LabelEncoder()
         self.le.fit(self.x0)
-        self._bounds = [(0, 41.99), (1.0, 30.0), (1, 32)]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

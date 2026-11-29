@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``CarSideImpactProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -21,13 +21,13 @@ class CarSideImpactProblem(Engineer):
 
     name = "Car side impact design problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 7
-        self._n_objs = 3
-        self._n_cons = 10
-        self._bounds = [(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)]
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=7, n_objs=3, n_cons=10, bounds=[(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)], f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

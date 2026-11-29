@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``CantileverBeamProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -17,15 +17,13 @@ class CantileverBeamProblem(Engineer):
 
     name = "Cantilever beam design problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 5
-        self._n_objs = 1
-        self._n_cons = 1
-        self._bounds = [
-            (0.01, 100.0),
-        ] * 5
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=5, n_objs=1, n_cons=1, bounds=[(0.01, 100.0)] * 5, f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

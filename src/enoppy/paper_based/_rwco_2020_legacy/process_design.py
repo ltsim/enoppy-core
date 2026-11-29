@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``ProcessDesignProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,16 +22,17 @@ class ProcessDesignProblem(Engineer):
 
     name = "Process design Problem (Process design and synthesis problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 5
-        self._n_objs = 1
-        self._n_ineq_cons = 3
-        self._n_cons = 3
-        self._bounds = np.array([(27.0, 45), (27.0, 45), (27.0, 45), (78, 102.99), (33, 45.99)])
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.a = [85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085]
-        self.check_penalty_func(f_penalty)
+        super().__init__(
+            n_dims=5, n_objs=1, n_cons=3, n_ineq_cons=3, bounds=np.array([(27.0, 45), (27.0, 45), (27.0, 45), (78, 102.99), (33, 45.99)]), epsilon=10 ** (-4), f_penalty=f_penalty
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

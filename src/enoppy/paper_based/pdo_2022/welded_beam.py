@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``WeldedBeamProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -29,12 +29,13 @@ class WeldedBeamProblem(Engineer):
 
     name = "Welded Beam Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 4
-        self._n_objs = 1
-        self._n_cons = 7
-        self._bounds = [(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)]
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=4, n_objs=1, n_cons=7, bounds=[(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)], f_penalty=f_penalty)
         self.xichma_max = 30000
         self.P = 6000
         self.L = 14
@@ -42,7 +43,6 @@ class WeldedBeamProblem(Engineer):
         self.E = 30 * 10**6
         self.theta_max = 13600
         self.G = 12 * 10**6
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``RollingElementBearingProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -17,17 +17,23 @@ class RollingElementBearingProblem(Engineer):
 
     name = "Rolling element bearing design problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 10
-        self._n_objs = 1
-        self._n_cons = 9
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(
+            n_dims=10,
+            n_objs=1,
+            n_cons=9,
+            bounds=[(125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)],
+            f_penalty=f_penalty,
+        )
         self.D = 160
         self.d = 90
         self.Bw = 30
         self.ri = self.ro = 11.033
-        self._bounds = [(125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -23,11 +23,12 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-product batch plant problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 10
-        self._n_objs = 3
-        self._n_cons = 10
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
         self.N = 2
         self.M = 3
         self.alpha = np.array([250, 250, 250])
@@ -36,8 +37,7 @@ class MultiProductBatchPlantProblem(Engineer):
         self.Q = np.array([40000, 20000])
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
-        self._bounds = [(0.51, 3.49)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
-        self.check_penalty_func(f_penalty)
+        super().__init__(n_dims=10, n_objs=3, n_cons=10, bounds=([(0.51, 3.49)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]), f_penalty=f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the unit counts N1..N3 on a copy of the solution."""

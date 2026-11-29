@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``PlanetaryGearTrainDesignOptimizationProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,15 +22,13 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
 
     name = "Planetary gear train design optimization problem (Mechanical design problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 9
-        self._n_objs = 1
-        self._n_ineq_cons = 10
-        self._n_eq_cons = 1
-        self._n_cons = 11
-        self._bounds = np.array([(17, 96.99), (14, 54.99), (14, 51.99), (17, 46.99), (14, 51.99), (48, 124.99), (3, 5.99), (0, 5.99), (0, 5.99)])
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.mind = [1.75, 2, 2.25, 2.5, 2.75, 3.0]
         self.Dmax = 220
         self.dlt22 = 0.5
@@ -39,7 +37,16 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         self.dlt35 = 0.5
         self.dlt34 = 0.5
         self.dlt56 = 0.5
-        self.check_penalty_func(f_penalty)
+        super().__init__(
+            n_dims=9,
+            n_objs=1,
+            n_cons=11,
+            n_eq_cons=1,
+            n_ineq_cons=10,
+            bounds=np.array([(17, 96.99), (14, 54.99), (14, 51.99), (17, 46.99), (14, 51.99), (48, 124.99), (3, 5.99), (0, 5.99), (0, 5.99)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``CorrugatedBulkheadProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -17,13 +17,13 @@ class CorrugatedBulkheadProblem(Engineer):
 
     name = "Corrugated Bulkhead Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 4
-        self._n_objs = 1
-        self._n_cons = 6
-        self._bounds = [(0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0)]
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=4, n_objs=1, n_cons=6, bounds=[(0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0)], f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

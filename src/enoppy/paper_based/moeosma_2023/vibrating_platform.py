@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``VibratingPlatformProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -24,12 +24,13 @@ class VibratingPlatformProblem(Engineer):
 
     name = "Vibrating platform design problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 5
-        self._n_objs = 2
-        self._n_cons = 5
-        # Define constants
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=5, n_objs=2, n_cons=5, bounds=[(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)], f_penalty=f_penalty)
         self.E1 = 1.6
         self.E2 = 70
         self.E3 = 200
@@ -39,8 +40,6 @@ class VibratingPlatformProblem(Engineer):
         self.c1 = 500
         self.c2 = 1500
         self.c3 = 800
-        self._bounds = [(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)]
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

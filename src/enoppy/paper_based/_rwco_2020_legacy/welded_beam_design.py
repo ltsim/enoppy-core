@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``WeldedBeamDesignProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,14 +22,13 @@ class WeldedBeamDesignProblem(Engineer):
 
     name = "Welded beam design (Mechanical design problems)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 4
-        self._n_objs = 1
-        self._n_ineq_cons = 5
-        self._n_cons = 5
-        self._bounds = np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)])
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.P = 6000
         self.L = 14
         self.delta_max = 0.25
@@ -37,7 +36,7 @@ class WeldedBeamDesignProblem(Engineer):
         self.G = 12 * 1e6
         self.T_max = 13600
         self.sigma_max = 30000
-        self.check_penalty_func(f_penalty)
+        super().__init__(n_dims=4, n_objs=1, n_cons=5, n_ineq_cons=5, bounds=np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)]), epsilon=10 ** (-4), f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

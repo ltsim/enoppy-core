@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
 from enoppy.engineer import Engineer
 
@@ -180,18 +180,30 @@ class _LivestockFeedRationProblem(Engineer):
     rc = 51
     beef = True
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        n_dims: int | None = None,
+        n_objs: int = 1,
+        n_cons: int = 0,
+        n_eq_cons: int = -1,
+        n_ineq_cons: int = -1,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize the ration problem with bounds ``[0, 10]`` per ingredient."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = self.dims
-        self._n_objs = 1
-        self._n_eq_cons = 1 if self.beef else 6
-        self._n_ineq_cons = 14 if self.beef else 1
-        self._n_cons = 15 if self.beef else 7
-        self._bounds = np.array([(0.0, 10.0)] * self.dims)
+        super().__init__(
+            n_dims=(self.dims),
+            n_objs=1,
+            n_cons=(15 if self.beef else 7),
+            n_eq_cons=(1 if self.beef else 6),
+            n_ineq_cons=(14 if self.beef else 1),
+            bounds=(np.array([(0.0, 10.0)] * self.dims)),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[self.rc]
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the ration cost ``sum(x .* price_row)``.

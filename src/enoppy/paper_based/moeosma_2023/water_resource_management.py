@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``WaterResourceManagementProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -21,13 +21,13 @@ class WaterResourceManagementProblem(Engineer):
 
     name = "Water resource management problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 3
-        self._n_objs = 5
-        self._n_cons = 7
-        self._bounds = [(0.01, 0.45), (0.01, 0.1), (0.01, 0.1)]
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=3, n_objs=5, n_cons=7, bounds=[(0.01, 0.45), (0.01, 0.1), (0.01, 0.1)], f_penalty=f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``ReactorNetworkDesignProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,20 +22,27 @@ class ReactorNetworkDesignProblem(Engineer):
 
     name = "Reactor Network Design (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 6
-        self._n_objs = 1
-        self._n_eq_cons = 4
-        self._n_ineq_cons = 1
-        self._n_cons = 5
-        self._bounds = np.array([(0.0, 1), (0.0, 1), (0.0, 1), (0.0, 1), (0.00001, 16), (0.00001, 16)])
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         self.k1 = 0.09755988
         self.k2 = 0.99 * self.k1
         self.k3 = 0.0391908
         self.k4 = 0.9 * self.k3
-        self.check_penalty_func(f_penalty)
+        super().__init__(
+            n_dims=6,
+            n_objs=1,
+            n_cons=5,
+            n_eq_cons=4,
+            n_ineq_cons=1,
+            bounds=np.array([(0.0, 1), (0.0, 1), (0.0, 1), (0.0, 1), (1e-05, 16), (1e-05, 16)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

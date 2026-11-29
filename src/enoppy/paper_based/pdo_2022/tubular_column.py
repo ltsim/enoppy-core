@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``TubularColumnProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -21,18 +21,18 @@ class TubularColumnProblem(Engineer):
 
     name = "Tubular Column Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 2
-        self._n_objs = 1
-        self._n_cons = 6
-        self._bounds = [(2.0, 14.0), (0.2, 0.8)]
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=2, n_objs=1, n_cons=6, bounds=[(2.0, 14.0), (0.2, 0.8)], f_penalty=f_penalty)
         self.xichma_y = 450
         self.E = 0.65 * 10**6
         self.P = 2300
         self.pro = 0.002
         self.L = 300
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

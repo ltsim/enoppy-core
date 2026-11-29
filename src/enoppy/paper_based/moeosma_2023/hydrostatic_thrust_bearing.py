@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``HydrostaticThrustBearingProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -17,11 +17,13 @@ class HydrostaticThrustBearingProblem(Engineer):
 
     name = "Hydrostatic thrust bearing design problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self._n_dims = 4
-        self._n_objs = 2
-        self._n_cons = 7
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+    ) -> None:
+        super().__init__(n_dims=4, n_objs=2, n_cons=7, bounds=[(1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)], f_penalty=f_penalty)
         self.gamma = 0.0307
         self.g = 386.4
         self.N = 750
@@ -32,8 +34,6 @@ class HydrostaticThrustBearingProblem(Engineer):
         self.C = 0.5
         self.C1 = 10.04
         self.n = -3.55
-        self._bounds = [(1.0, 16.0), (1.0, 16.0), (1e-6, 16e-6), (1.0, 16.0)]
-        self.check_penalty_func(f_penalty)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
 from enoppy.engineer import Engineer
 
@@ -75,18 +75,18 @@ class ProcessSynthesis01Problem(Engineer):
 
     name = "Process Synthesis Problem (case 1)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC08 with D=2, two inequalities and bounds from Cal_par."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 2
-        self._n_objs = 1
-        self._n_eq_cons = 0
-        self._n_ineq_cons = 2
-        self._n_cons = RC_META[8][2]
-        self._bounds = np.array([(0.0, 1.6), (-0.51, 1.49)])
+        super().__init__(
+            n_dims=2, n_objs=1, n_cons=(RC_META[8][2]), n_eq_cons=0, n_ineq_cons=2, bounds=np.array([(0.0, 1.6), (-0.51, 1.49)]), epsilon=10 ** (-4), f_penalty=f_penalty
+        )
         self.f_global = F_GLOBAL[8]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x2`` rounded.
@@ -200,18 +200,25 @@ class ProcessSynthesisAndDesignProblem(Engineer):
 
     name = "Process Synthesis and Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC09 with D=3, one equality, one inequality, Cal_par bounds."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 3
-        self._n_objs = 1
-        self._n_eq_cons = 1
-        self._n_ineq_cons = 1
-        self._n_cons = RC_META[9][2]
-        self._bounds = np.array([(0.5, 1.4), (0.5, 1.4), (-0.51, 1.49)])
+        super().__init__(
+            n_dims=3,
+            n_objs=1,
+            n_cons=(RC_META[9][2]),
+            n_eq_cons=1,
+            n_ineq_cons=1,
+            bounds=np.array([(0.5, 1.4), (0.5, 1.4), (-0.51, 1.49)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[9]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x3`` rounded.
@@ -340,18 +347,25 @@ class ProcessFlowSheetingProblem(Engineer):
 
     name = "Process Flow Sheeting Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC10 with D=3, three inequalities and bounds from Cal_par."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 3
-        self._n_objs = 1
-        self._n_eq_cons = 0
-        self._n_ineq_cons = 3
-        self._n_cons = RC_META[10][2]
-        self._bounds = np.array([(0.2, 1.0), (-2.22554, -1.0), (-0.51, 1.49)])
+        super().__init__(
+            n_dims=3,
+            n_objs=1,
+            n_cons=(RC_META[10][2]),
+            n_eq_cons=0,
+            n_ineq_cons=3,
+            bounds=np.array([(0.2, 1.0), (-2.22554, -1.0), (-0.51, 1.49)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[10]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variable ``x3`` rounded.
@@ -475,18 +489,25 @@ class TwoReactorProblem(Engineer):
 
     name = "Two-Reactor Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC11 with D=7, four equalities, four inequalities, Cal_par bounds."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 7
-        self._n_objs = 1
-        self._n_eq_cons = 4
-        self._n_ineq_cons = 4
-        self._n_cons = RC_META[11][2]
-        self._bounds = np.array([(0.0, 20.0), (0.0, 20.0), (0.0, 10.0), (0.0, 10.0), (-0.51, 1.49), (-0.51, 1.49), (0.0, 40.0)])
+        super().__init__(
+            n_dims=7,
+            n_objs=1,
+            n_cons=(RC_META[11][2]),
+            n_eq_cons=4,
+            n_ineq_cons=4,
+            bounds=np.array([(0.0, 20.0), (0.0, 20.0), (0.0, 10.0), (0.0, 10.0), (-0.51, 1.49), (-0.51, 1.49), (0.0, 40.0)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[11]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the binary selections ``y1`` and ``y2`` rounded.
@@ -647,18 +668,25 @@ class ProcessSynthesis02Problem(Engineer):
 
     name = "Process Synthesis Problem (case 2)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC12 with D=7, nine inequalities and bounds from Cal_par."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 7
-        self._n_objs = 1
-        self._n_eq_cons = 0
-        self._n_ineq_cons = 9
-        self._n_cons = RC_META[12][2]
-        self._bounds = np.array([(0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49)])
+        super().__init__(
+            n_dims=7,
+            n_objs=1,
+            n_cons=(RC_META[12][2]),
+            n_eq_cons=0,
+            n_ineq_cons=9,
+            bounds=np.array([(0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49), (-0.51, 1.49)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[12]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the four binary variables rounded.
@@ -792,19 +820,26 @@ class ProcessDesignProblem(Engineer):
 
     name = "Process Design Problem"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC13 with D=5, three inequalities and bounds from Cal_par."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 5
-        self._n_objs = 1
-        self._n_eq_cons = 0
-        self._n_ineq_cons = 3
-        self._n_cons = RC_META[13][2]
-        self._bounds = np.array([(27.0, 45.0), (27.0, 45.0), (27.0, 45.0), (77.51, 102.49), (32.51, 45.49)])
         self.a = np.array([85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085])
+        super().__init__(
+            n_dims=5,
+            n_objs=1,
+            n_cons=(RC_META[13][2]),
+            n_eq_cons=0,
+            n_ineq_cons=3,
+            bounds=np.array([(27.0, 45.0), (27.0, 45.0), (27.0, 45.0), (77.51, 102.49), (32.51, 45.49)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[13]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variables ``y1`` and ``y2`` rounded.
@@ -932,29 +967,14 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-Product Batch Plant"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
         """Initialize RC14 with D=10, ten inequalities and bounds from Cal_par."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 10
-        self._n_objs = 1
-        self._n_eq_cons = 0
-        self._n_ineq_cons = 10
-        self._n_cons = RC_META[14][2]
-        self._bounds = np.array(
-            [
-                (0.51, 3.49),
-                (0.51, 3.49),
-                (0.51, 3.49),
-                (250.0, 2500.0),
-                (250.0, 2500.0),
-                (250.0, 2500.0),
-                (6.0, 20.0),
-                (4.0, 16.0),
-                (40.0, 700.0),
-                (10.0, 450.0),
-            ]
-        )
         self.S = np.array([[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]])
         self.t = np.array([[8.0, 20.0, 8.0], [16.0, 4.0, 4.0]])
         self.H = 6000.0
@@ -962,8 +982,17 @@ class MultiProductBatchPlantProblem(Engineer):
         self.beta = 0.6
         self.Q1 = 40000.0
         self.Q2 = 20000.0
+        super().__init__(
+            n_dims=10,
+            n_objs=1,
+            n_cons=(RC_META[14][2]),
+            n_eq_cons=0,
+            n_ineq_cons=10,
+            bounds=np.array([(0.51, 3.49), (0.51, 3.49), (0.51, 3.49), (250.0, 2500.0), (250.0, 2500.0), (250.0, 2500.0), (6.0, 20.0), (4.0, 16.0), (40.0, 700.0), (10.0, 450.0)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
         self.f_global = F_GLOBAL[14]
-        self.check_penalty_func(f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer tank counts ``N1..N3`` rounded.

@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``OptimalOperationAlkylationUnitProblem`` from ``_rwco_2020_legacy``."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -22,15 +22,22 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
 
     name = "Optimal Operation of Alkylation Unit (Industrial Chemical Processes)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = 7
-        self._n_objs = 1
-        self._n_ineq_cons = 14
-        self._n_cons = 14
-        self._bounds = np.array([(1000.0, 2000), (0.0, 100), (2000, 4000.0), (0.0, 100), (0.0, 100), (0.0, 20), (0, 200.0)])
-        self.check_penalty_func(f_penalty)
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+        *,
+        bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
+        epsilon: float = 1e-8,
+    ) -> None:
+        super().__init__(
+            n_dims=7,
+            n_objs=1,
+            n_cons=14,
+            n_ineq_cons=14,
+            bounds=np.array([(1000.0, 2000), (0.0, 100), (2000, 4000.0), (0.0, 100), (0.0, 100), (0.0, 20), (0, 200.0)]),
+            epsilon=10 ** (-4),
+            f_penalty=f_penalty,
+        )
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
