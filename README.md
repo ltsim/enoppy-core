@@ -14,47 +14,42 @@
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/ltsim/enoppy-core/lint.yml?style=flat-square&logo=ruff&label=Linting)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/ltsim/enoppy-core/docs.yml?style=flat-square&logo=githubpages&label=Docs)
 
-**A Python library for engineering optimization problems.**
+**82 real-world engineering optimization problems in Python — 57 of them the
+complete IEEE CEC2020 constrained benchmark.**
 
-This library is a fork of the [ENOPPY (ENgineering Optimization Problems in PYthon)](https://github.com/thieu1995/enoppy) library, which was originally the largest Python library for real-world engineering optimization problems. It was refactored to work with the latest versions of Python and NumPy. It contains all the real-world engineering problems from CEC competitions and research papers.
+This library is a fork of [ENOPPY](https://github.com/thieu1995/enoppy), refactored
+for current Python and NumPy. Every problem is a constrained engineering design or
+process problem taken from a CEC competition or a peer-reviewed paper, and every
+problem exposes the same small interface, so a solver can be pointed at any of them
+without adapters.
 
-* **Free software:** GNU General Public License (GPL) V3 license
-* **Total problems:** 82 problems (57 from the CEC2020 RWCO suite, 25 from other papers)
-* **Documentation:** https://ltsim.github.io/enoppy-core/
+| | |
+|---|---|
+| **Problems** | 82 total: 57 CEC2020 + 25 paper-based |
+| **Dimensions** | 2 → 158 decision variables |
+| **Constraints** | 1 → 148 inequalities/equalities |
+| **Dependencies** | NumPy ≥ 2.0.2, SciPy ≥ 1.15.3 |
+| **Python** | 3.10 – 3.14 |
+| **License** | GPLv3 |
+| **Docs** | https://ltsim.github.io/enoppy-core/ |
 
 ## Installation
 
-Install the [current PyPI release](https://pypi.python.org/pypi/enoppy-core):
-
 ```sh
-$ pip install enoppy-core
+pip install enoppy-core        # from PyPI
+uv add enoppy-core             # or with uv
+pip install git+https://github.com/ltsim/enoppy-core   # latest from GitHub
 ```
 
-or with `uv`:
-
-```sh
-$ uv add enoppy-core
-```
-
-Install from GitHub:
-
-```sh
-$ pip install git+https://github.com/ltsim/enoppy-core
-```
-
-After installation, you can import enoppy as any other Python module:
-
-```sh
-$ python
+```python
 >>> import enoppy
 >>> enoppy.__VERSION__
+'2026a'
 ```
 
-## Usage
+## Quick start
 
-This is a minimal usage example of the enoppy library.
-
-1) Get one of the 57 CEC2020 real-world problems by its benchmark code:
+The 57 CEC2020 problems are addressed by their official benchmark code:
 
 ```python
 import numpy as np
@@ -62,95 +57,274 @@ import numpy as np
 from enoppy.paper_based.rwco_2020 import RC01, RC34, RC57
 
 problem = RC01()  # Heat Exchanger Network Design (case 1)
-print(problem.name, problem.n_dims, problem.n_cons, problem.f_global)
+print(problem.name)  # official name
+print(problem.n_dims, problem.n_cons)  # 9 variables, 8 constraints
+print(problem.f_global)  # best-known optimum from the paper
+print(problem.lb, problem.ub)  # search range, one bound per variable
 
-x0 = np.asarray(problem.create_solution(), dtype=float)
-print(problem.get_objs(x0))  # objectives
-print(problem.get_cons(x0))  # g(x) <= 0, equalities folded as |h| - 1e-4
-print(problem.evaluate(x0))  # penalized fitness
+x = np.asarray(problem.create_solution(), dtype=float)  # random point in range
+problem.get_objs(x)  # objective vector
+problem.get_cons(x)  # constraints, <= 0 means feasible
+problem.evaluate(x)  # penalized fitness (what a solver minimizes)
 ```
 
-Every problem is also importable under its descriptive class name
-(`HeatExchangerNetworkDesignCase1Problem`), grouped by area inside
-`enoppy.paper_based.rwco_2020`.
+Every code also has a descriptive name, and each engineering area lives in its own
+module:
 
-2) Get a problem from another paper and evaluate it:
+```python
+from enoppy.paper_based.rwco_2020 import BlendingPoolingSeparationProblem
+from enoppy.paper_based.rwco_2020.chemical import BlendingPoolingSeparationProblem
+from enoppy.paper_based.rwco_2020.mechanical import WeldedBeamDesignProblem
+```
+
+The paper-based problems keep their original class names:
 
 ```python
 from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
+from enoppy.paper_based.pdo_2022 import WeldedBeamProblem  # a different formulation
 
-# SRP = SpeedReducerProblem
-# SP = SpringProblem
-# HTBP = HydrostaticThrustBearingProblem
-# VPP = VibratingPlatformProblem
-# CSP = CarSideImpactProblem
-# WRMP = WaterResourceManagementProblem
-# BCP = BulkCarriersProblem
-# MPBPP = MultiProductBatchPlantProblem
-
-srp_prob = SpeedReducerProblem()
-print("Lower bound for this problem: ", srp_prob.lb)
-print("Upper bound for this problem: ", srp_prob.ub)
-x0 = srp_prob.create_solution()
-print("Get the objective values of x0: ", srp_prob.get_objs(x0))
-print("Get the constraint values of x0: ", srp_prob.get_cons(x0))
-print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
+problem = SpeedReducerProblem()
+print(problem.lb, problem.ub, problem.n_dims, problem.n_objs, problem.n_cons)
+print(problem.evaluate(problem.create_solution()))
 ```
 
-3) Design your own penalty function:
+> Problem names repeat across papers — `WeldedBeamProblem`, `SpeedReducerProblem`,
+> `CantileverBeamProblem` and `MultiProductBatchPlantProblem` each exist in two or
+> three modules with different formulations. Always import by full module path.
+
+## The problem catalogue
+
+### CEC2020 real-world constrained suite (`enoppy.paper_based.rwco_2020`)
+
+57 problems, ported from the [official competition evaluator](https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation)
+and validated against the published optima. `D` = decision variables,
+`C` = constraints.
+
+#### Industrial chemical processes
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC01 | `HeatExchangerNetworkDesignCase1Problem` | Heat Exchanger Network Design (case 1) | 9 | 8 |
+| RC02 | `HeatExchangerNetworkDesignCase2Problem` | Heat Exchanger Network Design (case 2) | 11 | 9 |
+| RC03 | `OptimalOperationAlkylationUnitProblem` | Optimal Operation of Alkylation Unit | 7 | 14 |
+| RC04 | `ReactorNetworkDesignProblem` | Reactor Network Design | 6 | 5 |
+| RC05 | `HaverlyPoolingProblem` | Haverly's Pooling Problem | 9 | 6 |
+| RC06 | `BlendingPoolingSeparationProblem` | Blending-Pooling-Separation Problem | 38 | 32 |
+| RC07 | `PropaneIsobutaneNButaneNonsharpSeparationProblem` | Propane, Isobutane, n-Butane Nonsharp Separation | 48 | 38 |
+
+#### Process synthesis and design
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC08 | `ProcessSynthesis01Problem` | Process Synthesis Problem (case 1) | 2 | 2 |
+| RC09 | `ProcessSynthesisAndDesignProblem` | Process Synthesis and Design Problem | 3 | 2 |
+| RC10 | `ProcessFlowSheetingProblem` | Process Flow Sheeting Problem | 3 | 3 |
+| RC11 | `TwoReactorProblem` | Two-Reactor Problem | 7 | 8 |
+| RC12 | `ProcessSynthesis02Problem` | Process Synthesis Problem (case 2) | 7 | 9 |
+| RC13 | `ProcessDesignProblem` | Process Design Problem | 5 | 3 |
+| RC14 | `MultiProductBatchPlantProblem` | Multi-Product Batch Plant | 10 | 10 |
+
+#### Mechanical engineering
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC15 | `WeightMinimizationSpeedReducerProblem` | Weight Minimization of a Speed Reducer | 7 | 11 |
+| RC16 | `OptimalDesignIndustrialRefrigerationSystemProblem` | Optimal Design of Industrial Refrigeration System | 14 | 15 |
+| RC17 | `TensionCompressionSpringDesignProblem` | Tension/Compression Spring Design (case 1) | 3 | 4 |
+| RC18 | `PressureVesselDesignProblem` | Pressure Vessel Design | 4 | 4 |
+| RC19 | `WeldedBeamDesignProblem` | Welded Beam Design | 4 | 5 |
+| RC20 | `ThreeBarTrussDesignProblem` | Three-Bar Truss Design | 2 | 3 |
+| RC21 | `MultipleDiskClutchBrakeDesignProblem` | Multiple Disk Clutch Brake Design | 5 | 8 |
+| RC22 | `PlanetaryGearTrainDesignOptimizationProblem` | Planetary Gear Train Design Optimization | 9 | 11 |
+| RC23 | `StepConePulleyProblem` | Step-Cone Pulley Problem | 5 | 11 |
+| RC24 | `RobotGripperProblem` | Robot Gripper Problem | 7 | 7 |
+| RC25 | `HydrostaticThrustBearingDesignProblem` | Hydro-Static Thrust Bearing Design | 4 | 7 |
+| RC26 | `FourStageGearBoxProblem` | Four-Stage Gear Box Problem | 22 | 86 |
+| RC27 | `TenBarTrussDesignProblem` | 10-Bar Truss Design | 10 | 3 |
+| RC28 | `RollingElementBearingProblem` | Rolling Element Bearing | 10 | 9 |
+| RC29 | `GasTransmissionCompressorDesignProblem` | Gas Transmission Compressor Design | 4 | 1 |
+| RC30 | `TensionCompressionSpringCase2DesignProblem` | Tension/Compression Spring Design (case 2) | 3 | 8 |
+| RC31 | `GearTrainDesignProblem` | Gear Train Design Problem | 4 | 2 |
+| RC32 | `HimmelblauConstrainedProblem` | Himmelblau's Function (constrained) | 5 | 6 |
+| RC33 | `TopologyOptimizationProblem` | Topology Optimization | 30 | 30 |
+
+#### Power systems
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC34 | `OptimalSizingSinglePhaseDGPhaseBalancingProblem` | Optimal Sizing of Single-Phase DG (Phase Balancing) | 118 | 108 |
+| RC35 | `OptimalSizingDGActivePowerLossProblem` | Optimal Sizing of DG (Active Power Loss) | 153 | 148 |
+| RC36 | `OptimalSizingDGCapacitorsReactivePowerLossProblem` | Optimal Sizing of DG and Capacitors (Reactive Power Loss) | 158 | 148 |
+| RC37 | `OptimalPowerFlowActivePowerLossProblem` | Optimal Power Flow (Min. Active Power Loss) | 126 | 116 |
+| RC38 | `OptimalPowerFlowFuelCostProblem` | Optimal Power Flow (Min. Fuel Cost) | 126 | 116 |
+| RC39 | `OptimalPowerFlowLossAndFuelCostProblem` | Optimal Power Flow (Active Power Loss and Fuel Cost) | 126 | 116 |
+| RC40 | `MicrogridPowerFlowIslandedProblem` | Microgrid Power Flow (Islanded Case) | 76 | 76 |
+| RC41 | `MicrogridPowerFlowGridConnectedProblem` | Microgrid Power Flow (Grid-Connected Case) | 74 | 74 |
+| RC42 | `OptimalDroopControllerActivePowerLossProblem` | Optimal Setting of Droop Controller (Active Power Loss) | 86 | 76 |
+| RC43 | `OptimalDroopControllerReactivePowerLossProblem` | Optimal Setting of Droop Controller (Reactive Power Loss) | 86 | 76 |
+| RC44 | `WindFarmLayoutProblem` | Wind Farm Layout Problem | 30 | 91 |
+
+#### Power electronics
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC45 | `SOPWMThreeLevelInverterProblem` | SOPWM for 3-Level Inverters | 25 | 25 |
+| RC46 | `SOPWMFiveLevelInverterProblem` | SOPWM for 5-Level Inverters | 25 | 25 |
+| RC47 | `SOPWMSevenLevelInverterProblem` | SOPWM for 7-Level Inverters | 25 | 25 |
+| RC48 | `SOPWMNineLevelInverterProblem` | SOPWM for 9-Level Inverters | 30 | 30 |
+| RC49 | `SOPWMElevenLevelInverterProblem` | SOPWM for 11-Level Inverters | 30 | 30 |
+| RC50 | `SOPWMTirteenLevelInverterProblem` | SOPWM for 13-Level Inverters | 30 | 30 |
+
+#### Livestock feed ration optimization
+
+| Code | Class | Problem | D | C |
+| --- | --- | --- | --- | --- |
+| RC51 | `LivestockFeedRationBeefCattleCase1Problem` | Beef Cattle (case 1) | 59 | 15 |
+| RC52 | `LivestockFeedRationBeefCattleCase2Problem` | Beef Cattle (case 2) | 59 | 15 |
+| RC53 | `LivestockFeedRationBeefCattleCase3Problem` | Beef Cattle (case 3) | 59 | 15 |
+| RC54 | `LivestockFeedRationBeefCattleCase4Problem` | Beef Cattle (case 4) | 59 | 15 |
+| RC55 | `LivestockFeedRationDairyCattleCase1Problem` | Dairy Cattle (case 1) | 64 | 7 |
+| RC56 | `LivestockFeedRationDairyCattleCase2Problem` | Dairy Cattle (case 2) | 64 | 7 |
+| RC57 | `LivestockFeedRationDairyCattleCase3Problem` | Dairy Cattle (case 3) | 64 | 7 |
+
+### Paper-based problems
+
+| Module | Problems | Highlights |
+| --- | --- | --- |
+| `enoppy.paper_based.ihaoavoa_2022` | 5 | Tension/compression spring, welded beam, cantilever beam, speed reducer, rolling element bearing |
+| `enoppy.paper_based.moeosma_2023` | 8 | Speed reducer, spring, hydrostatic thrust bearing, vibrating platform, car side impact, water resources, bulk carriers, multi-product batch plant |
+| `enoppy.paper_based.pdo_2022` | 12 | Welded beam, pressure vessel, compression spring, speed reducer, three-bar truss, gear train, cantilever beam, I-beam, tubular column, piston lever, corrugated bulkhead, reinforced concrete beam |
+
+## The `Engineer` interface
+
+Every problem subclasses `enoppy.engineer.Engineer`, an `abc.ABC`. The interface is
+deliberately small: bounds in, objectives and constraints out.
+
+| Member | Meaning |
+| --- | --- |
+| `bounds` | list of `(lower, upper)` pairs, one per variable |
+| `lb` / `ub` | NumPy arrays of the lower / upper bounds |
+| `n_dims` | number of decision variables |
+| `n_objs` | number of objectives (1 for every problem here) |
+| `n_cons` / `n_ineq_cons` / `n_eq_cons` | total / inequality / equality constraint counts |
+| `f_global` | best-known objective value |
+| `x_global` | known location(s) of the optimum, when published |
+| `n_fe` | evaluations performed so far |
+| `create_solution()` | uniform random point inside the bounds |
+| `amend_position(x)` | repair hook for integer / discrete variables |
+| `check_solution(x)` | raises `ValueError` on a dimension mismatch |
+| `get_objs(x)` | objective vector |
+| `get_cons(x)` | constraint vector, feasible when `<= 0` |
+| `get_eq_cons(x)` / `get_ineq_cons(x)` | the raw equality / inequality parts |
+| `get_paras()` | problem parameters as a dict |
+| `evaluate(x)` | penalized scalar fitness, what a solver minimizes |
+| `__call__(x)` | alias for `evaluate(x)` |
+
+### Feasibility convention
+
+- inequalities are written as `g(x) <= 0`
+- equalities `h(x) = 0` are folded into `|h(x)| - 1e-4 <= 0`, the CEC2020 rule
+- integer variables are rounded **inside** the evaluator, so a continuous vector
+  still yields the same value the official black box would return
+
+### Default and custom penalties
+
+`evaluate` combines objectives and constraints with
+`f + w * sum(max(0, g))`, `w = 1e8`. A different scheme is injected through the
+constructor and validated with `check_penalty_func`:
 
 ```python
 import numpy as np
 from enoppy.paper_based.moeosma_2023 import HTBP
 
-# HTBP = HydrostaticThrustBearingProblem
+
+def penalty_func(objectives, constraints):
+    constraints[constraints < 0] = 0
+    return np.sum(objectives) + 1e5 * np.sum(constraints**2)
 
 
-def penalty_func(list_objectives, list_constraints):
-    list_constraints[list_constraints < 0] = 0
-    return np.sum(list_objectives) + 1e5 * np.sum(list_constraints**2)
-
-
-htbp_prob = HTBP(f_penalty=penalty_func)
-print("Lower bound for this problem: ", htbp_prob.lb)
-print("Upper bound for this problem: ", htbp_prob.ub)
-
-x0 = htbp_prob.create_solution()
-print("Get the objective values of x0: ", htbp_prob.get_objs(x0))
-print("Get the constraint values of x0: ", htbp_prob.get_cons(x0))
-print("Evaluate with default penalty function: ", htbp_prob.evaluate(x0))
+problem = HTBP(f_penalty=penalty_func)
+print(problem.evaluate(problem.create_solution()))
 ```
+
+## Using a problem with an optimizer
+
+`evaluate` returns a scalar fitness, so any minimizer can drive it directly:
+
+```python
+import numpy as np
+from scipy.optimize import differential_evolution
+from enoppy.paper_based.rwco_2020 import RC19
+
+problem = RC19()
+
+result = differential_evolution(
+    lambda x: float(problem.evaluate(np.asarray(x, dtype=float)).ravel()[0]),
+    bounds=list(zip(problem.lb, problem.ub, strict=True)),
+    seed=0,
+)
+
+print(result.fun, "published optimum:", problem.f_global)
+```
+
+For large problems (RC35–RC43 reach 158 variables and 148 constraints), pre-screen
+with `problem.get_cons` — the default penalty is `1e8` per unit of violation, so
+infeasible points dominate the landscape.
 
 ## Development
 
-This project uses the `uv` package manager with a `src/` layout:
+This project uses `uv` with a `src/` layout:
 
 ```sh
-$ uv sync --all-extras   # install the project and dev/docs dependencies
-$ uv run pytest          # run the test suite
-$ uv run ruff check .    # lint
-$ uv run mypy            # type-check
-$ uv run mkdocs serve    # local documentation server
+uv sync --extra dev --extra docs   # project + dev + docs dependencies
+uv run pytest                      # 499 tests: structure, golden values, optima
+uv run ruff check .                # lint
+uv run ruff format --check .       # formatting (CI enforces it)
+uv run mypy --config-file pyproject.toml
+uv run mkdocs serve                # local documentation
 ```
 
-## Acknowledgments
+The CEC2020 implementations are checked three ways: structural metadata against the
+official evaluator, golden values from the pre-refactor module, and independent
+global re-solves that must reproduce the published optima. See
+[`tests/paper_based/`](tests/paper_based/) and
+[`docs/api/rwco_2020.md`](docs/api/rwco_2020.md).
 
-If you are using enoppy in your project, we would appreciate citations:
+## References and citation
 
-```code
+The CEC2020 suite is described in:
+
+> Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S. (2020).
+> *A test-suite of non-convex constrained optimization problems from the real-world
+> and some baseline results.* Swarm and Evolutionary Computation, 56, 100693.
+> <https://doi.org/10.1016/j.swevo.2020.100693>
+
+Definitions are ported from the organizers' code,
+<https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation>.
+
+If you use this library, please cite it and the original ENOPPY project:
+
+```bibtex
 @software{nguyen_van_thieu_2023_7953207,
-  author       = {Nguyen Van Thieu},
-  title        = {ENOPPY: A Python Library for Engineering Optimization Problems},
-  year         = 2023,
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.7953206},
-  url          = {https://github.com/thieu1995/enoppy}
+  author    = {Nguyen Van Thieu},
+  title     = {ENOPPY: A Python Library for Engineering Optimization Problems},
+  year      = 2023,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.7953206},
+  url       = {https://github.com/thieu1995/enoppy}
 }
 ```
 
-The full bibliography of the implemented problems is maintained in [`references.bib`](references.bib) and rendered in the [docs](https://ltsim.github.io/enoppy-core/references/).
+The full bibliography of every implemented problem is in
+[`references.bib`](references.bib) and rendered in the
+[docs](https://ltsim.github.io/enoppy-core/references/).
+
+## License
+
+GPLv3. See [LICENSE.md](LICENSE.md). Keep the upstream author headers intact when
+redistributing.
 
 ---
 
 * Maintained by: [LTSIM](mailto:tsim@cucei.udg.mx) @ 2026
-* Developed by: [Thieu](mailto:nguyenthieu2102@gmail.com?Subject=Opfunu_QUESTIONS) @ 2023
+* Developed by: [Thieu](mailto:nguyenthieu2102@gmail.com?Subject=enoppy_QUESTIONS) @ 2023
