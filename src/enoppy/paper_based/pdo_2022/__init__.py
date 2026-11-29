@@ -20,32 +20,7 @@ from .three_bar_truss import ThreeBarTrussProblem
 from .tubular_column import TubularColumnProblem
 from .welded_beam import WeldedBeamProblem
 
-WBP = WeldedBeamProblem
-PVP = PressureVesselProblem
-CSP = CompressionSpringProblem
-SRD = SpeedReducerProblem
-TBTD = ThreeBarTrussProblem
-GTD = GearTrainProblem
-CBD = CantileverBeamProblem
-IBD = IBeamProblem
-TCD = TubularColumnProblem
-PLD = PistonLeverProblem
-CBHD = CorrugatedBulkheadProblem
-RCB = ReinforcedConcreateBeamProblem
-
 __all__ = [
-    "CBD",
-    "CBHD",
-    "CSP",
-    "GTD",
-    "IBD",
-    "PLD",
-    "PVP",
-    "RCB",
-    "SRD",
-    "TBTD",
-    "TCD",
-    "WBP",
     "CantileverBeamProblem",
     "CompressionSpringProblem",
     "CorrugatedBulkheadProblem",

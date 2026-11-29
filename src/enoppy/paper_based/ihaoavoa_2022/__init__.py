@@ -13,18 +13,7 @@ from .speed_reducer import SpeedReducerProblem
 from .tension_compression_spring import TensionCompressionSpringProblem
 from .welded_beam import WeldedBeamProblem
 
-TCSP = TensionCompressionSpringProblem
-WBP = WeldedBeamProblem
-CBP = CantileverBeamProblem
-SRP = SpeedReducerProblem
-REBP = RollingElementBearingProblem
-
 __all__ = [
-    "CBP",
-    "REBP",
-    "SRP",
-    "TCSP",
-    "WBP",
     "CantileverBeamProblem",
     "RollingElementBearingProblem",
     "SpeedReducerProblem",

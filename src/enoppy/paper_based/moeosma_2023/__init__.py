@@ -16,24 +16,7 @@ from .spring import SpringProblem
 from .vibrating_platform import VibratingPlatformProblem
 from .water_resource_management import WaterResourceManagementProblem
 
-SRP = SpeedReducerProblem
-SP = SpringProblem
-HTBP = HydrostaticThrustBearingProblem
-VPP = VibratingPlatformProblem
-CSP = CarSideImpactProblem
-WRMP = WaterResourceManagementProblem
-BCP = BulkCarriersProblem
-MPBPP = MultiProductBatchPlantProblem
-
 __all__ = [
-    "BCP",
-    "CSP",
-    "HTBP",
-    "MPBPP",
-    "SP",
-    "SRP",
-    "VPP",
-    "WRMP",
     "BulkCarriersProblem",
     "CarSideImpactProblem",
     "HydrostaticThrustBearingProblem",
