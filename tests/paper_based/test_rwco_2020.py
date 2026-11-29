@@ -106,13 +106,11 @@ def test_pathological_problems_stay_deterministic(rc: str) -> None:
 
 
 @pytest.mark.parametrize("rc", ALL_RC)
-def test_evaluate_counts_and_call_alias(rc: str) -> None:
-    """Evaluating bumps n_fe and ``problem(x)`` equals ``problem.evaluate(x)``."""
+def test_call_alias_matches_evaluate(rc: str) -> None:
+    """``problem(x)`` equals ``problem.evaluate(x)``."""
     problem = make_problem(rc)
     x = np.array(random_point(problem, SAMPLE_SEED), dtype=float)
-    before = problem.n_fe
     value = np.asarray(problem.evaluate(x.copy()), dtype=float).ravel()
-    assert problem.n_fe == before + 1
     assert value.size == problem.n_objs
     np.testing.assert_array_equal(np.asarray(problem(x.copy()), dtype=float).ravel(), value)
 

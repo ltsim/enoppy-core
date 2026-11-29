@@ -186,7 +186,6 @@ class ProcessSynthesis01Problem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -331,7 +330,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -466,7 +464,6 @@ class ProcessFlowSheetingProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -653,7 +650,6 @@ class TwoReactorProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -801,7 +797,6 @@ class ProcessSynthesis02Problem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -946,7 +941,6 @@ class ProcessDesignProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1108,6 +1102,5 @@ class MultiProductBatchPlantProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))

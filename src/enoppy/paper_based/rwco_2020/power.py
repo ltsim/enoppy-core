@@ -566,7 +566,6 @@ class _PowerFlowProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1359,6 +1358,5 @@ class WindFarmLayoutProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))

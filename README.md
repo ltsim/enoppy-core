@@ -209,7 +209,6 @@ deliberately small: bounds in, objectives and constraints out.
 | `n_cons` / `n_ineq_cons` / `n_eq_cons` | total / inequality / equality constraint counts |
 | `f_global` | best-known objective value |
 | `x_global` | known location(s) of the optimum, when published |
-| `n_fe` | evaluations performed so far |
 | `create_solution()` | uniform random point inside the bounds |
 | `amend_position(x)` | repair hook for integer / discrete variables |
 | `check_solution(x)` | raises `ValueError` on a dimension mismatch |

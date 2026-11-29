@@ -86,7 +86,6 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -156,7 +155,6 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -205,7 +203,6 @@ class TensionCompressionSpringDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -272,7 +269,6 @@ class PressureVesselDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
@@ -336,7 +332,6 @@ class WeldedBeamDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -380,7 +375,6 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -460,7 +454,6 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -569,7 +562,6 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
@@ -657,7 +649,6 @@ class StepConePulleyProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -739,7 +730,6 @@ class RobotGripperProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -814,7 +804,6 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1011,7 +1000,6 @@ class FourStageGearBoxProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
@@ -1053,7 +1041,6 @@ class TenBarTrussDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1148,7 +1135,6 @@ class RollingElementBearingProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
@@ -1190,7 +1176,6 @@ class GasTransmissionCompressorDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1313,7 +1298,6 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
@@ -1362,7 +1346,6 @@ class GearTrainDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1412,7 +1395,6 @@ class HimmelblauConstrainedProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -1560,6 +1542,5 @@ class TopologyOptimizationProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))

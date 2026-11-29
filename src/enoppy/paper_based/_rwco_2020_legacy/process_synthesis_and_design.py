@@ -68,7 +68,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         if not isinstance(x[2], int):
             x = self.amend_position(x, self.lb, self.ub)

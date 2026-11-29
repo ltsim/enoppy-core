@@ -55,8 +55,6 @@ class Engineer(abc.ABC):
     x_global : np.ndarray
         A list of vectors that provide the locations of the global minimum.
         Note that some problems have multiple global minima, not all of which may be listed.
-    n_fe : int
-        The number of function evaluations that the object has been asked to calculate.
     """
 
     name = "Benchmark name"
@@ -119,7 +117,6 @@ class Engineer(abc.ABC):
 
         self.f_global: float | None = None
         self.x_global: np.ndarray | None = None
-        self.n_fe: int = 0
         self.paras: dict[str, Any] = {}
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:

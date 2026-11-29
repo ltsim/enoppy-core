@@ -47,7 +47,6 @@ class CompressionSpringProblem(Engineer):
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
-        self.n_fe += 1
         self.check_solution(x)
         list_objs = self.get_objs(x)
         list_cons = self.get_cons(x)

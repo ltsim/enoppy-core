@@ -135,7 +135,6 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -251,7 +250,6 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -359,7 +357,6 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -476,7 +473,6 @@ class ReactorNetworkDesignProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -593,7 +589,6 @@ class HaverlyPoolingProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -717,7 +712,6 @@ class BlendingPoolingSeparationProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
@@ -862,6 +856,5 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         np.ndarray
             Penalized objective values.
         """
-        self.n_fe += 1
         self.check_solution(x)
         return self.f_penalty(self.get_objs(x), self.get_cons(x))
