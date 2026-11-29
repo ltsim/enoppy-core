@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 from enoppy.engineer import Engineer
 
-from ._common import F_GLOBAL, RC_META
+from ._common import F_GLOBAL, RC_META, equality_as_inequality
 from ._matlab_helpers import cons_bar10, obj11, truss_weight
 
 
@@ -530,7 +530,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         x = self.amend_position(x)
-        hx_values = np.abs(self.get_eq_cons(x)) - self.epsilon
+        hx_values = equality_as_inequality(self.get_eq_cons(x), self.epsilon)
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values.ravel(), gx_values.ravel()))
 
@@ -614,7 +614,7 @@ class StepConePulleyProblem(Engineer):
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
-        hx_values = np.abs(self.get_eq_cons(x)).ravel() - self.epsilon
+        hx_values = equality_as_inequality(self.get_eq_cons(x).ravel(), self.epsilon)
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
 
@@ -1283,7 +1283,7 @@ class GearTrainDesignProblem(Engineer):
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
-        hx_values = np.abs(self.get_eq_cons(x)).ravel() - self.epsilon
+        hx_values = equality_as_inequality(self.get_eq_cons(x).ravel(), self.epsilon)
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
 
