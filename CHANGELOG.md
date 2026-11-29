@@ -30,6 +30,9 @@
 + Encapsulate the `Engineer` base state: `bounds`, the dimension and constraint counts, `epsilon`, `w` and `f_penalty` are now private and configured through `super().__init__(...)`, with read-only properties; `check_penalty_func` is gone
 + Enable every Ruff rule family (`select = ["ALL"]`) with a documented ignore list, and run mypy in `strict` mode over `src/enoppy` and `tests`; annotate the whole codebase to match
 + Fix `Engineer.evaluate`/`__call__` return type (the penalty vector, not a `float`) and give the base class's optional state explicit types; `bounds` now raises a named `ValueError` subclass when a subclass forgets to set it
++ **Breaking**: remove `enoppy.utils.LabelEncoder`; `SpringProblem` and `ReinforcedConcreateBeamProblem` index their candidate list directly
++ **Breaking**: problem constructors accept only `f_penalty`; the `bounds` and `epsilon` keywords were ignored and are gone
++ `Engineer` now defaults `epsilon` to `1e-4`, the CEC2020 equality tolerance, so the classes that relied on the old `1e-8` default match the rest of the suite (no recorded objective changes)
 
 ---------------------------------------------------------------------
 

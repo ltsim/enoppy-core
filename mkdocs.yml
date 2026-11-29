@@ -69,7 +69,6 @@ nav:
       - Core:
           - Engineer: api/engineer.md
       - Utils:
-          - LabelEncoder: api/encoder.md
           - Validators: api/validator.md
       - Paper-based:
           - ihaoavoa 2022: api/ihaoavoa_2022.md
