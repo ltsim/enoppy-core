@@ -284,6 +284,9 @@ uv run mypy --config-file pyproject.toml
 uv run mkdocs serve                # local documentation
 ```
 
+Linting is Ruff with `select = ["ALL"]` and a documented ignore list; mypy runs
+in `strict` mode over `src/` and `tests/`.
+
 The CEC2020 implementations are checked three ways: structural metadata against the
 official evaluator, golden values from the pre-refactor module, and independent
 global re-solves that must reproduce the published optima. See

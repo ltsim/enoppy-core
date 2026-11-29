@@ -25,6 +25,8 @@
 + Add recorded baselines for the 25 non-CEC2020 problems; `pytest --update-baseline` now refreshes these and the CEC2020 files
 + Add a "Formulation notes" documentation page listing sources, kept quirks and known discrepancies
 + Restructure `ihaoavoa_2022`, `moeosma_2023`, `pdo_2022` and `_rwco_2020_legacy` into packages with one module per class; class and alias import paths are unchanged, but `__module__` is now the submodule
++ Enable every Ruff rule family (`select = ["ALL"]`) with a documented ignore list, and run mypy in `strict` mode over `src/enoppy` and `tests`; annotate the whole codebase to match
++ Fix `Engineer.evaluate`/`__call__` return type (the penalty vector, not a `float`) and give the base class's optional state explicit types; `bounds` now raises a named `ValueError` subclass when a subclass forgets to set it
 
 ---------------------------------------------------------------------
 
