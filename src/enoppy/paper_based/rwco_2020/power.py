@@ -18,7 +18,7 @@ competition rule, every equality ``h(x) = 0`` is reported through
 ``get_cons`` as ``|h(x)| - epsilon <= 0`` with ``epsilon = 1e-4``.
 
 Known quirks of the official code, reproduced faithfully and documented at the
-respective classes: RC35 ignores its ``FunctionPS2_Q.txt`` load magnitudes,
+respective classes: RC35 ignores its ``FunctionPS2_Q.csv`` load magnitudes,
 RC38/RC39 add the slack-bus generation to the generator vector after computing
 the current injections, RC42/RC43 multiply the line reactances by a droop
 variable bounded at 500, and RC44's pair-wise separation loop drops the last
@@ -51,7 +51,7 @@ def _table(name: str) -> np.ndarray:
     ----------
     name : str
         File name inside the package ``data`` directory, e.g.
-        ``"FunctionPS2_G.txt"``.
+        ``"FunctionPS2_G.csv"``.
 
     Returns
     -------
@@ -76,7 +76,7 @@ def _admittance(prefix: str) -> np.ndarray:
     np.ndarray
         Complex ``n_buses x n_buses`` admittance matrix.
     """
-    return _table(f"{prefix}_G.txt") + 1j * _table(f"{prefix}_B.txt")
+    return _table(f"{prefix}_G.csv") + 1j * _table(f"{prefix}_B.csv")
 
 
 #: Distribution buses hosting the five DG units / capacitors of the 38-bus network.
@@ -190,9 +190,9 @@ def _load_table(kind: str) -> np.ndarray:
     Returns
     -------
     np.ndarray
-        The ``38 x 6`` table ``FunctionPS2_P.txt`` or ``FunctionPS2_Q.txt``.
+        The ``38 x 6`` table ``FunctionPS2_P.csv`` or ``FunctionPS2_Q.csv``.
     """
-    return _table(f"FunctionPS2_{kind}.txt")
+    return _table(f"FunctionPS2_{kind}.csv")
 
 
 def _voltage_load(V: np.ndarray, table: np.ndarray) -> np.ndarray:
@@ -321,14 +321,14 @@ def _power_mismatch_squares(V: np.ndarray, curr: np.ndarray, Psp: np.ndarray, Qs
 
 @functools.cache
 def _microgrid_lines() -> np.ndarray:
-    """Return the microgrid line table ``FunctionPS14_linedata.txt``.
+    """Return the microgrid line table ``FunctionPS14_linedata.csv``.
 
     Returns
     -------
     np.ndarray
         The ``37 x 6`` line data used by MATLAB's ``L``.
     """
-    return _table("FunctionPS14_linedata.txt")
+    return _table("FunctionPS14_linedata.csv")
 
 
 def _microgrid_admittance(w: float) -> np.ndarray:
@@ -652,8 +652,8 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
         Pdg = _spread(x[108:113], _DG_BUSES_30, _N30)
         Qdg = _spread(x[113:118], _DG_BUSES_30, _N30)
         delIr, delIm = _current_residuals_from_currents(_admittance("FunctionPS1") @ V, Psp, Qsp, V)
-        delP = Psp - Pdg - _table("FunctionPS1_P.txt")
-        delQ = Qsp - Qdg - _table("FunctionPS1_Q.txt")
+        delP = Psp - Pdg - _table("FunctionPS1_P.csv")
+        delQ = Qsp - Qdg - _table("FunctionPS1_Q.csv")
         return _stack_equalities(_slice(delIr, 3), _slice(delIm, 3), _slice(delP, 3), _slice(delQ, 3))
 
 
@@ -667,7 +667,7 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
 
     Note that the official MATLAB block comments out ``Qdg`` and builds the
     reactive-power mismatch as ``Qsp + load``, without subtracting any DG
-    reactive output, even though ``FunctionPS2_Q.txt`` is loaded. That is
+    reactive output, even though ``FunctionPS2_Q.csv`` is loaded. That is
     reproduced here verbatim.
     """
 
@@ -850,8 +850,8 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         """
         V, curr, Psp, Qsp, Pg, Qg = self._dispatch(x)
         delIr, delIm = _current_residuals_from_currents(curr, Psp, Qsp, V)
-        delP = Psp - Pg + _table("FunctionPS11_P.txt")
-        delQ = Qsp - Qg + _table("FunctionPS11_Q.txt")
+        delP = Psp - Pg + _table("FunctionPS11_P.csv")
+        delQ = Qsp - Qg + _table("FunctionPS11_Q.csv")
         return _stack_equalities(_slice(delIr, 1), _slice(delIm, 1), _slice(delP, 1), _slice(delQ, 1))
 
     def _active_power_loss(self, x: np.ndarray) -> float:
@@ -913,7 +913,7 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         V, curr, _, _, Pg, _ = self._dispatch(x)
         generation = Pg.copy()
         generation[0] = float(np.real(V[0] * np.conj(curr[0])))
-        return self._fuel_cost(x) + 0.75 * float(np.sum(generation - _table("FunctionPS11_P.txt")))
+        return self._fuel_cost(x) + 0.75 * float(np.sum(generation - _table("FunctionPS11_P.csv")))
 
 
 class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
@@ -1013,7 +1013,7 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
     """Microgrid power flow of the islanded case (RC40).
 
     The 38-bus microgrid admittance matrix is rebuilt from
-    ``FunctionPS14_linedata.txt`` at every evaluation because the frequency droop
+    ``FunctionPS14_linedata.csv`` at every evaluation because the frequency droop
     ``w = x[74]`` scales the line reactances inside ``ybus``. The objective is the
     squared power-mismatch residual, i.e. solving the power flow as a
     least-squares problem; the 76 equalities are the current-injection mismatches

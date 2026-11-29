@@ -11,8 +11,8 @@ Source: https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
 (``cec20_func.m`` blocks ``prob_k == 51`` ... ``prob_k == 57``, RC51-RC57).
 
 Each problem minimizes the cost ``x . P[0]`` of a feed ration subject to
-nutrient limits taken from the official input tables ``FunctionRM_feed.txt``
-(beef cattle, RC51-RC54) and ``FunctionRM_dairy.txt`` (dairy cattle,
+nutrient limits taken from the official input tables ``FunctionRM_feed.csv``
+(beef cattle, RC51-RC54) and ``FunctionRM_dairy.csv`` (dairy cattle,
 RC55-RC57). The beef cases share 14 inequalities plus one equality; the dairy
 cases are pure equality systems with a single zero inequality returned by the
 MATLAB evaluator.
@@ -40,9 +40,9 @@ def _feed_table() -> np.ndarray:
     Returns
     -------
     np.ndarray
-        Array of shape ``(7, 59)`` from ``FunctionRM_feed.txt``.
+        Array of shape ``(7, 59)`` from ``FunctionRM_feed.csv``.
     """
-    return load_data("FunctionRM_feed.txt")
+    return load_data("FunctionRM_feed.csv")
 
 
 @functools.cache
@@ -52,9 +52,9 @@ def _dairy_table() -> np.ndarray:
     Returns
     -------
     np.ndarray
-        Array of shape ``(14, 64)`` from ``FunctionRM_dairy.txt``.
+        Array of shape ``(14, 64)`` from ``FunctionRM_dairy.csv``.
     """
-    return load_data("FunctionRM_dairy.txt")
+    return load_data("FunctionRM_dairy.csv")
 
 
 def _beef_constraints(x: np.ndarray, case: int) -> tuple[np.ndarray, np.ndarray]:

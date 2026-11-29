@@ -11,6 +11,7 @@
 + Restructure `enoppy.paper_based.rwco_2020` as a package split by engineering area, with canonical `RCnn` aliases and an explicit `__all__`
 + Fix pre-existing RWCO deviations from the official benchmark: RC01/RC02 heat-exchanger formulas, the RC06/RC07 problem swap, RC11 dimensions, RC13 indices, RC14 constraint grouping, RC20 truss constraint, and the RC22–RC24 crashes
 + Ship the official CEC2020 input tables inside the package and load them through `importlib.resources`
++ Store those input tables as CSV (`data/*.csv`, exact re-serialisation of the official `.txt` files) and load them with `np.loadtxt(..., delimiter=",")`; see `data/README.md`
 + Add golden-value regression tests against the pre-refactor behaviour plus structural checks for all 57 problems
 + Fix crashes in `moeosma_2023` `SpringProblem` and `pdo_2022` `ReinforcedConcreateBeamProblem`; their `amend_position` now returns a copy
 + Fix `pdo_2022.WeldedBeamProblem.n_cons` (11 -> 7, the number of constraints computed)

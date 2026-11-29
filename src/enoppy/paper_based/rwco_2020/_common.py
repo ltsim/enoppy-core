@@ -147,10 +147,10 @@ F_GLOBAL: dict[int, float] = {
 
 
 def load_data(name: str) -> np.ndarray:
-    """Load one of the official CEC2020 input tables (whitespace-separated)."""
+    """Load one of the official CEC2020 input tables (comma-separated CSV)."""
     path = resources.files("enoppy.paper_based.rwco_2020.data").joinpath(name)
     with resources.as_file(path) as local:
-        return np.loadtxt(local)
+        return np.loadtxt(local, delimiter=",")
 
 
 def equality_as_inequality(h_values: Any, epsilon: float = 1e-4) -> np.ndarray:
