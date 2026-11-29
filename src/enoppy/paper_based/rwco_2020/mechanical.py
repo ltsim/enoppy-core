@@ -23,8 +23,8 @@ from ._matlab_helpers import cons_bar10, obj11, truss_weight
 
 
 def _as_float(x: np.ndarray | list[float]) -> np.ndarray:
-    """Return a private float copy of ``x`` so amendments never mutate caller data."""
-    return np.asarray(x, dtype=float).copy()
+    """Return ``x`` as a 1-D float array, never a view of the caller's data."""
+    return np.atleast_1d(np.asarray(x, dtype=float)).copy()
 
 
 class WeightMinimizationSpeedReducerProblem(Engineer):
@@ -51,7 +51,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = (
             0.7854 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934)
             - 1.508 * x[0] * (x[5] ** 2 + x[6] ** 2)
@@ -62,7 +62,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         gx = np.zeros(11)
         gx[0] = -x[0] * x[1] ** 2 * x[2] + 27
         gx[1] = -x[0] * x[1] ** 2 * x[2] ** 2 + 397.5
@@ -102,7 +102,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = (
             63098.88 * x[1] * x[3] * x[11]
             + 5441.5 * x[1] ** 2 * x[11]
@@ -124,7 +124,7 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         gx = np.zeros(15)
         gx[0] = 1.524 * x[6] ** (-1) - 1
         gx[1] = 1.524 * x[7] ** (-1) - 1
@@ -172,13 +172,13 @@ class TensionCompressionSpringDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = x[0] ** 2 * x[1] * (x[2] + 2)
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         gx = np.zeros(4)
         gx[0] = 1 - (x[1] ** 3 * x[2]) / (71785 * x[0] ** 4)
         gx[1] = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[1] * x[0] ** 3 - x[0] ** 4)) + 1 / (5108 * x[0] ** 2) - 1
@@ -284,13 +284,13 @@ class WeldedBeamDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = 1.10471 * x[0] ** 2 * x[1] + 0.04811 * x[2] * x[3] * (14 + x[1])
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         P, L = self.P, self.L
         Pc = 4.013 * self.E * np.sqrt(x[2] ** 2 * x[3] ** 6 / 30) / L**2 * (1 - x[2] / (2 * L) * np.sqrt(self.E / (4 * self.G)))
         sigma = 6 * P * L / (x[3] * x[2] ** 2)
@@ -336,13 +336,13 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = (2 * np.sqrt(2) * x[0] + x[1]) * 100
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         gx = np.zeros(3)
         gx[0] = (np.sqrt(2) * x[0] + x[1]) / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
         gx[1] = x[1] / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
@@ -400,13 +400,13 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = np.pi * (x[1] ** 2 - x[0] ** 2) * x[2] * (x[4] + 1) * self.rho
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         Rsr = 2 / 3 * (x[1] ** 3 - x[0] ** 3) / (x[1] ** 2 * x[0] ** 2)
         Vsr = np.pi * Rsr * self.n / 30
         A = np.pi * (x[1] ** 2 - x[0] ** 2)
@@ -575,7 +575,7 @@ class StepConePulleyProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         d1, d2, d3, d4, w = x * 1e-3
         f1 = (
             self.rho
@@ -588,7 +588,7 @@ class StepConePulleyProblem(Engineer):
 
     def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the raw equality constraint values h(x)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         d1, d2, d3, d4 = x[:4] * 1e-3
         C1 = np.pi * d1 / 2 * (1 + self.N1 / self.N) + (self.N1 / self.N - 1) ** 2 * d1**2 / (4 * self.a) + 2 * self.a
         C2 = np.pi * d2 / 2 * (1 + self.N2 / self.N) + (self.N2 / self.N - 1) ** 2 * d2**2 / (4 * self.a) + 2 * self.a
@@ -598,7 +598,7 @@ class StepConePulleyProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         d1, d2, d3, d4, w = x * 1e-3
         ratios = np.array([self.N1 / self.N, self.N2 / self.N, self.N3 / self.N, self.N4 / self.N])
         diam = np.array([d1, d2, d3, d4])
@@ -664,7 +664,7 @@ class RobotGripperProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         with np.errstate(all="ignore"):
             try:
                 f1 = -obj11(x, 2) - obj11(x, 1)
@@ -674,7 +674,7 @@ class RobotGripperProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         a, b, c, e, ff, arm, delta = x
         Zmax = self.Zmax
         with np.errstate(all="ignore"):
@@ -729,7 +729,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     def _bearing_state(self, x: np.ndarray) -> tuple[float, float, float, float, float]:
         """Compute the intermediate bearing quantities (delT, Ef, h, Po, W)."""
-        R, Ro, mu, Q = np.atleast_1d(np.asarray(x, dtype=float))
+        R, Ro, mu, Q = _as_float(x)
         P = (np.log10(np.log10(8.122e6 * mu + 0.8)) - self.C1) / self.nn
         delT = 2 * (10**P - 560)
         Ef = 9336 * Q * self.gamma * self.C * delT
@@ -740,7 +740,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         Q = x[3]
         with np.errstate(all="ignore"):
             _, Ef, _, Po, _ = self._bearing_state(x)
@@ -749,7 +749,7 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         R, Ro, _mu, Q = x
         with np.errstate(all="ignore"):
             delT, _, h, Po, W = self._bearing_state(x)
@@ -986,12 +986,12 @@ class TenBarTrussDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         return np.array([truss_weight(x)])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         return np.atleast_1d(cons_bar10(x)).ravel()
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
@@ -1111,13 +1111,13 @@ class GasTransmissionCompressorDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = 8.61e5 * x[0] ** 0.5 * x[1] * x[2] ** (-2 / 3) * x[3] ** (-1 / 2) + 3.69e4 * x[2] + 7.72e8 * x[0] ** (-1) * x[1] ** 0.219 - 765.43e6 * x[0] ** (-1)
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         gx = x[3] * x[1] ** (-2) + x[1] ** (-2) - 1
         return np.atleast_1d(np.asarray(gx, dtype=float)).ravel()
 
@@ -1269,7 +1269,7 @@ class GearTrainDesignProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = (1 / 6.931 - (x[0] * x[1]) / (x[2] * x[3])) ** 2
         return np.array([f1])
 
@@ -1310,13 +1310,13 @@ class HimmelblauConstrainedProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         f1 = 5.3578547 * x[2] ** 2 + 0.8356891 * x[0] * x[4] + 37.293239 * x[0] - 40792.141
         return np.array([f1])
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint values (feasible means g(x) <= 0)."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         G1 = 85.334407 + 0.0056858 * x[1] * x[4] + 0.0006262 * x[0] * x[3] - 0.0022053 * x[2] * x[4]
         G2 = 80.51249 + 0.0071317 * x[1] * x[4] + 0.0029955 * x[0] * x[1] + 0.0021813 * x[2] ** 2
         G3 = 9.300961 + 0.0047026 * x[2] * x[4] + 0.0012547 * x[0] * x[2] + 0.0019085 * x[2] * x[3]
@@ -1441,7 +1441,7 @@ class TopologyOptimizationProblem(Engineer):
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the compliance objective for the density vector."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         X = x.reshape((_TOPO_NELX, _TOPO_NELY)).T
         with np.errstate(all="ignore"):
             U = _topo_fe(_TOPO_NELX, _TOPO_NELY, X, _TOPO_PENAL)
@@ -1458,7 +1458,7 @@ class TopologyOptimizationProblem(Engineer):
 
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the filtered sensitivity vector returned as g by the evaluator."""
-        x = np.atleast_1d(np.asarray(x, dtype=float))
+        x = _as_float(x)
         X = x.reshape((_TOPO_NELX, _TOPO_NELY)).T
         U = _topo_fe(_TOPO_NELX, _TOPO_NELY, X, _TOPO_PENAL)
         KE = _topo_lk()
