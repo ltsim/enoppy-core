@@ -37,7 +37,7 @@ class Engineer(abc.ABC):
     """
 
     name: ClassVar[str] = "Benchmark name"
-    _bounds: ClassVar[Sequence[tuple[float, float]] | np.ndarray | None] = ()
+    _bounds: ClassVar[Sequence[tuple[float, float]] | np.ndarray | None] = None
     _n_dims: ClassVar[int | None] = None
     _n_objs: ClassVar[int] = 1
     _n_cons: ClassVar[int] = 0
@@ -49,10 +49,10 @@ class Engineer(abc.ABC):
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
         *,
         n_dims: int | None = None,
-        n_objs: int = 1,
-        n_cons: int = 0,
-        n_eq_cons: int = -1,
-        n_ineq_cons: int = -1,
+        n_objs: int | None = None,
+        n_cons: int | None = None,
+        n_eq_cons: int | None = None,
+        n_ineq_cons: int | None = None,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
         epsilon: float = 1e-4,
         w: float = 1e8,
@@ -71,13 +71,13 @@ class Engineer(abc.ABC):
         n_dims : int, optional
             Number of decision variables; derived from ``bounds`` when omitted.
         n_objs : int, optional
-            Number of objective functions.
+            Number of objective functions; ``_n_objs`` when omitted.
         n_cons : int, optional
-            Number of constraints returned by :meth:`get_cons`.
+            Number of constraints returned by :meth:`get_cons`; ``_n_cons`` when omitted.
         n_eq_cons : int, optional
-            Number of equality constraints, ``-1`` when not tracked separately.
+            Number of equality constraints; ``_n_eq_cons`` when omitted.
         n_ineq_cons : int, optional
-            Number of inequality constraints, ``-1`` when not tracked separately.
+            Number of inequality constraints; ``_n_ineq_cons`` when omitted.
         bounds : sequence of tuple or np.ndarray, optional
             One ``(lower, upper)`` pair per variable; required before evaluation.
         epsilon : float, default 1e-4
@@ -88,8 +88,9 @@ class Engineer(abc.ABC):
         cls = type(self)
         if bounds is None:
             declared = cls._bounds
-            if declared is not None and len(declared):
-                bounds = declared
+            if declared is not None:
+                # a private copy, so one instance cannot edit the class's bounds
+                bounds = declared.copy() if isinstance(declared, np.ndarray) else tuple(declared)
         if n_dims is None:
             n_dims = cls._n_dims if cls._n_dims is not None else (len(bounds) if bounds is not None else None)
         if bounds is not None and n_dims is not None and len(bounds) != n_dims:
@@ -98,16 +99,16 @@ class Engineer(abc.ABC):
 
         self.__bounds: Sequence[tuple[float, float]] | np.ndarray | None = bounds
         self.__n_dims: int | None = n_dims
-        self.__n_objs: int = cls._n_objs if n_objs == 1 else n_objs
-        self.__n_cons: int = cls._n_cons if n_cons == 0 else n_cons
-        self.__n_eq_cons: int = cls._n_eq_cons if n_eq_cons == -1 else n_eq_cons
-        self.__n_ineq_cons: int = cls._n_ineq_cons if n_ineq_cons == -1 else n_ineq_cons
+        self.__n_objs: int = cls._n_objs if n_objs is None else n_objs
+        self.__n_cons: int = cls._n_cons if n_cons is None else n_cons
+        self.__n_eq_cons: int = cls._n_eq_cons if n_eq_cons is None else n_eq_cons
+        self.__n_ineq_cons: int = cls._n_ineq_cons if n_ineq_cons is None else n_ineq_cons
         self.__epsilon: float = epsilon
         self.__w: float = w
         self.__f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] = f_penalty if callable(f_penalty) else self.default_penalty
 
         self.f_global: float | None = getattr(self, "f_global", None)
-        self.x_global: np.ndarray | None = None
+        self.x_global: np.ndarray | None = getattr(self, "x_global", None)
 
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the constraint functions for a given set of input values."""

@@ -22,7 +22,6 @@ class RollingElementBearingProblem(Engineer):
     D = 160
     d = 90
     Bw = 30
-    ri = 11.033
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
