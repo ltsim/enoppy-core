@@ -36,12 +36,7 @@ code computes):
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -602,23 +597,14 @@ class ProcessDesignProblem(Engineer):
 
     name = "Process Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC13 with D=5, three inequalities and bounds from Cal_par."""
-        self.a = np.array([85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085])
-        super().__init__(
-            n_dims=5,
-            n_objs=1,
-            n_cons=RC_META[13][2],
-            n_eq_cons=0,
-            n_ineq_cons=3,
-            bounds=np.array([(27.0, 45.0), (27.0, 45.0), (27.0, 45.0), (77.51, 102.49), (32.51, 45.49)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[13]
+    _n_dims = 5
+    _n_cons = RC_META[13][2]
+    _n_eq_cons = 0
+    _n_ineq_cons = 3
+    _bounds = np.array([(27.0, 45.0), (27.0, 45.0), (27.0, 45.0), (77.51, 102.49), (32.51, 45.49)])
+
+    a = np.array([85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085])
+    f_global = F_GLOBAL[13]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variables ``y1`` and ``y2`` rounded.
@@ -714,29 +700,20 @@ class MultiProductBatchPlantProblem(Engineer):
 
     name = "Multi-Product Batch Plant"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC14 with D=10, ten inequalities and bounds from Cal_par."""
-        self.S = np.array([[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]])
-        self.t = np.array([[8.0, 20.0, 8.0], [16.0, 4.0, 4.0]])
-        self.H = 6000.0
-        self.alp = 250.0
-        self.beta = 0.6
-        self.Q1 = 40000.0
-        self.Q2 = 20000.0
-        super().__init__(
-            n_dims=10,
-            n_objs=1,
-            n_cons=RC_META[14][2],
-            n_eq_cons=0,
-            n_ineq_cons=10,
-            bounds=np.array([(0.51, 3.49), (0.51, 3.49), (0.51, 3.49), (250.0, 2500.0), (250.0, 2500.0), (250.0, 2500.0), (6.0, 20.0), (4.0, 16.0), (40.0, 700.0), (10.0, 450.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[14]
+    _n_dims = 10
+    _n_cons = RC_META[14][2]
+    _n_eq_cons = 0
+    _n_ineq_cons = 10
+    _bounds = np.array([(0.51, 3.49), (0.51, 3.49), (0.51, 3.49), (250.0, 2500.0), (250.0, 2500.0), (250.0, 2500.0), (6.0, 20.0), (4.0, 16.0), (40.0, 700.0), (10.0, 450.0)])
+
+    S = np.array([[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]])
+    t = np.array([[8.0, 20.0, 8.0], [16.0, 4.0, 4.0]])
+    H = 6000.0
+    alp = 250.0
+    beta = 0.6
+    Q1 = 40000.0
+    Q2 = 20000.0
+    f_global = F_GLOBAL[14]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer tank counts ``N1..N3`` rounded.
