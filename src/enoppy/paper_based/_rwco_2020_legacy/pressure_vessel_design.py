@@ -44,6 +44,10 @@ class PressureVesselDesignProblem(Engineer):
         f1 = 0.6224 * z1 * x[2] * x[3] + 1.7781 * z2 * x[2] ** 2 + 3.1661 * z1**2 * x[3] + 19.84 * z1**2 * x[2]
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         z1 = 0.0625 * x[0]
@@ -58,6 +62,10 @@ class PressureVesselDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         return self.get_ineq_cons(x)
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""

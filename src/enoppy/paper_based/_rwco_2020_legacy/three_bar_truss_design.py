@@ -39,6 +39,10 @@ class ThreeBarTrussDesignProblem(Engineer):
         f1 = (2 * np.sqrt(2) * x[0] + x[1]) * 100
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         gx = np.zeros(self.n_ineq_cons)
@@ -50,6 +54,10 @@ class ThreeBarTrussDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         return self.get_ineq_cons(x)
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""
