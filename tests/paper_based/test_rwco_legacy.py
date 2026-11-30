@@ -108,11 +108,11 @@ def test_objective_and_constraints_match_legacy_module(rc: str) -> None:
     old = _legacy_problem(rc)
     for seed in SEEDS:
         x = _legacy_point(old, seed)
-        legacy_objs = np.asarray(old.get_objs(x), dtype=float).ravel()
-        legacy_cons = np.sort(np.asarray(old.get_cons(x), dtype=float).ravel())
-        np.testing.assert_allclose(np.asarray(new.get_objs(x), dtype=float).ravel(), legacy_objs, rtol=1e-9, atol=1e-12)
+        legacy_objs = np.asarray(old.objectives(x), dtype=float).ravel()
+        legacy_cons = np.sort(np.asarray(old.constraints(x), dtype=float).ravel())
+        np.testing.assert_allclose(np.asarray(new.objectives(x), dtype=float).ravel(), legacy_objs, rtol=1e-9, atol=1e-12)
         # Constraint order is a porting choice; the set of values must match.
-        np.testing.assert_allclose(np.sort(np.asarray(new.get_cons(x), dtype=float).ravel()), legacy_cons, rtol=1e-9, atol=1e-12)
+        np.testing.assert_allclose(np.sort(np.asarray(new.constraints(x), dtype=float).ravel()), legacy_cons, rtol=1e-9, atol=1e-12)
 
 
 @pytest.mark.parametrize(("rc", "reason"), sorted(DIVERGENT.items()))
@@ -130,11 +130,11 @@ def test_previously_broken_problems_now_evaluate(rc: str, reason: str) -> None:
     """These raised on every input before; they must produce finite, well-shaped output now."""
     old = _legacy_problem(rc)
     with pytest.raises((ValueError, IndexError, TypeError)):
-        old.get_cons(_legacy_point(old, SEEDS[0]))
+        old.constraints(_legacy_point(old, SEEDS[0]))
     problem = make_problem(rc)
     for seed in SEEDS:
         x = random_point(problem, seed)
-        cons = np.asarray(problem.get_cons(x), dtype=float)
+        cons = np.asarray(problem.constraints(x), dtype=float)
         assert cons.ndim == 1, f"{rc}: {reason}"
         assert len(cons) == problem.n_cons, f"{rc}: {reason}"
         assert np.isfinite(np.asarray(problem.evaluate(np.array(x, dtype=float)), dtype=float)).all()
@@ -149,6 +149,6 @@ def test_corrected_problems_match_official_evaluator(rc: str, reason: str) -> No
     problem = make_problem(rc)
     x = _legacy_point(_legacy_problem(rc), SEEDS[0])
     if "objs" in spec:
-        np.testing.assert_allclose(np.asarray(problem.get_objs(x), dtype=float).ravel(), spec["objs"], rtol=1e-9)
+        np.testing.assert_allclose(np.asarray(problem.objectives(x), dtype=float).ravel(), spec["objs"], rtol=1e-9)
     if "cons_sorted" in spec:
-        np.testing.assert_allclose(np.sort(np.asarray(problem.get_cons(x), dtype=float).ravel()), spec["cons_sorted"], rtol=1e-9, atol=1e-9)
+        np.testing.assert_allclose(np.sort(np.asarray(problem.constraints(x), dtype=float).ravel()), spec["cons_sorted"], rtol=1e-9, atol=1e-9)

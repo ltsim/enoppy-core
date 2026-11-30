@@ -21,7 +21,7 @@ def test_speed_reducer_constraints_are_finite() -> None:
     """No constraint is NaN anywhere in the box."""
     problem = ihaoavoa_2022.SpeedReducerProblem()
     for x in _points(problem):
-        assert np.isfinite(problem.get_cons(x)).all()
+        assert np.isfinite(problem.constraints(x)).all()
 
 
 def test_batch_plant_matches_cec2020_rc14() -> None:
@@ -30,10 +30,10 @@ def test_batch_plant_matches_cec2020_rc14() -> None:
     reference = rwco_2020.RC14()
     assert len(problem.lb) == problem.n_dims == 10
     for x in _points(problem):
-        cons = problem.get_cons(x)
+        cons = problem.constraints(x)
         assert len(cons) == problem.n_cons == 10
-        np.testing.assert_allclose(np.sort(cons), np.sort(reference.get_ineq_cons(x.copy())), rtol=1e-9, atol=1e-9)
-        np.testing.assert_allclose(problem.get_objs(x)[0], np.ravel(reference.get_objs(x.copy()))[0], rtol=1e-9)
+        np.testing.assert_allclose(np.sort(cons), np.sort(reference.inequalities(x.copy())), rtol=1e-9, atol=1e-9)
+        np.testing.assert_allclose(problem.objectives(x)[0], np.ravel(reference.objectives(x.copy()))[0], rtol=1e-9)
 
 
 def test_reinforced_concrete_beam_published_optimum() -> None:
@@ -41,7 +41,7 @@ def test_reinforced_concrete_beam_published_optimum() -> None:
     problem = pdo_2022.ReinforcedConcreateBeamProblem()
     x = np.array([2.0, 34.0, 8.5])  # index 2 is As = 6.32
     amended = problem.amend_position(x)
-    assert (problem.get_cons(amended) <= 1e-9).all()
+    assert (problem.constraints(amended) <= 1e-9).all()
     assert problem.evaluate(x)[0] == pytest.approx(359.208)
 
 
@@ -49,11 +49,11 @@ def test_welded_beam_published_optimum() -> None:
     """The published optimum is near-feasible with the shear constraint active."""
     problem = pdo_2022.WeldedBeamProblem()
     x = np.array([0.205730, 3.470489, 9.036624, 0.205730])
-    cons = problem.get_cons(x)
+    cons = problem.constraints(x)
     assert len(cons) == problem.n_cons == 7
     assert (cons <= 1e-6).all()
     assert abs(cons[0]) < 0.1  # shear stress is active
-    assert problem.get_objs(x)[0] == pytest.approx(1.72486, abs=1e-4)
+    assert problem.objectives(x)[0] == pytest.approx(1.72486, abs=1e-4)
 
 
 def test_spring_evaluate_does_not_mutate_its_input() -> None:
@@ -63,7 +63,7 @@ def test_spring_evaluate_does_not_mutate_its_input() -> None:
     first = problem.evaluate(x)
     np.testing.assert_array_equal(x, [20.0, 5.0, 9.0])
     np.testing.assert_array_equal(problem.evaluate(x), first)
-    assert np.isfinite(problem.get_cons(problem.amend_position(x))).all()
+    assert np.isfinite(problem.constraints(problem.amend_position(x))).all()
 
 
 def test_discrete_indices_decode_to_sorted_catalogue_values() -> None:
@@ -76,24 +76,24 @@ def test_ihaoavoa_speed_reducer_published_optimum() -> None:
     """The IHAOAVOA paper's best solution reproduces its weight and is feasible."""
     problem = ihaoavoa_2022.SpeedReducerProblem()
     x = np.array([3.5, 0.7, 17, 7.3, 7.71532, 3.35021, 5.28665])
-    assert problem.get_objs(x)[0] == pytest.approx(2994.4711, abs=1e-2)
-    assert (problem.get_cons(x) <= 1e-5).all()
+    assert problem.objectives(x)[0] == pytest.approx(2994.4711, abs=1e-2)
+    assert (problem.constraints(x) <= 1e-5).all()
 
 
 def test_ihaoavoa_welded_beam_published_optimum() -> None:
     """The IHAOAVOA paper's best solution reproduces its cost and is feasible."""
     problem = ihaoavoa_2022.WeldedBeamProblem()
     x = np.array([0.20573, 3.4705, 9.0366, 0.20573])
-    assert problem.get_objs(x)[0] == pytest.approx(1.7249, abs=1e-4)
-    assert (problem.get_cons(x) <= 1e-6).all()
+    assert problem.objectives(x)[0] == pytest.approx(1.7249, abs=1e-4)
+    assert (problem.constraints(x) <= 1e-6).all()
 
 
 def test_moeosma_speed_reducer_stress_limits() -> None:
     """g10 and g11 are the stresses minus 1100 and 850, as in the authors' code."""
     problem = moeosma_2023.SpeedReducerProblem()
     for x in _points(problem):
-        cons = problem.get_cons(x)
-        assert cons[9] == pytest.approx(problem.get_objs(x)[1] - 1100)
+        cons = problem.constraints(x)
+        assert cons[9] == pytest.approx(problem.objectives(x)[1] - 1100)
         shaft2 = np.sqrt((745 * x[4] / (x[1] * x[2])) ** 2 + 157.5e6) / (0.1 * x[6] ** 3)
         assert cons[10] == pytest.approx(shaft2 - 850)
 
@@ -107,8 +107,8 @@ def test_vibrating_platform_matches_authors_code() -> None:
         ei = (2 * b / 3) * (1.6 * d1**3 + 70 * (d2**3 - d1**3) + 200 * (d3**3 - d2**3))
         f1 = -np.pi / (2 * length**2) * np.sqrt(abs(ei / mu))
         f2 = 2 * b * length * (500 * d1 + 1500 * (d2 - d1) + 800 * (d3 - d2))
-        np.testing.assert_allclose(problem.get_objs(x), [f1, f2], rtol=1e-12)
-        assert problem.get_cons(x)[0] == pytest.approx(mu * length - 2800)
+        np.testing.assert_allclose(problem.objectives(x), [f1, f2], rtol=1e-12)
+        assert problem.constraints(x)[0] == pytest.approx(mu * length - 2800)
 
 
 def test_pdo_speed_reducer_bounds() -> None:

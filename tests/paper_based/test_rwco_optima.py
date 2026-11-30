@@ -77,8 +77,8 @@ def test_optimum_matches_published_value(rc: str) -> None:
         polish=True,
     )
     x = result.x
-    found = float(np.asarray(problem.get_objs(x), dtype=float).ravel()[0])
-    cons = np.asarray(problem.get_cons(x), dtype=float).ravel()
+    found = float(np.asarray(problem.objectives(x), dtype=float).ravel()[0])
+    cons = np.asarray(problem.constraints(x), dtype=float).ravel()
     violation = float(np.sum(np.clip(cons, 0.0, None)))
 
     assert violation < 1e-4, f"{rc}: global search never became feasible (violation {violation:.2e})"
@@ -103,8 +103,8 @@ def test_rc18_grid_snap_is_faithful_to_evaluator() -> None:
         snapped = x.copy()
         snapped[0] = 0.0625 * np.round(x[0] / 0.0625)
         snapped[1] = 0.0625 * np.round(x[1] / 0.0625)
-        np.testing.assert_allclose(np.asarray(problem.get_objs(snapped), float), np.asarray(problem.get_objs(x), float))
-        np.testing.assert_allclose(np.asarray(problem.get_cons(snapped), float), np.asarray(problem.get_cons(x), float))
+        np.testing.assert_allclose(np.asarray(problem.objectives(snapped), float), np.asarray(problem.objectives(x), float))
+        np.testing.assert_allclose(np.asarray(problem.constraints(snapped), float), np.asarray(problem.constraints(x), float))
 
 
 @pytest.mark.slow
@@ -113,8 +113,8 @@ def test_rc20_analytic_optimum_is_exact() -> None:
     problem = rwco.RC20()
     # Analytic solution of the official formulation: x1 = x2/(sqrt(2)-1)... verified numerically below.
     x = np.array([0.7886751346, 0.4082482905])
-    objs = np.asarray(problem.get_objs(x), dtype=float).ravel()
-    cons = np.asarray(problem.get_cons(x), dtype=float).ravel()
+    objs = np.asarray(problem.objectives(x), dtype=float).ravel()
+    cons = np.asarray(problem.constraints(x), dtype=float).ravel()
     assert float(np.sum(np.clip(cons, 0.0, None))) < 1e-6
     assert objs[0] == pytest.approx(263.8958, rel=1e-6)
 
@@ -127,9 +127,9 @@ def test_infeasible_points_penalize_monotonically() -> None:
     worse = 0
     for _ in range(20):
         x = rng.uniform(problem.lb, problem.ub)
-        raw = float(np.asarray(problem.get_objs(x), dtype=float).ravel()[0])
+        raw = float(np.asarray(problem.objectives(x), dtype=float).ravel()[0])
         penalized = float(np.asarray(problem.evaluate(np.array(x, dtype=float)), dtype=float).ravel()[0])
-        cons = np.asarray(problem.get_cons(x), dtype=float).ravel()
+        cons = np.asarray(problem.constraints(x), dtype=float).ravel()
         if np.any(cons > 0):
             assert penalized > raw
             worse += 1
@@ -146,7 +146,7 @@ def test_rc24_gripper_objective_is_not_a_sentinel() -> None:
     """
     problem = rwco.RC24()
     x = np.array([149.99, 149.64, 199.82, 0.23, 148.39, 101.47, 2.3132])
-    value = float(np.asarray(problem.get_objs(x), dtype=float).ravel()[0])
+    value = float(np.asarray(problem.objectives(x), dtype=float).ravel()[0])
 
     assert value != pytest.approx(10000.0), "obj11 is still failing and falling back to the 1e4 sentinel"
     assert np.isfinite(value)

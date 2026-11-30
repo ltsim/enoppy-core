@@ -8,7 +8,7 @@ import pytest
 from enoppy.engineer import Engineer
 from enoppy.paper_based.pdo_2022 import WeldedBeamProblem
 
-READ_ONLY = ("bounds", "n_dims", "n_objs", "n_cons", "n_eq_cons", "n_ineq_cons", "epsilon", "w", "f_penalty")
+READ_ONLY = ("name", "bounds", "n_dims", "n_objs", "n_cons", "n_eq_cons", "n_ineq_cons", "epsilon", "w", "f_penalty", "f_global", "x_global")
 
 
 class _Beam(Engineer):
@@ -18,7 +18,7 @@ class _Beam(Engineer):
     _n_objs = 2
     _n_cons = 3
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective; only the base class is under test."""
         return np.zeros(1)
 
@@ -63,7 +63,7 @@ class _TwoObjective(Engineer):
     _n_objs = 2
     _bounds = ((0.0, 1.0), (0.0, 1.0))
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant two-objective vector."""
         return np.zeros(2)
 
@@ -74,7 +74,7 @@ class _ArrayBounds(Engineer):
     _n_dims = 2
     _bounds = np.array([(0.0, 1.0), (0.0, 1.0)])
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective."""
         return np.zeros(1)
 
@@ -84,10 +84,10 @@ class _WithOptimum(Engineer):
 
     _n_dims = 2
     _bounds = ((0.0, 1.0), (0.0, 1.0))
-    f_global = 1.5
-    x_global = np.array([0.5, 0.5])
+    _f_global = 1.5
+    _x_global = np.array([0.5, 0.5])
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective."""
         return np.zeros(1)
 

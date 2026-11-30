@@ -124,8 +124,8 @@ def penalized_objective(problem: Engineer) -> Callable[[np.ndarray], float]:
 
     def objective(x: np.ndarray) -> float:
         x = np.asarray(x, dtype=float)
-        objs = np.asarray(problem.get_objs(x), dtype=float).ravel()
-        cons = np.asarray(problem.get_cons(x), dtype=float).ravel()
+        objs = np.asarray(problem.objectives(x), dtype=float).ravel()
+        cons = np.asarray(problem.constraints(x), dtype=float).ravel()
         if not np.all(np.isfinite(objs)) or not np.all(np.isfinite(cons)):
             return 1e30
         violation = float(np.sum(np.clip(cons, 0.0, None)))

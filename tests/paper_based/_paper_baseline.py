@@ -53,8 +53,8 @@ def evaluate_at(problem: Engineer, x: np.ndarray) -> dict[str, np.ndarray]:
     """Compute objectives and constraints at an already amended solution."""
     return {
         "x": x,
-        "objs": np.asarray(problem.get_objs(x.copy()), dtype=float).ravel(),
-        "cons": np.asarray(problem.get_cons(x.copy()), dtype=float).ravel(),
+        "objs": np.asarray(problem.objectives(x.copy()), dtype=float).ravel(),
+        "cons": np.asarray(problem.constraints(x.copy()), dtype=float).ravel(),
     }
 
 
