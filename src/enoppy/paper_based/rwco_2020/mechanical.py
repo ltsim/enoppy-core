@@ -81,11 +81,6 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
     """Optimal design of an industrial refrigeration system. [x1, x2, ..., x14]."""
@@ -147,11 +142,6 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class TensionCompressionSpringDesignProblem(Engineer):
     """Tension/compression spring design (case 1). [x1, x2, x3].
@@ -189,11 +179,6 @@ class TensionCompressionSpringDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class PressureVesselDesignProblem(Engineer):
@@ -253,12 +238,6 @@ class PressureVesselDesignProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class WeldedBeamDesignProblem(Engineer):
     """Welded beam design. [x1, x2, x3, x4]."""
@@ -313,11 +292,6 @@ class WeldedBeamDesignProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class ThreeBarTrussDesignProblem(Engineer):
     """Three-bar truss design problem. [x1, x2]."""
@@ -352,11 +326,6 @@ class ThreeBarTrussDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class MultipleDiskClutchBrakeDesignProblem(Engineer):
@@ -428,11 +397,6 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
@@ -534,12 +498,6 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values.ravel(), gx_values.ravel()))
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class StepConePulleyProblem(Engineer):
     """Step-cone pulley problem. [x1, x2, x3, x4, x5]."""
@@ -618,11 +576,6 @@ class StepConePulleyProblem(Engineer):
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class RobotGripperProblem(Engineer):
     """Robot gripper problem. [a, b, c, e, ff, l, delta].
@@ -696,11 +649,6 @@ class RobotGripperProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class HydrostaticThrustBearingDesignProblem(Engineer):
     """Hydro-static thrust bearing design problem. [R, Ro, mu, Q]."""
@@ -766,11 +714,6 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class FourStageGearBoxProblem(Engineer):
@@ -960,12 +903,6 @@ class FourStageGearBoxProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class TenBarTrussDesignProblem(Engineer):
     """10-bar truss design problem. [A1, A2, ..., A10] cross-section areas.
@@ -997,11 +934,6 @@ class TenBarTrussDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class RollingElementBearingProblem(Engineer):
@@ -1089,12 +1021,6 @@ class RollingElementBearingProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class GasTransmissionCompressorDesignProblem(Engineer):
     """Gas transmission compressor design problem. [x1, x2, x3, x4]."""
@@ -1124,11 +1050,6 @@ class GasTransmissionCompressorDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class TensionCompressionSpringCase2DesignProblem(Engineer):
@@ -1242,12 +1163,6 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class GearTrainDesignProblem(Engineer):
     """Gear train design problem. [x1, x2, x3, x4].
@@ -1286,11 +1201,6 @@ class GearTrainDesignProblem(Engineer):
         hx_values = equality_as_inequality(self.get_eq_cons(x).ravel(), self.epsilon)
         gx_values = self.get_ineq_cons(x).ravel()
         return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class HimmelblauConstrainedProblem(Engineer):
@@ -1332,11 +1242,6 @@ class HimmelblauConstrainedProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 # --- Topology optimization (RC33) private FE helpers -------------------------
@@ -1476,8 +1381,3 @@ class TopologyOptimizationProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint vector for the candidate solution."""
         return np.atleast_1d(self.get_ineq_cons(x)).ravel()
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))

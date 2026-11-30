@@ -153,22 +153,6 @@ class ProcessSynthesis01Problem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal integer rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 2.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class ProcessSynthesisAndDesignProblem(Engineer):
     """Process Synthesis and Design Problem (RC09), three variables, ``x3`` integer.
@@ -279,22 +263,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal integer rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 3.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class ProcessFlowSheetingProblem(Engineer):
     """Process Flow Sheeting Problem (RC10), three variables, ``x3`` integer.
@@ -394,22 +362,6 @@ class ProcessFlowSheetingProblem(Engineer):
             Three inequality values.
         """
         return self.get_ineq_cons(x)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal integer rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 3.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class TwoReactorProblem(Engineer):
@@ -563,22 +515,6 @@ class TwoReactorProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal binary rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 7.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class ProcessSynthesis02Problem(Engineer):
     """Process Synthesis Problem case 2 (RC12), seven variables, ``y1..y4`` binary.
@@ -692,22 +628,6 @@ class ProcessSynthesis02Problem(Engineer):
         """
         return self.get_ineq_cons(x)
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal binary rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 7.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class ProcessDesignProblem(Engineer):
     """Process Design Problem (RC13), five variables, ``y1 = x4`` and ``y2 = x5`` integer.
@@ -817,22 +737,6 @@ class ProcessDesignProblem(Engineer):
             Three inequality values.
         """
         return self.get_ineq_cons(x)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal integer rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 5.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class MultiProductBatchPlantProblem(Engineer):
@@ -960,19 +864,3 @@ class MultiProductBatchPlantProblem(Engineer):
             Ten inequality values.
         """
         return self.get_ineq_cons(x)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness, applying the internal integer rounding.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 10.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))

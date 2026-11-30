@@ -11,9 +11,9 @@ from enoppy.engineer import Engineer
 
 
 class _Engineer(Engineer):
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution."""
-        return self.get_objs(x)
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
+        """Return a constant objective; only the base class is under test."""
+        return np.zeros(1)
 
 
 def test_Benchmark_class() -> None:

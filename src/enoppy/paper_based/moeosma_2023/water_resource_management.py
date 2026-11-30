@@ -47,10 +47,3 @@ class WaterResourceManagementProblem(Engineer):
         g6 = 1721.26 * x[2] + 0.417 * t - 2136.54
         g7 = 631.13 * x[2] + 0.164 / t - 604.48
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

@@ -62,10 +62,3 @@ class MultiProductBatchPlantProblem(Engineer):
         g2 = self.S.T @ batches - volumes
         g3 = (self.t - np.outer(cycle_times, units)).ravel()
         return np.concatenate([g1, g2, g3])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

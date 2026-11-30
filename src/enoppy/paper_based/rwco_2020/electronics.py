@@ -178,22 +178,6 @@ class _SOPWMInverterProblem(Engineer):
         """
         return np.concatenate([self.get_ineq_cons(x), equality_as_inequality(self.get_eq_cons(x), self.epsilon)])
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate angle vector.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Switching angles in degrees.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class SOPWMThreeLevelInverterProblem(_SOPWMInverterProblem):
     """Synchronous optimal PWM for a 3-level inverter (RC45)."""

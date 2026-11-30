@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
+import numpy as np
 import pytest
 
 from enoppy.engineer import Engineer
 from enoppy.paper_based.pdo_2022 import WeldedBeamProblem
-
-if TYPE_CHECKING:
-    import numpy as np
 
 #: Attributes the base class used to expose writable; only the shape had no property.
 FORMER_PROTECTED = ("_bounds", "_n_dims", "_n_objs", "_n_cons", "_n_eq_cons", "_n_ineq_cons")
@@ -20,9 +16,9 @@ READ_ONLY = ("bounds", "n_dims", "n_objs", "n_cons", "n_eq_cons", "n_ineq_cons",
 class _Beam(Engineer):
     """Minimal concrete problem used to exercise the base class."""
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Return the (unconstrained) objective."""
-        return self.get_objs(x)
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
+        """Return a constant objective; only the base class is under test."""
+        return np.zeros(1)
 
 
 @pytest.mark.parametrize("attr", FORMER_PROTECTED)

@@ -505,22 +505,6 @@ class _PowerFlowProblem(Engineer):
             gx = np.concatenate([gx, hx])
         return gx
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate solution.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Decision vector within the problem bounds.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
     """Optimal sizing of single-phase DGs for phase balancing (RC34).
@@ -1259,19 +1243,3 @@ class WindFarmLayoutProblem(Engineer):
             Inequality values, feasible when ``<= 0``.
         """
         return _wind_farm_separations(x)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate layout.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Turbine coordinates in metres, interleaved ``[x1, y1, ...]``.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))

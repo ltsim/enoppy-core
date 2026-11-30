@@ -119,10 +119,6 @@ class Engineer(abc.ABC):
         self.x_global: np.ndarray | None = None
         self.paras: dict[str, Any] = {}
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
-        """Compute the values of the objective functions for a given set of input values."""
-        return np.zeros(self.n_objs)
-
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the constraint functions for a given set of input values."""
         return np.zeros(self.n_cons)
@@ -270,9 +266,28 @@ class Engineer(abc.ABC):
         return list_objs_new
 
     @abc.abstractmethod
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
+        """
+        Compute the objective functions of the problem.
+
+        Parameters
+        ----------
+        x : np.ndarray
+            The candidate vector, amended to the problem's discrete format.
+
+        Returns
+        -------
+        np.ndarray
+            One value per objective.
+        """
+
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """
-        Evaluate the benchmark function.
+        Evaluate the benchmark function, applying the penalty to the constraints.
+
+        The candidate is amended to the problem's discrete format first, so a
+        class whose ``amend_position`` rounds variables is evaluated on the
+        rounded values whatever the caller passes.
 
         Parameters
         ----------
@@ -282,8 +297,11 @@ class Engineer(abc.ABC):
         Returns
         -------
         val : np.ndarray
-              the evaluated benchmark function
+            The penalized objective vector
         """
+        self.check_solution(x)
+        x = self.amend_position(x, self.lb, self.ub)
+        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
     def __call__(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution."""

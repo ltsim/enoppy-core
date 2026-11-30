@@ -265,22 +265,6 @@ class _LivestockFeedRationProblem(Engineer):
         """
         return np.concatenate([self.get_ineq_cons(x), equality_as_inequality(self.get_eq_cons(x), self.epsilon)])
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate ration.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Ingredient amounts.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class LivestockFeedRationBeefCattleCase1Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for beef cattle, case 1 (RC51)."""

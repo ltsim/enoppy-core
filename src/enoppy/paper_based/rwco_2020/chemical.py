@@ -119,22 +119,6 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate heat-exchanger network.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 9.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class HeatExchangerNetworkDesignCase2Problem(Engineer):
     """Heat Exchanger Network Design case 2 (RC02), eleven continuous variables.
@@ -231,22 +215,6 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate heat-exchanger network.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 11.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class OptimalOperationAlkylationUnitProblem(Engineer):
     """Optimal Operation of an Alkylation Unit (RC03), seven continuous variables.
@@ -334,22 +302,6 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
             Fourteen inequality values.
         """
         return self.get_ineq_cons(x)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate operating point.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 7.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class ReactorNetworkDesignProblem(Engineer):
@@ -448,22 +400,6 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
 
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate reactor network.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 6.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class HaverlyPoolingProblem(Engineer):
     """Haverly's Pooling Problem (RC05), nine continuous variables.
@@ -560,22 +496,6 @@ class HaverlyPoolingProblem(Engineer):
             Concatenation of four folded equalities and two inequalities.
         """
         return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate pooling plan.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 9.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class BlendingPoolingSeparationProblem(Engineer):
@@ -680,22 +600,6 @@ class BlendingPoolingSeparationProblem(Engineer):
             Thirty-two folded constraint values.
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate blending plan.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 38.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
 
 
 class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
@@ -821,19 +725,3 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
             Thirty-eight folded constraint values.
         """
         return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate penalized fitness for a candidate separation plan.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Candidate solution of length 48.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))

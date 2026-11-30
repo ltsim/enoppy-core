@@ -42,10 +42,3 @@ class PressureVesselProblem(Engineer):
         g3 = -np.pi * x[1] ** 2 * x[3] - 4.0 / 3 * np.pi * x[2] ** 3 + 750 * 1728
         g4 = -240 + x[3]
         return np.array([g1, g2, g3, g4])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

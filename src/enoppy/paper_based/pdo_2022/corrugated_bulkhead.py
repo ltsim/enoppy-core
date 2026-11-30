@@ -37,10 +37,3 @@ class CorrugatedBulkheadProblem(Engineer):
         g5 = -x[3] + 1.05
         g6 = -x[2] + x[1]
         return np.array([g1, g2, g3, g4, g5, g6])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

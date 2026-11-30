@@ -41,10 +41,3 @@ class ThreeBarTrussProblem(Engineer):
         g2 = x[1] * self.P / (np.sqrt(x[0] ** 2 + 2 * x[0] * x[1])) - self.xichma
         g3 = self.P / (np.sqrt(2) * x[1] + x[0]) - self.xichma
         return np.array([g1, g2, g3])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

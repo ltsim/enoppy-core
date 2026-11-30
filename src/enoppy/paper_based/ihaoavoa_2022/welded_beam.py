@@ -61,10 +61,3 @@ class WeldedBeamProblem(Engineer):
         g6 = 0.125 - x[0]
         g7 = 1.10471 * x[0] ** 2 + 0.04811 * x[2] * x[3] * (14 + x[1]) - 5
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

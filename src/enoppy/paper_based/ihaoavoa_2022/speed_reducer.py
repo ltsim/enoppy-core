@@ -60,10 +60,3 @@ class SpeedReducerProblem(Engineer):
         g10 = (1.5 * x[5] + 1.9) / x[3] - 1
         g11 = (1.1 * x[6] + 1.9) / x[4] - 1
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)

@@ -62,10 +62,3 @@ class HydrostaticThrustBearingProblem(Engineer):
         g6 = self.gamma / (self.g * P0) * (Q / (2 * np.pi * R * h)) - 0.001
         g7 = W / (np.pi * (R**2 - R0**2)) - 5000
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x: np.ndarray) -> np.ndarray:
-        """Evaluate the candidate solution using the configured penalty function."""
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
