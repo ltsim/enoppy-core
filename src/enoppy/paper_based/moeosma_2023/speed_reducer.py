@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Speed Reducer Design Problem", bounds=((2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)), n_dims=7, n_objs=2, n_cons=11)
 class SpeedReducerProblem(Engineer):
     """
     x = [x1, x2, x3, x4, x5, x6, x7] = [b, m, z, l1, l2, d1, d2].
@@ -18,14 +20,7 @@ class SpeedReducerProblem(Engineer):
     (https://github.com/Shihong-Yin/MOEOSMA).
     """
 
-    name = "Speed Reducer Design Problem"
-
-    _n_dims = 7
-    _n_cons = 11
-    _n_objs = 2
-    _bounds = ((2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (
             0.7854 * x[0] * x[1] ** 2 * (14.9334 * x[2] + 3.3333 * x[2] ** 2 - 43.0934)
@@ -36,7 +31,7 @@ class SpeedReducerProblem(Engineer):
         f2 = np.sqrt((745 * x[3] / (x[1] * x[2])) ** 2 + 16.9 * 10**6) / (0.1 * x[5] ** 3)
         return np.array([f1, f2])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 27 / (x[0] * x[2] * x[1] ** 2) - 1
         g2 = 397.5 / (x[0] * x[1] ** 2 * x[2] ** 2) - 1

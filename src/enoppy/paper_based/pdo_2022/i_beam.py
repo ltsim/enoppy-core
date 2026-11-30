@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="I Beam Design Problem", bounds=((10, 50.0), (10, 80.0), (0.9, 5.0), (0.9, 5.0)), n_dims=4, n_cons=2)
 class IBeamProblem(Engineer):
     """
     Minimizes the vertical deflection of a beam.
@@ -17,18 +19,12 @@ class IBeamProblem(Engineer):
         [x1, x2, x3, x4] = [b, h, t_w, t_f].
     """
 
-    name = "I Beam Design Problem"
-
-    _n_dims = 4
-    _n_cons = 2
-    _bounds = ((10, 50.0), (10, 80.0), (0.9, 5.0), (0.9, 5.0))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 500.0 / ((x[2] * (x[1] - 2 * x[3]) ** 3) / 12 + (x[0] * x[3] ** 3 / 6) + 2 * x[0] * x[3] * (x[1] - x[3]) ** 2)
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 2 * x[0] * x[2] + x[2] * (x[1] - 2 * x[3]) - 300
         g2 = (

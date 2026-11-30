@@ -5,11 +5,15 @@
 # --------------------------------------------------%
 """``VibratingPlatformProblem`` from ``moeosma_2023``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Vibrating platform design problem", bounds=((0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)), n_dims=5, n_objs=2, n_cons=5)
 class VibratingPlatformProblem(Engineer):
     """
     x = [d1, d2, d3, b, L] = [x0, x1, x2, x3, x4].
@@ -20,42 +24,29 @@ class VibratingPlatformProblem(Engineer):
     (https://github.com/Shihong-Yin/MOEOSMA).
     """
 
-    name = "Vibrating platform design problem"
+    E1: Final[float] = 1.6
+    E2: Final[int] = 70
+    E3: Final[int] = 200
+    RHO1: Final[int] = 100
+    RHO2: Final[int] = 2770
+    RHO3: Final[int] = 7780
+    C1: Final[int] = 500
+    C2: Final[int] = 1500
+    C3: Final[int] = 800
 
-    _n_dims = 5
-    _n_cons = 5
-    _n_objs = 2
-    _bounds = (
-        (0.05, 0.5),
-        (0.2, 0.5),
-        (0.2, 0.6),
-        (0.35, 0.5),
-        (3, 6),
-    )
-
-    E1 = 1.6
-    E2 = 70
-    E3 = 200
-    rho1 = 100
-    rho2 = 2770
-    rho3 = 7780
-    c1 = 500
-    c2 = 1500
-    c3 = 800
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         d1, d2, d3, b, L = x
         EI = (2 * b / 3) * (self.E1 * d1**3 - self.E2 * (d1**3 - d2**3) - self.E3 * (d2**3 - d3**3))
-        mu = 2 * b * (self.rho1 * d1 - self.rho2 * (d1 - d2) - self.rho3 * (d2 - d3))
+        mu = 2 * b * (self.RHO1 * d1 - self.RHO2 * (d1 - d2) - self.RHO3 * (d2 - d3))
         f1 = -np.pi / (2 * L**2) * np.sqrt(np.abs(EI / mu))
-        f2 = 2 * b * L * (self.c1 * d1 - self.c2 * (d1 - d2) - self.c3 * (d2 - d3))
+        f2 = 2 * b * L * (self.C1 * d1 - self.C2 * (d1 - d2) - self.C3 * (d2 - d3))
         return np.array([f1, f2])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         d1, d2, d3, b, L = x
-        mu = 2 * b * (self.rho1 * d1 - self.rho2 * (d1 - d2) - self.rho3 * (d2 - d3))
+        mu = 2 * b * (self.RHO1 * d1 - self.RHO2 * (d1 - d2) - self.RHO3 * (d2 - d3))
         g1 = mu * L - 2800
         g2 = d1 - d2
         g3 = d2 - d1 - 0.15

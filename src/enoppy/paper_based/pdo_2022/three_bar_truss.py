@@ -5,11 +5,15 @@
 # --------------------------------------------------%
 """``ThreeBarTrussProblem`` from ``pdo_2022``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Three Bar Truss Design Problem", bounds=((0.0, 1.0), (0.0, 1.0)), n_dims=2, n_cons=3)
 class ThreeBarTrussProblem(Engineer):
     """
     Minimize three-bar structure weight subject to supporting a total load P acting vertically downwards.
@@ -17,27 +21,18 @@ class ThreeBarTrussProblem(Engineer):
     [x1, x2]
     """
 
-    name = "Three Bar Truss Design Problem"
+    L: Final[int] = 100
+    P: Final[int] = 2
+    XICHMA: Final[int] = 2
 
-    _n_dims = 2
-    _n_cons = 3
-    _bounds = (
-        (0.0, 1.0),
-        (0.0, 1.0),
-    )
-
-    L = 100
-    P = 2
-    xichma = 2
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (2 * np.sqrt(2) * x[0] + x[1]) * self.L
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        g1 = (np.sqrt(2) * x[0] + x[1]) / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.P - self.xichma
-        g2 = x[1] * self.P / (np.sqrt(x[0] ** 2 + 2 * x[0] * x[1])) - self.xichma
-        g3 = self.P / (np.sqrt(2) * x[1] + x[0]) - self.xichma
+        g1 = (np.sqrt(2) * x[0] + x[1]) / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.P - self.XICHMA
+        g2 = x[1] * self.P / (np.sqrt(x[0] ** 2 + 2 * x[0] * x[1])) - self.XICHMA
+        g3 = self.P / (np.sqrt(2) * x[1] + x[0]) - self.XICHMA
         return np.array([g1, g2, g3])

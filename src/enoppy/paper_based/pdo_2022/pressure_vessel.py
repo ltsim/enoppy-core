@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Pressure Vessel Design Problem", bounds=((0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0)), n_dims=4, n_cons=4)
 class PressureVesselProblem(Engineer):
     """
     x = [x1, x2, x3, x4].
@@ -20,18 +22,12 @@ class PressureVesselProblem(Engineer):
     https://sci-hub.se/10.1115/1.2912596
     """
 
-    name = "Pressure Vessel Design Problem"
-
-    _n_dims = 4
-    _n_cons = 4
-    _bounds = ((0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 0.6224 * x[2] * x[0] * x[3] + 1.7781 * x[2] ** 2 * x[1] + 3.1611 * x[0] ** 2 * x[3] + 19.8621 * x[2] * x[0] ** 2
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = -x[0] + 0.0193 * x[2]
         g2 = -x[2] + 0.00954 * x[2]

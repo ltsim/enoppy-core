@@ -7,24 +7,20 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Corrugated Bulkhead Design Problem", bounds=((0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0)), n_dims=4, n_cons=6)
 class CorrugatedBulkheadProblem(Engineer):
     """[x1, x2, x3, x4] = [width, depth, length, thickness]."""
 
-    name = "Corrugated Bulkhead Design Problem"
-
-    _n_dims = 4
-    _n_cons = 6
-    _bounds = ((0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 5.885 * x[3] * (x[0] + x[2]) / (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = -x[3] * x[2] * (0.4 * x[0] + x[2] / 6) + 8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))
         g2 = -x[3] * x[1] ** 2 * (0.2 * x[0] + x[2] / 12) + 2.2 * (8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))) ** (4.0 / 3)

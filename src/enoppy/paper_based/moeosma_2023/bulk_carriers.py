@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Bulk carriers design problem", bounds=((150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)), n_dims=6, n_objs=3, n_cons=9)
 class BulkCarriersProblem(Engineer):
     """
     x = [L, B, D, T, Vk, CB] = [x1, x2, x3, x4, x5, x6].
@@ -17,14 +19,7 @@ class BulkCarriersProblem(Engineer):
     Original Ref:
     """
 
-    name = "Bulk carriers design problem"
-
-    _n_dims = 6
-    _n_cons = 9
-    _n_objs = 3
-    _bounds = ((150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         L, B, D, T, Vk, CB = x
         # Calculate intermediate variables
@@ -51,7 +46,7 @@ class BulkCarriersProblem(Engineer):
         f3 = -Ca
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         L, B, D, T, Vk, CB = x
         Ws = 0.034 * L**1.7 * B**0.7 * D**0.4 * CB**0.5

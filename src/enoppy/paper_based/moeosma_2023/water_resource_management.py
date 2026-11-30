@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Water resource management problem", bounds=((0.01, 0.45), (0.01, 0.1), (0.01, 0.1)), n_dims=3, n_objs=5, n_cons=7)
 class WaterResourceManagementProblem(Engineer):
     """
     x =  [x1, x2, x3].
@@ -17,14 +19,7 @@ class WaterResourceManagementProblem(Engineer):
     Original Ref:
     """
 
-    name = "Water resource management problem"
-
-    _n_dims = 3
-    _n_cons = 7
-    _n_objs = 5
-    _bounds = ((0.01, 0.45), (0.01, 0.1), (0.01, 0.1))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 106780.37 * (x[1] + x[2]) + 61704.67
         f2 = 3000 * x[0]
@@ -33,7 +28,7 @@ class WaterResourceManagementProblem(Engineer):
         f5 = 25 * (1.39 / (x[0] * x[1]) + 4940 * x[2] - 80)
         return np.array([f1, f2, f3, f4, f5])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         t = x[0] * x[1]
         g1 = 4.94 * x[2] + 0.00139 / t - 1.08
