@@ -102,8 +102,9 @@ ignore = [
     # Ruff's own recommendations for pydocstyle: D203 and D212 are alternatives to
     # D211 and D213, and the formatter owns COM812/ISC001.
     "D203", "D212", "COM812", "ISC001",
-    # Paper notation: Pc_X, C, EI, K, M, N keep the symbols of the source formula.
-    "N802", "N803", "N806",
+    # Paper notation: Pc_X, C, EI, K, M, N keep the symbols of the source formula,
+    # including the class-scope constants (delR, sigma_H) they moved to.
+    "N802", "N803", "N806", "N815",
     # Every problem's __init__ forwards the Engineer shape to super(); formulas take long
     # argument lists and a lot of locals, so the count limits would only add noise.
     "ANN401", "ARG001", "ARG002", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR0917", "PLR0904",

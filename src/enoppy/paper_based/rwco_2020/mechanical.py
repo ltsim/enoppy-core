@@ -9,12 +9,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -218,22 +213,19 @@ class WeldedBeamDesignProblem(Engineer):
 
     name = RC_META[19][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.P = 6000
-        self.L = 14
-        self.delta_max = 0.25
-        self.E = 30e6
-        self.G = 12e6
-        self.T_max = 13600
-        self.sigma_max = 30000
-        super().__init__(
-            n_dims=4, n_objs=1, n_cons=5, n_eq_cons=-1, n_ineq_cons=5, bounds=np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)]), epsilon=1e-4, f_penalty=f_penalty
-        )
-        self.f_global = F_GLOBAL[19]
+    _n_dims = 4
+    _n_cons = 5
+    _n_ineq_cons = 5
+    _bounds = np.array([(0.125, 2), (0.1, 10), (0.1, 10), (0.1, 2)])
+
+    P = 6000
+    L = 14
+    delta_max = 0.25
+    E = 30e6
+    G = 12e6
+    T_max = 13600
+    sigma_max = 30000
+    f_global = F_GLOBAL[19]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -272,15 +264,14 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     name = RC_META[20][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.PP = 2
-        self.xichma = 2
-        super().__init__(n_dims=2, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(0.0, 1.0), (0.0, 1.0)]), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[20]
+    _n_dims = 2
+    _n_cons = 3
+    _n_ineq_cons = 3
+    _bounds = np.array([(0.0, 1.0), (0.0, 1.0)])
+
+    PP = 2
+    xichma = 2
+    f_global = F_GLOBAL[20]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -311,35 +302,25 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
 
     name = RC_META[21][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.Mf = 3
-        self.Ms = 40
-        self.Iz = 55
-        self.n = 250
-        self.Tmax = 15
-        self.s = 1.5
-        self.delta = 0.5
-        self.Vsrmax = 10
-        self.rho = 0.0000078
-        self.pmax = 1
-        self.mu = 0.6
-        self.Lmax = 30
-        self.delR = 20
-        super().__init__(
-            n_dims=5,
-            n_objs=1,
-            n_cons=8,
-            n_eq_cons=-1,
-            n_ineq_cons=8,
-            bounds=np.array([(60, 80.99), (90, 110.99), (1, 3.99), (0, 1000.99), (2, 9.99)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[21]
+    _n_dims = 5
+    _n_cons = 8
+    _n_ineq_cons = 8
+    _bounds = np.array([(60, 80.99), (90, 110.99), (1, 3.99), (0, 1000.99), (2, 9.99)])
+
+    Mf = 3
+    Ms = 40
+    Iz = 55
+    n = 250
+    Tmax = 15
+    s = 1.5
+    delta = 0.5
+    Vsrmax = 10
+    rho = 0.0000078
+    pmax = 1
+    mu = 0.6
+    Lmax = 30
+    delR = 20
+    f_global = F_GLOBAL[21]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -383,31 +364,22 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
 
     name = RC_META[22][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.Pind = np.array([3, 4, 5], dtype=float)
-        self.mind = np.array([1.75, 2.0, 2.25, 2.5, 2.75, 3.0])
-        self.Dmax = 220
-        self.dlt22 = 0.5
-        self.dlt33 = 0.5
-        self.dlt55 = 0.5
-        self.dlt35 = 0.5
-        self.dlt34 = 0.5
-        self.dlt56 = 0.5
-        super().__init__(
-            n_dims=9,
-            n_objs=1,
-            n_cons=11,
-            n_eq_cons=1,
-            n_ineq_cons=10,
-            bounds=np.array([(16.51, 96.49), (13.51, 54.49), (13.51, 51.49), (16.51, 46.49), (13.51, 51.49), (47.51, 124.49), (0.51, 3.49), (0.51, 6.49), (0.51, 6.49)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[22]
+    _n_dims = 9
+    _n_cons = 11
+    _n_eq_cons = 1
+    _n_ineq_cons = 10
+    _bounds = np.array([(16.51, 96.49), (13.51, 54.49), (13.51, 51.49), (16.51, 46.49), (13.51, 51.49), (47.51, 124.49), (0.51, 3.49), (0.51, 6.49), (0.51, 6.49)])
+
+    Pind = np.array([3, 4, 5], dtype=float)
+    mind = np.array([1.75, 2.0, 2.25, 2.5, 2.75, 3.0])
+    Dmax = 220
+    dlt22 = 0.5
+    dlt33 = 0.5
+    dlt55 = 0.5
+    dlt35 = 0.5
+    dlt34 = 0.5
+    dlt56 = 0.5
+    f_global = F_GLOBAL[22]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round every variable to an integer, mirroring ``round(abs(x))``."""
@@ -478,32 +450,23 @@ class StepConePulleyProblem(Engineer):
 
     name = RC_META[23][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.N = 350
-        self.N1 = 750
-        self.N2 = 450
-        self.N3 = 250
-        self.N4 = 150
-        self.rho = 7200
-        self.a = 3
-        self.mu = 0.35
-        self.s = 1.75e6
-        self.t = 8e-3
-        super().__init__(
-            n_dims=5,
-            n_objs=1,
-            n_cons=11,
-            n_eq_cons=3,
-            n_ineq_cons=8,
-            bounds=np.array([(0, 60.0), (0, 60.0), (0, 90.0), (0, 90.0), (0, 90.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[23]
+    _n_dims = 5
+    _n_cons = 11
+    _n_eq_cons = 3
+    _n_ineq_cons = 8
+    _bounds = np.array([(0, 60.0), (0, 60.0), (0, 90.0), (0, 90.0), (0, 90.0)])
+
+    N = 350
+    N1 = 750
+    N2 = 450
+    N3 = 250
+    N4 = 150
+    rho = 7200
+    a = 3
+    mu = 0.35
+    s = 1.75e6
+    t = 8e-3
+    f_global = F_GLOBAL[23]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -562,26 +525,16 @@ class RobotGripperProblem(Engineer):
 
     name = RC_META[24][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.Ymin = 50
-        self.Ymax = 100
-        self.YG = 150
-        self.Zmax = 99.9999
-        super().__init__(
-            n_dims=7,
-            n_objs=1,
-            n_cons=7,
-            n_eq_cons=-1,
-            n_ineq_cons=7,
-            bounds=np.array([(10, 150), (10, 150), (100, 200), (0, 50), (10, 150), (100, 300), (1, 3.14)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[24]
+    _n_dims = 7
+    _n_cons = 7
+    _n_ineq_cons = 7
+    _bounds = np.array([(10, 150), (10, 150), (100, 200), (0, 50), (10, 150), (100, 300), (1, 3.14)])
+
+    Ymin = 50
+    Ymax = 100
+    YG = 150
+    Zmax = 99.9999
+    f_global = F_GLOBAL[24]
 
     @staticmethod
     def _sanitize(value: np.ndarray | float) -> np.ndarray:
@@ -629,25 +582,22 @@ class HydrostaticThrustBearingDesignProblem(Engineer):
 
     name = RC_META[25][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.gamma = 0.0307
-        self.C = 0.5
-        self.nn = -3.55
-        self.C1 = 10.04
-        self.Ws = 101000
-        self.Pmax = 1000
-        self.delTmax = 50
-        self.hmin = 0.001
-        self.gg = 386.4
-        self.N = 750
-        super().__init__(
-            n_dims=4, n_objs=1, n_cons=7, n_eq_cons=-1, n_ineq_cons=7, bounds=np.array([(1, 16), (1, 16), (1e-06, 16 * 1e-06), (1, 16)]), epsilon=1e-4, f_penalty=f_penalty
-        )
-        self.f_global = F_GLOBAL[25]
+    _n_dims = 4
+    _n_cons = 7
+    _n_ineq_cons = 7
+    _bounds = np.array([(1, 16), (1, 16), (1e-06, 16 * 1e-06), (1, 16)])
+
+    gamma = 0.0307
+    C = 0.5
+    nn = -3.55
+    C1 = 10.04
+    Ws = 101000
+    Pmax = 1000
+    delTmax = 50
+    hmin = 0.001
+    gg = 386.4
+    N = 750
+    f_global = F_GLOBAL[25]
 
     def _bearing_state(self, x: np.ndarray) -> tuple[float, float, float, float, float]:
         """Compute the intermediate bearing quantities (delT, Ef, h, Po, W)."""
@@ -701,38 +651,28 @@ class FourStageGearBoxProblem(Engineer):
 
     name = RC_META[26][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.Pvalue = np.array([3.175, 5.715, 8.255, 12.7])
-        self.XYvalue = np.array([12.7, 25.4, 38.1, 50.8, 63.5, 76.2, 88.9, 101.6, 114.3])
-        self.CRmin = 1.4
-        self.dmin = 25.4
-        self.phi = 20 * np.pi / 180
-        self.W = 55.9
-        self.JR = 0.2
-        self.Km = 1.6
-        self.Ko = 1.5
-        self.Lmax = 127
-        self.sigma_H = 3290
-        self.sigma_N = 2090
-        self.w1 = 5000
-        self.wmin = 245
-        self.wmax = 255
-        self.Cp = 464
-        super().__init__(
-            n_dims=22,
-            n_objs=1,
-            n_cons=86,
-            n_eq_cons=-1,
-            n_ineq_cons=86,
-            bounds=np.array([(6.51, 76.49)] * 8 + [(0.51, 4.49)] * 4 + [(0.51, 9.49)] * 10),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[26]
+    _n_dims = 22
+    _n_cons = 86
+    _n_ineq_cons = 86
+    _bounds = np.array([(6.51, 76.49)] * 8 + [(0.51, 4.49)] * 4 + [(0.51, 9.49)] * 10)
+
+    Pvalue = np.array([3.175, 5.715, 8.255, 12.7])
+    XYvalue = np.array([12.7, 25.4, 38.1, 50.8, 63.5, 76.2, 88.9, 101.6, 114.3])
+    CRmin = 1.4
+    dmin = 25.4
+    phi = 20 * np.pi / 180
+    W = 55.9
+    JR = 0.2
+    Km = 1.6
+    Ko = 1.5
+    Lmax = 127
+    sigma_H = 3290
+    sigma_N = 2090
+    w1 = 5000
+    wmin = 245
+    wmax = 255
+    Cp = 464
+    f_global = F_GLOBAL[26]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round every variable and clamp the table indices into range."""
@@ -916,25 +856,15 @@ class RollingElementBearingProblem(Engineer):
 
     name = RC_META[28][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        self.D = 160
-        self.d = 90
-        self.Bw = 30
-        super().__init__(
-            n_dims=10,
-            n_objs=1,
-            n_cons=9,
-            n_eq_cons=-1,
-            n_ineq_cons=9,
-            bounds=np.array([(125, 150), (10.5, 31.5), (4.51, 50.49), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[28]
+    _n_dims = 10
+    _n_cons = 9
+    _n_ineq_cons = 9
+    _bounds = np.array([(125, 150), (10.5, 31.5), (4.51, 50.49), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)])
+
+    D = 160
+    d = 90
+    Bw = 30
+    f_global = F_GLOBAL[28]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the integer number of rolling elements."""
