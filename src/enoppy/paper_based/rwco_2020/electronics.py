@@ -20,7 +20,12 @@ the right-hand side of the fundamental-frequency equality constraint.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -95,20 +100,24 @@ class _SOPWMInverterProblem(Engineer):
     scale = 1.0
     eq_rhs = 0.32
 
-    def __init__(self, f_penalty=None):
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+    ) -> None:
         """Initialize the SOPWM problem with its bounds and constraint counts."""
-        super().__init__()
-        self.epsilon = 10 ** (-4)
-        self._n_dims = self.dims
-        self._n_objs = 1
-        self._n_eq_cons = 1
-        self._n_ineq_cons = self.dims - 1
-        self._n_cons = self.dims
-        self._bounds = np.array([(0.0, 90.0)] * self.dims)
+        super().__init__(
+            n_dims=(self.dims),
+            n_objs=1,
+            n_cons=(self.dims),
+            n_eq_cons=1,
+            n_ineq_cons=(self.dims - 1),
+            bounds=(np.array([(0.0, 90.0)] * self.dims)),
+            epsilon=1e-4,
+            f_penalty=f_penalty,
+        )
         self.f_global = None
-        self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the weighted total harmonic distortion of the switched waveform.
 
         Parameters
@@ -123,7 +132,7 @@ class _SOPWMInverterProblem(Engineer):
         """
         return np.array([_sopwm_objective(x, self.signs, self.scale)])
 
-    def get_ineq_cons(self, x):
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the strictly decreasing switching-angle constraints ``x_i - x_{i+1} + 1e-6``.
 
         Parameters
@@ -137,9 +146,9 @@ class _SOPWMInverterProblem(Engineer):
             ``D - 1`` inequality values, feasible when ``<= 0``.
         """
         x = np.asarray(x, dtype=float)
-        return x[:-1] - x[1:] + 1e-6
+        return np.asarray(x[:-1] - x[1:] + 1e-6, dtype=float)
 
-    def get_eq_cons(self, x):
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Return the raw fundamental-frequency equality constraint ``h(x)``.
 
         Parameters
@@ -154,7 +163,7 @@ class _SOPWMInverterProblem(Engineer):
         """
         return np.array([_sopwm_equality(x, self.signs, self.eq_rhs)])
 
-    def get_cons(self, x):
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -169,23 +178,6 @@ class _SOPWMInverterProblem(Engineer):
         """
         return np.concatenate([self.get_ineq_cons(x), equality_as_inequality(self.get_eq_cons(x), self.epsilon)])
 
-    def evaluate(self, x):
-        """Evaluate penalized fitness for a candidate angle vector.
-
-        Parameters
-        ----------
-        x : np.ndarray
-            Switching angles in degrees.
-
-        Returns
-        -------
-        np.ndarray
-            Penalized objective values.
-        """
-        self.n_fe += 1
-        self.check_solution(x)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
-
 
 class SOPWMThreeLevelInverterProblem(_SOPWMInverterProblem):
     """Synchronous optimal PWM for a 3-level inverter (RC45)."""
@@ -196,7 +188,7 @@ class SOPWMThreeLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0
     eq_rhs = 0.32  # 1 * m, m = 0.32
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC45 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[45]
@@ -211,7 +203,7 @@ class SOPWMFiveLevelInverterProblem(_SOPWMInverterProblem):
     scale = 0.5
     eq_rhs = 2 * 0.32
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC46 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[46]
@@ -226,7 +218,7 @@ class SOPWMSevenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 3.0
     eq_rhs = 3 * 0.36
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC47 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[47]
@@ -241,7 +233,7 @@ class SOPWMNineLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 4.0
     eq_rhs = 4 * 0.32
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC48 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[48]
@@ -256,7 +248,7 @@ class SOPWMElevenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 5.0
     eq_rhs = 5 * 0.3333
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC49 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[49]
@@ -271,7 +263,7 @@ class SOPWMTirteenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 6.0
     eq_rhs = 6 * 0.32
 
-    def __init__(self, f_penalty=None):
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
         """Initialize RC50 and set its published best-known objective value."""
         super().__init__(f_penalty=f_penalty)
         self.f_global = F_GLOBAL[50]

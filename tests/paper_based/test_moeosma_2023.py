@@ -10,10 +10,10 @@ import numpy as np
 from enoppy.paper_based import moeosma_2023
 
 
-def test_SpeedReducerProblem():
+def test_SpeedReducerProblem() -> None:
     """Test the SpeedReducerProblem against known reference values."""
     p1 = moeosma_2023.SpeedReducerProblem()
-    x0 = [2.6, 0.7, 17, 7.3, 7.3, 2.9, 5.0]
+    x0 = np.array([2.6, 0.7, 17, 7.3, 7.3, 2.9, 5.0])
 
     assert len(p1.bounds) == len(p1.lb)
     assert p1.n_dims == len(p1.bounds)

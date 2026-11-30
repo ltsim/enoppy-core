@@ -63,12 +63,12 @@ nav:
   - Home: index.md
   - Usage: usage.md
   - Formulation notes: formulations.md
+  - CEC2020 problem list: cec2020-classification.md
   - API Reference:
       - Overview: api/index.md
       - Core:
           - Engineer: api/engineer.md
       - Utils:
-          - LabelEncoder: api/encoder.md
           - Validators: api/validator.md
       - Paper-based:
           - ihaoavoa 2022: api/ihaoavoa_2022.md

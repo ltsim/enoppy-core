@@ -82,8 +82,10 @@ def test_optimum_matches_published_value(rc: str) -> None:
     violation = float(np.sum(np.clip(cons, 0.0, None)))
 
     assert violation < 1e-4, f"{rc}: global search never became feasible (violation {violation:.2e})"
-    rel = abs(found - problem.f_global) / max(abs(problem.f_global), 1e-12)
-    assert rel <= tol, f"{rc}: optimum {found:.6f} differs from published {problem.f_global:.6f} by {rel:.1%}"
+    expected = problem.f_global
+    assert expected is not None, f"{rc}: no published f_global"
+    rel = abs(found - expected) / max(abs(expected), 1e-12)
+    assert rel <= tol, f"{rc}: optimum {found:.6f} differs from published {expected:.6f} by {rel:.1%}"
 
 
 @pytest.mark.slow

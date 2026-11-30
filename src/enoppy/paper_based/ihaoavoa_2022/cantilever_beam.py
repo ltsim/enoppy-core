@@ -1,0 +1,34 @@
+#!/usr/bin/env python
+# Created by "Thieu" at 16:25, 09/05/2023 ----------%
+#       Email: nguyenthieu2102@gmail.com            %
+#       Github: https://github.com/thieu1995        %
+# --------------------------------------------------%
+"""``CantileverBeamProblem`` from ``ihaoavoa_2022``."""
+
+from collections.abc import Callable
+
+import numpy as np
+
+from enoppy.engineer import Engineer
+
+
+class CantileverBeamProblem(Engineer):
+    """x = [x1, x2, x3, x4, x5]."""
+
+    name = "Cantilever beam design problem"
+
+    def __init__(
+        self,
+        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+    ) -> None:
+        super().__init__(n_dims=5, n_objs=1, n_cons=1, bounds=[(0.01, 100.0)] * 5, epsilon=1e-4, f_penalty=f_penalty)
+
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
+        """Compute the objective function values for the candidate solution."""
+        f1 = 0.6224 * np.sum(x)
+        return np.array([f1])
+
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
+        """Compute the constraint function values for the candidate solution."""
+        g1 = 61 / x[0] ** 3 + 27 / x[1] ** 3 + 19 / x[2] ** 3 + 7 / x[3] ** 3 + 1 / x[4] ** 3
+        return np.array([g1])

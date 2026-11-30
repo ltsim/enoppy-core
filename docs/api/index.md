@@ -12,12 +12,6 @@ so you can jump straight to what you need.
 
     The abstract base class for every engineering problem in the library.
 
--   [**LabelEncoder**](encoder.md)
-
-    ---
-
-    Encode categorical features as integer labels.
-
 -   [**Validators**](validator.md)
 
     ---

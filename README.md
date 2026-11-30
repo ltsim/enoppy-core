@@ -209,7 +209,6 @@ deliberately small: bounds in, objectives and constraints out.
 | `n_cons` / `n_ineq_cons` / `n_eq_cons` | total / inequality / equality constraint counts |
 | `f_global` | best-known objective value |
 | `x_global` | known location(s) of the optimum, when published |
-| `n_fe` | evaluations performed so far |
 | `create_solution()` | uniform random point inside the bounds |
 | `amend_position(x)` | repair hook for integer / discrete variables |
 | `check_solution(x)` | raises `ValueError` on a dimension mismatch |
@@ -231,7 +230,7 @@ deliberately small: bounds in, objectives and constraints out.
 
 `evaluate` combines objectives and constraints with
 `f + w * sum(max(0, g))`, `w = 1e8`. A different scheme is injected through the
-constructor and validated with `check_penalty_func`:
+constructor as `f_penalty`:
 
 ```python
 import numpy as np
@@ -277,12 +276,15 @@ This project uses `uv` with a `src/` layout:
 
 ```sh
 uv sync --extra dev --extra docs   # project + dev + docs dependencies
-uv run pytest                      # 707 tests: structure, golden values, optima, baselines
+uv run pytest                      # 711 tests: structure, golden values, optima, baselines
 uv run ruff check .                # lint
 uv run ruff format --check .       # formatting (CI enforces it)
 uv run mypy --config-file pyproject.toml
 uv run mkdocs serve                # local documentation
 ```
+
+Linting is Ruff with `select = ["ALL"]` and a documented ignore list; mypy runs
+in `strict` mode over `src/` and `tests/`.
 
 The CEC2020 implementations are checked three ways: structural metadata against the
 official evaluator, golden values from the pre-refactor module, and independent
