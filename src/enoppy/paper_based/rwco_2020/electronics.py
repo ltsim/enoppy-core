@@ -182,10 +182,7 @@ class SOPWMThreeLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0
     eq_rhs = 0.32  # 1 * m, m = 0.32
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC45 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[45]
+    f_global = F_GLOBAL[45]
 
 
 class SOPWMFiveLevelInverterProblem(_SOPWMInverterProblem):
@@ -197,10 +194,7 @@ class SOPWMFiveLevelInverterProblem(_SOPWMInverterProblem):
     scale = 0.5
     eq_rhs = 2 * 0.32
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC46 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[46]
+    f_global = F_GLOBAL[46]
 
 
 class SOPWMSevenLevelInverterProblem(_SOPWMInverterProblem):
@@ -212,10 +206,7 @@ class SOPWMSevenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 3.0
     eq_rhs = 3 * 0.36
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC47 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[47]
+    f_global = F_GLOBAL[47]
 
 
 class SOPWMNineLevelInverterProblem(_SOPWMInverterProblem):
@@ -227,10 +218,7 @@ class SOPWMNineLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 4.0
     eq_rhs = 4 * 0.32
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC48 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[48]
+    f_global = F_GLOBAL[48]
 
 
 class SOPWMElevenLevelInverterProblem(_SOPWMInverterProblem):
@@ -242,10 +230,7 @@ class SOPWMElevenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 5.0
     eq_rhs = 5 * 0.3333
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC49 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[49]
+    f_global = F_GLOBAL[49]
 
 
 class SOPWMTirteenLevelInverterProblem(_SOPWMInverterProblem):
@@ -257,7 +242,4 @@ class SOPWMTirteenLevelInverterProblem(_SOPWMInverterProblem):
     scale = 1.0 / 6.0
     eq_rhs = 6 * 0.32
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC50 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[50]
+    f_global = F_GLOBAL[50]

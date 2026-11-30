@@ -28,12 +28,8 @@ turbine, yielding 91 of the 105 distance constraints it describes.
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -836,13 +832,7 @@ class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Active Power Loss)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC37: 126 variables (generator dispatches in ``[0, 1]``), 116 equalities."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[37]
+    f_global = F_GLOBAL[37]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the active power loss ``real(V1*conj(I1)) + sum(Psp)``.
@@ -866,10 +856,7 @@ class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Fuel Cost)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC38 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[38]
+    f_global = F_GLOBAL[38]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the quadratic fuel cost of the six generators.
@@ -899,10 +886,7 @@ class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Active Power Loss and Fuel Cost)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC39 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[39]
+    f_global = F_GLOBAL[39]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the fuel cost plus ``0.75*sum(Pg - P)``.
@@ -1121,10 +1105,7 @@ class OptimalDroopControllerActivePowerLossProblem(_DroopControllerProblem):
 
     name = "Optimal Setting of Droop Controller for Minimization of Active Power Loss in Islanded Microgrids"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC42 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[42]
+    f_global = F_GLOBAL[42]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the total specified active power ``sum(Psp)`` over all buses.
@@ -1148,10 +1129,7 @@ class OptimalDroopControllerReactivePowerLossProblem(_DroopControllerProblem):
 
     name = "Optimal Setting of Droop Controller for Minimization of Reactive Power Loss in Islanded Microgrids"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC43 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[43]
+    f_global = F_GLOBAL[43]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return half the sum of specified reactive and active power.

@@ -35,6 +35,7 @@
 + `Engineer.evaluate` is now concrete: it checks the solution, applies `amend_position`, then penalizes, and subclasses only implement `get_objs` (and `get_cons`). Ten classes previously skipped the amendment (`pdo_2022.GearTrainProblem`, `pdo_2022.SpeedReducerProblem`, `ihaoavoa_2022.RollingElementBearingProblem`, `moeosma_2023.SpeedReducerProblem`, and the seven RWCO synthesis classes), so a **raw continuous vector** passed to `evaluate` now scores on its rounded values; no recorded baseline value moves, because they all evaluate amended vectors
 + **Breaking**: problem constructors accept only `f_penalty`; the `bounds` and `epsilon` keywords were ignored and are gone
 + **Breaking**: remove `enoppy.utils.validator`, seven helpers with no caller in the package
++ Problems declare their shape as class attributes (`_bounds`, `_n_dims`, `_n_cons`, `_n_eq_cons`, `_n_ineq_cons`, `f_global`) instead of repeating it in a constructor; the three internal parameterised bases keep one
 + `Engineer` now defaults `epsilon` to `1e-4`, the CEC2020 equality tolerance, so the classes that relied on the old `1e-8` default match the rest of the suite (no recorded objective changes)
 
 ---------------------------------------------------------------------
