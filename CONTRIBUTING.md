@@ -76,11 +76,45 @@ full path and do not assume a single canonical version.
 1. Add a module to the package for the source paper and define the class there.
    Re-export it from `__init__.py`, add its short alias, and list both in
    `__all__`.
-2. Declare the shape through the base constructor:
-   `super().__init__(n_dims=..., n_objs=..., n_cons=..., bounds=..., f_penalty=f_penalty)`.
-   Bounds and counts are private to `Engineer` and exposed read-only; do not
-   assign them from a subclass.
-3. Implement `get_objs`, and `get_cons` when the problem is constrained, keeping
+2. Declare the shape with the `enoppy.define` decorator, which sets the class
+   attributes and returns the class unchanged:
+
+   ```python
+   from enoppy.define import define
+   from enoppy.engineer import Engineer
+
+
+   @define(name="My problem", bounds=[(0.0, 1.0)] * 3, n_cons=2)
+   class MyProblem(Engineer): ...
+   ```
+
+   Omit any argument the class should inherit; a problem that reuses a base's
+   shape declares only `name` and `f_global`. A value that depends on the class
+   itself takes a callable: `bounds=lambda cls: [(0.0, 10.0)] * cls.DIMS`.
+   Passing the shape to `super().__init__(...)` still works and is what a class
+   with genuinely computed behaviour uses. Bounds and counts are private to
+   `Engineer` and exposed read-only; do not assign them from a subclass.
+3. Implement `objectives`, and `constraints` when the problem is constrained, keeping
    the `g(x) <= 0` convention. Fold equalities as `abs(h) - 1e-4`.
-4. Add the class to `tests/paper_based/test_package_layout.py` and record its
+4. Declare any constant the formula reads as UPPER_CASE and `Final`:
+
+   ```python
+   from typing import ClassVar, Final
+
+
+   @define(name="My problem", bounds=lambda cls: [(0.0, 1.0)] * cls.DIMS, n_dims=lambda cls: cls.DIMS)
+   class MyProblem(Engineer):
+       DIMS: ClassVar[int] = 3  # a subclass replaces this one
+       LOAD: Final[int] = 1500  # this one is fixed
+   ```
+
+   `ClassVar` is only for a base's key that a subclass is meant to replace —
+   mypy rejects an override of a `Final`, and rejects writing either of them
+   through an instance. Names stay UPPER_CASE even when the paper writes `D` and
+   `d` for two different quantities; the pair becomes `D` and `D_BALL`. Tables
+   are tuples; arrays go through `enoppy.define.frozen`, which returns a
+   read-only copy so a shared table cannot be edited in place.
+   `tests/test_problem_constants.py` checks every problem class in the package
+   against this rule.
+5. Add the class to `tests/paper_based/test_package_layout.py` and record its
    baseline.

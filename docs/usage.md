@@ -51,8 +51,8 @@ srp_prob = SpeedReducerProblem()
 print("Lower bound for this problem: ", srp_prob.lb)
 print("Upper bound for this problem: ", srp_prob.ub)
 x0 = srp_prob.create_solution()
-print("Get the objective values of x0: ", srp_prob.get_objs(x0))
-print("Get the constraint values of x0: ", srp_prob.get_cons(x0))
+print("Get the objective values of x0: ", srp_prob.objectives(x0))
+print("Get the constraint values of x0: ", srp_prob.constraints(x0))
 print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
 ```
 
@@ -77,8 +77,8 @@ print("Lower bound for this problem: ", htbp_prob.lb)
 print("Upper bound for this problem: ", htbp_prob.ub)
 
 x0 = htbp_prob.create_solution()
-print("Get the objective values of x0: ", htbp_prob.get_objs(x0))
-print("Get the constraint values of x0: ", htbp_prob.get_cons(x0))
+print("Get the objective values of x0: ", htbp_prob.objectives(x0))
+print("Get the constraint values of x0: ", htbp_prob.constraints(x0))
 print("Evaluate with default penalty function: ", htbp_prob.evaluate(x0))
 ```
 
