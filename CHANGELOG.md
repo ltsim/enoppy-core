@@ -34,6 +34,7 @@
 + **Breaking**: remove the short aliases (`WBP`, `CBP`, `SRP`, `CSP`, …) from `ihaoavoa_2022`, `moeosma_2023` and `pdo_2022`; they collided across papers (`CSP` was two different classes). Import the full class name; the CEC2020 `RC01`–`RC57` aliases stay
 + `Engineer.evaluate` is now concrete: it checks the solution, applies `amend_position`, then penalizes, and subclasses only implement `get_objs` (and `get_cons`). Ten classes previously skipped the amendment (`pdo_2022.GearTrainProblem`, `pdo_2022.SpeedReducerProblem`, `ihaoavoa_2022.RollingElementBearingProblem`, `moeosma_2023.SpeedReducerProblem`, and the seven RWCO synthesis classes), so a **raw continuous vector** passed to `evaluate` now scores on its rounded values; no recorded baseline value moves, because they all evaluate amended vectors
 + **Breaking**: problem constructors accept only `f_penalty`; the `bounds` and `epsilon` keywords were ignored and are gone
++ **Breaking**: remove `enoppy.utils.validator`, seven helpers with no caller in the package
 + `Engineer` now defaults `epsilon` to `1e-4`, the CEC2020 equality tolerance, so the classes that relied on the old `1e-8` default match the rest of the suite (no recorded objective changes)
 
 ---------------------------------------------------------------------
