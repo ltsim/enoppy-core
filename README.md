@@ -215,7 +215,6 @@ deliberately small: bounds in, objectives and constraints out.
 | `get_objs(x)` | objective vector |
 | `get_cons(x)` | constraint vector, feasible when `<= 0` |
 | `get_eq_cons(x)` / `get_ineq_cons(x)` | the raw equality / inequality parts |
-| `get_paras()` | problem parameters as a dict |
 | `evaluate(x)` | penalized scalar fitness, what a solver minimizes |
 | `__call__(x)` | alias for `evaluate(x)` |
 

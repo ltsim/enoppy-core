@@ -9,7 +9,7 @@
 #
 # >>> p1 = moeosma_2023.SpeedReducerProblem()
 #
-# >>> print(p1.get_paras())
+
 # >>> print(p1.bounds)
 # >>> print(p1.n_dims)
 # >>> print(p1.n_objs)

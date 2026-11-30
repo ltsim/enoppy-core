@@ -8,23 +8,19 @@ import pytest
 from enoppy.engineer import Engineer
 from enoppy.paper_based.pdo_2022 import WeldedBeamProblem
 
-#: Attributes the base class used to expose writable; only the shape had no property.
-FORMER_PROTECTED = ("_bounds", "_n_dims", "_n_objs", "_n_cons", "_n_eq_cons", "_n_ineq_cons")
 READ_ONLY = ("bounds", "n_dims", "n_objs", "n_cons", "n_eq_cons", "n_ineq_cons", "epsilon", "w", "f_penalty")
 
 
 class _Beam(Engineer):
     """Minimal concrete problem used to exercise the base class."""
 
+    _bounds = [(0.0, 1.0)] * 5
+    _n_objs = 2
+    _n_cons = 3
+
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective; only the base class is under test."""
         return np.zeros(1)
-
-
-@pytest.mark.parametrize("attr", FORMER_PROTECTED)
-def test_former_protected_attributes_are_gone(attr: str) -> None:
-    """No single-underscore base state is reachable from an instance."""
-    assert not hasattr(WeldedBeamProblem(), attr)
 
 
 @pytest.mark.parametrize("attr", READ_ONLY)
@@ -37,7 +33,7 @@ def test_shape_is_read_only(attr: str) -> None:
 
 def test_shape_comes_from_the_constructor() -> None:
     """n_dims is derived from bounds, and the counts are the ones passed in."""
-    problem = _Beam(n_dims=None, n_objs=2, n_cons=3, bounds=[(0.0, 1.0)] * 5)
+    problem = _Beam()
     assert problem.n_dims == 5
     assert problem.n_objs == 2
     assert problem.n_cons == 3

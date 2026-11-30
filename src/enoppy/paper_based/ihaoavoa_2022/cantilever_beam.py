@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``CantileverBeamProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -17,11 +15,9 @@ class CantileverBeamProblem(Engineer):
 
     name = "Cantilever beam design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=5, n_objs=1, n_cons=1, bounds=[(0.01, 100.0)] * 5, epsilon=1e-4, f_penalty=f_penalty)
+    _n_dims = 5
+    _n_cons = 1
+    _bounds = [(0.01, 100.0)] * 5
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

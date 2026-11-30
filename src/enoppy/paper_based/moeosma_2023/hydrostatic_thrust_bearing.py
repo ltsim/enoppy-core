@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``HydrostaticThrustBearingProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -17,21 +15,26 @@ class HydrostaticThrustBearingProblem(Engineer):
 
     name = "Hydrostatic thrust bearing design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=4, n_objs=2, n_cons=7, bounds=[(1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)], epsilon=1e-4, f_penalty=f_penalty)
-        self.gamma = 0.0307
-        self.g = 386.4
-        self.N = 750
-        self.Ws = 101000
-        self.Pmax = 1000
-        self.DeltaTmax = 50
-        self.hmin = 0.001
-        self.C = 0.5
-        self.C1 = 10.04
-        self.n = -3.55
+    _n_dims = 4
+    _n_cons = 7
+    _n_objs = 2
+    _bounds = (
+        (1.0, 16.0),
+        (1.0, 16.0),
+        (1e-06, 1.6e-05),
+        (1.0, 16.0),
+    )
+
+    gamma = 0.0307
+    g = 386.4
+    N = 750
+    Ws = 101000
+    Pmax = 1000
+    DeltaTmax = 50
+    hmin = 0.001
+    C = 0.5
+    C1 = 10.04
+    n = -3.55
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

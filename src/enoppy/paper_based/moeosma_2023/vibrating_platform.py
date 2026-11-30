@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``VibratingPlatformProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -24,20 +22,26 @@ class VibratingPlatformProblem(Engineer):
 
     name = "Vibrating platform design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=5, n_objs=2, n_cons=5, bounds=[(0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)], epsilon=1e-4, f_penalty=f_penalty)
-        self.E1 = 1.6
-        self.E2 = 70
-        self.E3 = 200
-        self.rho1 = 100
-        self.rho2 = 2770
-        self.rho3 = 7780
-        self.c1 = 500
-        self.c2 = 1500
-        self.c3 = 800
+    _n_dims = 5
+    _n_cons = 5
+    _n_objs = 2
+    _bounds = (
+        (0.05, 0.5),
+        (0.2, 0.5),
+        (0.2, 0.6),
+        (0.35, 0.5),
+        (3, 6),
+    )
+
+    E1 = 1.6
+    E2 = 70
+    E3 = 200
+    rho1 = 100
+    rho2 = 2770
+    rho3 = 7780
+    c1 = 500
+    c2 = 1500
+    c3 = 800
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

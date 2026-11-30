@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``PressureVesselProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -24,11 +22,9 @@ class PressureVesselProblem(Engineer):
 
     name = "Pressure Vessel Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=4, bounds=[(0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0)], epsilon=1e-4, f_penalty=f_penalty)
+    _n_dims = 4
+    _n_cons = 4
+    _bounds = ((0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0))
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

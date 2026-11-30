@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``IBeamProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,11 +19,9 @@ class IBeamProblem(Engineer):
 
     name = "I Beam Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=2, bounds=[(10, 50.0), (10, 80.0), (0.9, 5.0), (0.9, 5.0)], epsilon=1e-4, f_penalty=f_penalty)
+    _n_dims = 4
+    _n_cons = 2
+    _bounds = ((10, 50.0), (10, 80.0), (0.9, 5.0), (0.9, 5.0))
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

@@ -730,7 +730,7 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
     ) -> None:
         """Initialize the shared 30-bus body: 126 variables, 116 equalities, no inequalities."""
-        super().__init__(n_dims=126, n_objs=1, n_cons=116, n_eq_cons=116, n_ineq_cons=0, bounds=(_IEEE_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
+        super().__init__(n_dims=126, n_cons=116, n_eq_cons=116, n_ineq_cons=0, bounds=_IEEE_BOUNDS.copy(), f_penalty=f_penalty)
 
     def _dispatch(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the IEEE 30-bus schedules and their power-flow currents.
@@ -1096,8 +1096,7 @@ class _DroopControllerProblem(_PowerFlowProblem):
         f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
     ) -> None:
         """Initialize the shared droop-controller state: 86 variables, 76 equalities."""
-        super().__init__(n_dims=86, n_objs=1, n_cons=76, n_eq_cons=76, n_ineq_cons=0, bounds=(_DROOP_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[42]
+        super().__init__(n_dims=86, n_cons=76, n_eq_cons=76, n_ineq_cons=0, bounds=_DROOP_BOUNDS.copy(), f_penalty=f_penalty)
 
     def _state(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the droop-controller decision vector, whose set-points are decisions too.

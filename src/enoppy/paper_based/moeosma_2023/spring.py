@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 """``SpringProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
+from typing import ClassVar
 
 import numpy as np
 
@@ -26,56 +26,60 @@ class SpringProblem(Engineer):
 
     name = "Spring Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=3, n_objs=2, n_cons=8, bounds=[(0, 41.99), (1.0, 30.0), (1, 32)], epsilon=1e-4, f_penalty=f_penalty)
-        self.x0 = [
-            0.009,
-            0.0095,
-            0.0104,
-            0.0118,
-            0.0128,
-            0.0132,
-            0.014,
-            0.015,
-            0.0162,
-            0.0173,
-            0.018,
-            0.020,
-            0.023,
-            0.025,
-            0.028,
-            0.032,
-            0.035,
-            0.041,
-            0.047,
-            0.054,
-            0.063,
-            0.072,
-            0.080,
-            0.092,
-            0.0105,
-            0.120,
-            0.135,
-            0.148,
-            0.162,
-            0.177,
-            0.192,
-            0.207,
-            0.225,
-            0.244,
-            0.263,
-            0.283,
-            0.307,
-            0.331,
-            0.362,
-            0.394,
-            0.4375,
-            0.500,
-        ]
-        self.wire = tuple(sorted(self.x0))
+    _n_dims = 3
+    _n_objs = 2
+    _n_cons = 8
+    _bounds = ((0, 41.99), (1.0, 30.0), (1, 32))
+
+    #: Standard wire diameters, sorted ascending; the first decision variable indexes this.
+    wire: ClassVar[tuple[float, ...]] = tuple(
+        sorted(
+            (
+                0.009,
+                0.0095,
+                0.0104,
+                0.0118,
+                0.0128,
+                0.0132,
+                0.014,
+                0.015,
+                0.0162,
+                0.0173,
+                0.018,
+                0.020,
+                0.023,
+                0.025,
+                0.028,
+                0.032,
+                0.035,
+                0.041,
+                0.047,
+                0.054,
+                0.063,
+                0.072,
+                0.080,
+                0.092,
+                0.0105,
+                0.120,
+                0.135,
+                0.148,
+                0.162,
+                0.177,
+                0.192,
+                0.207,
+                0.225,
+                0.244,
+                0.263,
+                0.283,
+                0.307,
+                0.331,
+                0.362,
+                0.394,
+                0.4375,
+                0.500,
+            )
+        )
+    )
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

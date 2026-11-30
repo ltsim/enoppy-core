@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``WeldedBeamProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -23,18 +21,22 @@ class WeldedBeamProblem(Engineer):
 
     name = "Welded beam design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=4, n_objs=1, n_cons=7, bounds=[(0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)], epsilon=1e-4, f_penalty=f_penalty)
-        self.L = 14
-        self.E = 30 * 10**6
-        self.G = 12 * 10**6
-        self.theta_max = 0.25
-        self.tau_max = 13600
-        self.xichma_max = 30000
-        self.P = 6000
+    _n_dims = 4
+    _n_cons = 7
+    _bounds = (
+        (0.1, 2.0),
+        (0.1, 10.0),
+        (0.1, 10.0),
+        (0.1, 2.0),
+    )
+
+    L = 14
+    E = 30 * 10**6
+    G = 12 * 10**6
+    theta_max = 0.25
+    tau_max = 13600
+    xichma_max = 30000
+    P = 6000
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

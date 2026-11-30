@@ -32,22 +32,11 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     name = RC_META[15][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=7,
-            n_objs=1,
-            n_cons=11,
-            n_eq_cons=-1,
-            n_ineq_cons=11,
-            bounds=np.array([(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5, 5.5)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[15]
+    _n_dims = 7
+    _n_cons = 11
+    _n_ineq_cons = 11
+    _bounds = np.array([(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5, 5.5)])
+    f_global = F_GLOBAL[15]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -87,13 +76,11 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     name = RC_META[16][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=14, n_objs=1, n_cons=15, n_eq_cons=-1, n_ineq_cons=15, bounds=np.array([(0.001, 5.0)] * 14), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[16]
+    _n_dims = 14
+    _n_cons = 15
+    _n_ineq_cons = 15
+    _bounds = np.array([(0.001, 5.0)] * 14)
+    f_global = F_GLOBAL[16]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -152,13 +139,11 @@ class TensionCompressionSpringDesignProblem(Engineer):
 
     name = RC_META[17][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=3, n_objs=1, n_cons=4, n_eq_cons=-1, n_ineq_cons=4, bounds=np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)]), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[17]
+    _n_dims = 3
+    _n_cons = 4
+    _n_ineq_cons = 4
+    _bounds = np.array([(0.05, 2.0), (0.25, 1.3), (2.0, 15.0)])
+    f_global = F_GLOBAL[17]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -190,22 +175,11 @@ class PressureVesselDesignProblem(Engineer):
 
     name = RC_META[18][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=4,
-            n_objs=1,
-            n_cons=4,
-            n_eq_cons=-1,
-            n_ineq_cons=4,
-            bounds=np.array([(0.51, 99.49), (0.51, 99.49), (10.0, 200), (10.0, 200)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[18]
+    _n_dims = 4
+    _n_cons = 4
+    _n_ineq_cons = 4
+    _bounds = np.array([(0.51, 99.49), (0.51, 99.49), (10.0, 200), (10.0, 200)])
+    f_global = F_GLOBAL[18]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Snap the two thickness variables to the 0.0625 grid MATLAB rounds to."""
@@ -913,13 +887,11 @@ class TenBarTrussDesignProblem(Engineer):
 
     name = RC_META[27][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=10, n_objs=1, n_cons=3, n_eq_cons=-1, n_ineq_cons=3, bounds=np.array([(6.45e-05, 0.005)] * 10), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[27]
+    _n_dims = 10
+    _n_cons = 3
+    _n_ineq_cons = 3
+    _bounds = np.array([(6.45e-05, 0.005)] * 10)
+    f_global = F_GLOBAL[27]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -1027,13 +999,11 @@ class GasTransmissionCompressorDesignProblem(Engineer):
 
     name = RC_META[29][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=4, n_objs=1, n_cons=1, n_eq_cons=-1, n_ineq_cons=1, bounds=np.array([(20, 50), (1, 10), (20, 50), (0.1, 60)]), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[29]
+    _n_dims = 4
+    _n_cons = 1
+    _n_ineq_cons = 1
+    _bounds = np.array([(20, 50), (1, 10), (20, 50), (0.1, 60)])
+    f_global = F_GLOBAL[29]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -1060,6 +1030,12 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
     """
 
     name = RC_META[30][0]
+
+    _n_dims = 3
+    _n_cons = 8
+    _n_ineq_cons = 8
+    _bounds = np.array([(0.51, 70.49), (0.6, 3.0), (0.51, 42.49)])
+    f_global = F_GLOBAL[30]
 
     #: Wire-diameter table ``d`` from the official MATLAB block (values kept verbatim).
     DIAMETERS = np.array(
@@ -1108,14 +1084,6 @@ class TensionCompressionSpringCase2DesignProblem(Engineer):
             0.500,
         ]
     )
-
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=3, n_objs=1, n_cons=8, n_eq_cons=-1, n_ineq_cons=8, bounds=np.array([(0.51, 70.49), (0.6, 3.0), (0.51, 42.49)]), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[30]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round coils and index, clamp the diameter-table index, keep x2 continuous."""
@@ -1174,13 +1142,12 @@ class GearTrainDesignProblem(Engineer):
 
     name = RC_META[31][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=4, n_objs=1, n_cons=2, n_eq_cons=1, n_ineq_cons=1, bounds=np.array([(12.0, 60.0)] * 4), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[31]
+    _n_dims = 4
+    _n_cons = 2
+    _n_eq_cons = 1
+    _n_ineq_cons = 1
+    _bounds = np.array([(12.0, 60.0)] * 4)
+    f_global = F_GLOBAL[31]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -1208,15 +1175,11 @@ class HimmelblauConstrainedProblem(Engineer):
 
     name = RC_META[32][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(
-            n_dims=5, n_objs=1, n_cons=6, n_eq_cons=-1, n_ineq_cons=6, bounds=np.array([(78, 102), (33, 45), (27, 45), (27, 45), (27, 45)]), epsilon=1e-4, f_penalty=f_penalty
-        )
-        self.f_global = F_GLOBAL[32]
+    _n_dims = 5
+    _n_cons = 6
+    _n_ineq_cons = 6
+    _bounds = np.array([(78, 102), (33, 45), (27, 45), (27, 45), (27, 45)])
+    f_global = F_GLOBAL[32]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function value for the candidate solution."""
@@ -1336,13 +1299,11 @@ class TopologyOptimizationProblem(Engineer):
 
     name = RC_META[33][0]
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the problem's dimensions, bounds and penalty function."""
-        super().__init__(n_dims=30, n_objs=1, n_cons=30, n_eq_cons=-1, n_ineq_cons=30, bounds=np.array([(0.001, 1.0)] * 30), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[33]
+    _n_dims = 30
+    _n_cons = 30
+    _n_ineq_cons = 30
+    _bounds = np.array([(0.001, 1.0)] * 30)
+    f_global = F_GLOBAL[33]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the compliance objective for the density vector."""

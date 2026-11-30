@@ -100,22 +100,16 @@ class _SOPWMInverterProblem(Engineer):
     scale = 1.0
     eq_rhs = 0.32
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the SOPWM problem with its bounds and constraint counts."""
+    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
+        """Initialize the switching-angle problem with its angle bounds and counts."""
         super().__init__(
-            n_dims=(self.dims),
-            n_objs=1,
-            n_cons=(self.dims),
+            n_dims=self.dims,
+            n_cons=self.dims,
             n_eq_cons=1,
-            n_ineq_cons=(self.dims - 1),
-            bounds=(np.array([(0.0, 90.0)] * self.dims)),
-            epsilon=1e-4,
+            n_ineq_cons=self.dims - 1,
+            bounds=tuple([(0.0, 90.0)] * self.dims),
             f_penalty=f_penalty,
         )
-        self.f_global = None
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the weighted total harmonic distortion of the switched waveform.

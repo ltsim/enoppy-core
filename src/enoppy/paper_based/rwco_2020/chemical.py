@@ -48,22 +48,12 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 1)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC01 with D=9, eight equalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=9,
-            n_objs=1,
-            n_cons=RC_META[1][2],
-            n_eq_cons=8,
-            n_ineq_cons=0,
-            bounds=np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[1]
+    _n_dims = 9
+    _n_cons = RC_META[1][2]
+    _n_eq_cons = 8
+    _n_ineq_cons = 0
+    _bounds = np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)])
+    f_global = F_GLOBAL[1]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the exchanger-area cost ``35*x1**0.6 + 35*x2**0.6``.
@@ -129,36 +119,26 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 2)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC02 with D=11, nine equalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=11,
-            n_objs=1,
-            n_cons=RC_META[2][2],
-            n_eq_cons=9,
-            n_ineq_cons=0,
-            bounds=np.array(
-                [
-                    (10**4, 0.819 * 10**6),
-                    (10**4, 1.131 * 10**6),
-                    (10**4, 2.05 * 10**6),
-                    (0.0, 0.05074),
-                    (0.0, 0.05074),
-                    (0.0, 0.05074),
-                    (100.0, 200.0),
-                    (100.0, 300.0),
-                    (100.0, 300.0),
-                    (100.0, 300.0),
-                    (100.0, 400.0),
-                ]
-            ),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[2]
+    _n_dims = 11
+    _n_cons = RC_META[2][2]
+    _n_eq_cons = 9
+    _n_ineq_cons = 0
+    _bounds = np.array(
+        [
+            (10**4, 0.819 * 10**6),
+            (10**4, 1.131 * 10**6),
+            (10**4, 2.05 * 10**6),
+            (0.0, 0.05074),
+            (0.0, 0.05074),
+            (0.0, 0.05074),
+            (100.0, 200.0),
+            (100.0, 300.0),
+            (100.0, 300.0),
+            (100.0, 300.0),
+            (100.0, 400.0),
+        ]
+    )
+    f_global = F_GLOBAL[2]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the three-term area cost of the exchanger network.
@@ -225,22 +205,12 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
 
     name = "Optimal Operation of Alkylation Unit"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC03 with D=7, fourteen inequalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=7,
-            n_objs=1,
-            n_cons=RC_META[3][2],
-            n_eq_cons=0,
-            n_ineq_cons=14,
-            bounds=np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[3]
+    _n_dims = 7
+    _n_cons = RC_META[3][2]
+    _n_eq_cons = 0
+    _n_ineq_cons = 14
+    _bounds = np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)])
+    f_global = F_GLOBAL[3]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated operating profit of the alkylation unit.
@@ -411,22 +381,12 @@ class HaverlyPoolingProblem(Engineer):
 
     name = "Haverly's Pooling Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC05 with D=9, four equalities, two inequalities, Cal_par bounds."""
-        super().__init__(
-            n_dims=9,
-            n_objs=1,
-            n_cons=RC_META[5][2],
-            n_eq_cons=4,
-            n_ineq_cons=2,
-            bounds=np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[5]
+    _n_dims = 9
+    _n_cons = RC_META[5][2]
+    _n_eq_cons = 4
+    _n_ineq_cons = 2
+    _bounds = np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)])
+    f_global = F_GLOBAL[5]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated pool revenue (maximum turns into a minimum).

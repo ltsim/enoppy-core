@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``CarSideImpactProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,13 +19,10 @@ class CarSideImpactProblem(Engineer):
 
     name = "Car side impact design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(
-            n_dims=7, n_objs=3, n_cons=10, bounds=[(0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)], epsilon=1e-4, f_penalty=f_penalty
-        )
+    _n_dims = 7
+    _n_cons = 10
+    _n_objs = 3
+    _bounds = ((0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2))
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
