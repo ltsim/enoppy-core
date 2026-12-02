@@ -19,8 +19,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META
 from enoppy.paper_based.rwco_2020._matlab_helpers import matlab_round
 
@@ -48,8 +48,8 @@ class MultiProductBatchPlantProblem(EngineerProblem):
     reported best-known value.
     """
 
-    S: Final[np.ndarray] = frozen([[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]])
-    T: Final[np.ndarray] = frozen([[8.0, 20.0, 8.0], [16.0, 4.0, 4.0]])
+    S: Final[np.ndarray] = Static[[[2.0, 3.0, 4.0], [4.0, 6.0, 3.0]]]
+    T: Final[np.ndarray] = Static[[[8.0, 20.0, 8.0], [16.0, 4.0, 4.0]]]
     H: Final[float] = 6000.0
     ALP: Final[float] = 250.0
     BETA: Final[float] = 0.6

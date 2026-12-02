@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Corrugated Bulkhead Design Problem", bounds=((0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0)), n_dims=4, n_cons=6)

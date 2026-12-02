@@ -13,8 +13,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META, as_float
 
 
@@ -28,8 +28,8 @@ class FourStageGearBoxProblem(EngineerProblem):
     1-based indexing.
     """
 
-    PVALUE: Final[np.ndarray] = frozen([3.175, 5.715, 8.255, 12.7])
-    XYVALUE: Final[np.ndarray] = frozen([12.7, 25.4, 38.1, 50.8, 63.5, 76.2, 88.9, 101.6, 114.3])
+    PVALUE: Final[np.ndarray] = Static[[3.175, 5.715, 8.255, 12.7]]
+    XYVALUE: Final[np.ndarray] = Static[[12.7, 25.4, 38.1, 50.8, 63.5, 76.2, 88.9, 101.6, 114.3]]
     CRMIN: Final[float] = 1.4
     DMIN: Final[float] = 25.4
     PHI: Final[float] = 20 * np.pi / 180

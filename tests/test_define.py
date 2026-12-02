@@ -1,4 +1,4 @@
-"""Tests for the enoppy.define decorator.
+"""Tests for the ``define`` decorator.
 
 A problem declares its shape with ``@define`` on a class whose only base is
 :class:`~enoppy.engineer.EngineerProblem`; the decorator appends
@@ -17,8 +17,8 @@ from typing import Any, ClassVar
 import numpy as np
 import pytest
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerBase, EngineerProblem
+from enoppy.functions import define
 
 
 def _label(class_name: str) -> str:
@@ -543,16 +543,6 @@ def test_instances_do_not_share_x_global() -> None:
     first.x_global[0] = 9.0  # type: ignore[index]
     assert second.x_global is not None
     assert second.x_global[0] == 0.25
-
-
-def test_frozen_copies_and_locks_its_input() -> None:
-    """frozen() detaches the array from its source and refuses later writes."""
-    source = np.array([1.0, 2.0])
-    frozen_array = frozen(source)
-    source[0] = 5.0
-    assert frozen_array.tolist() == [1.0, 2.0]
-    with pytest.raises(ValueError, match="read-only"):
-        frozen_array[0] = 3.0
 
 
 def test_declared_optimum_is_frozen_on_the_class() -> None:

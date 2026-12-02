@@ -13,10 +13,12 @@ Evolutionary Computation 56:100693.
 
 from __future__ import annotations
 
+from typing import Final
+
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL
 
 # --- Constants of the MATLAB block, verbatim --------------------------------
@@ -37,9 +39,9 @@ _WF_WEIBULL_K = 2.0
 _WF_SPEED_STEP = 0.3
 #: Wind-speed bins between cut-in and rated speed (MATLAB ``n_ws = (rated - cut_in) / 0.3``).
 _WF_N_WS = int((_WF_RATED - _WF_CUT_IN) / _WF_SPEED_STEP)
-_WF_CATEGORIES = frozen(np.array([7, 5, 5, 5, 5, 4, 5, 6, 7, 7, 8, 9.5, 10, 8.5, 8.5, 6.5, 4.6, 2.6, 8, 5, 6.4, 5.2, 4.5, 3.9], dtype=float))
+_WF_CATEGORIES: Final[np.ndarray] = Static[np.array([7, 5, 5, 5, 5, 4, 5, 6, 7, 7, 8, 9.5, 10, 8.5, 8.5, 6.5, 4.6, 2.6, 8, 5, 6.4, 5.2, 4.5, 3.9], dtype=float)]
 #: Energy weight of each of the 24 direction sectors (1-based sector 1 first).
-_WF_FREQUENCIES = frozen(
+_WF_FREQUENCIES: Final[np.ndarray] = Static[
     [
         0.0003,
         0.0072,
@@ -66,12 +68,12 @@ _WF_FREQUENCIES = frozen(
         0.0085,
         0.0222,
     ]
-)
+]
 
-_WF_J = frozen(np.arange(1, _WF_N_WS + 1, dtype=float))
-_WF_V1 = frozen(_WF_CUT_IN + (_WF_J - 1) * _WF_SPEED_STEP)
-_WF_V2 = frozen(_WF_CUT_IN + _WF_J * _WF_SPEED_STEP)
-_WF_CURVE = frozen(1500.0 * np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5) / (5.0 + np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5)))
+_WF_J: Final[np.ndarray] = Static[np.arange(1, _WF_N_WS + 1, dtype=float)]
+_WF_V1: Final[np.ndarray] = Static[_WF_CUT_IN + (_WF_J - 1) * _WF_SPEED_STEP]
+_WF_V2: Final[np.ndarray] = Static[_WF_CUT_IN + _WF_J * _WF_SPEED_STEP]
+_WF_CURVE: Final[np.ndarray] = Static[1500.0 * np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5) / (5.0 + np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5))]
 
 
 def _wind_wake_deficit(coordinate: np.ndarray) -> np.ndarray:

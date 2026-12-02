@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Welded Beam Design Problem", bounds=((0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)), n_dims=4, n_cons=7)

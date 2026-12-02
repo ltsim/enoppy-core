@@ -12,23 +12,25 @@ Private module -- import from it only inside the ``rwco_2020`` package.
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import ClassVar, Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import equality_as_inequality
 
 #: Odd harmonic orders (multiples of 3 excluded) used by every SOPWM problem.
-_ORDERS = frozen(np.array([5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 35, 37, 41, 43, 47, 49, 53, 55, 59, 61, 65, 67, 71, 73, 77, 79, 83, 85, 91, 95, 97], dtype=float))
+_ORDERS: Final[np.ndarray] = Static[
+    np.array([5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 35, 37, 41, 43, 47, 49, 53, 55, 59, 61, 65, 67, 71, 73, 77, 79, 83, 85, 91, 95, 97], dtype=float)
+]
 
 #: Pre-normalized weight vector ``1 / k**4 / sum(1 / k**4)``, so the objective is
 #: ``scale * sqrt(sum_j w_j * (sum_l s_l cos(k_j x_l))**2)`` exactly as in MATLAB.
-_WEIGHTS = frozen(1.0 / _ORDERS**4 / float(np.sum(1.0 / _ORDERS**4)))
+_WEIGHTS: Final[np.ndarray] = Static[1.0 / _ORDERS**4 / float(np.sum(1.0 / _ORDERS**4))]
 
 #: Sign pattern for RC45: MATLAB ``(-ones(1,25)).^(2:26)`` -> alternating +1/-1.
-_SIGNS_THREE_LEVEL = frozen(np.tile([1.0, -1.0], 13)[:25])
+_SIGNS_THREE_LEVEL: Final[np.ndarray] = Static[np.tile([1.0, -1.0], 13)[:25]]
 
 
 def _sopwm_objective(x: np.ndarray, signs: np.ndarray, scale: float) -> float:

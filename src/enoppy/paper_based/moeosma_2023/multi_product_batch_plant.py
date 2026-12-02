@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 
 
 @define(name="Multi-product batch plant problem", bounds=tuple([(0.51, 3.49)] * 3 + [(250, 2500)] * 3 + [(6, 20), (4, 16), (40, 700), (10, 450)]), n_dims=10, n_objs=3, n_cons=10)
@@ -25,12 +25,12 @@ class MultiProductBatchPlantProblem(EngineerProblem):
 
     N: Final[int] = 2
     M: Final[int] = 3
-    ALPHA: Final[np.ndarray] = frozen([250, 250, 250])
-    BETA: Final[np.ndarray] = frozen([0.6, 0.6, 0.6])
+    ALPHA: Final[np.ndarray] = Static[[250, 250, 250]]
+    BETA: Final[np.ndarray] = Static[[0.6, 0.6, 0.6]]
     H: Final[int] = 6000
-    Q: Final[np.ndarray] = frozen([40000, 20000])
-    S: Final[np.ndarray] = frozen([[2, 3, 4], [4, 6, 3]])
-    T: Final[np.ndarray] = frozen([[8, 20, 8], [16, 4, 4]])
+    Q: Final[np.ndarray] = Static[[40000, 20000]]
+    S: Final[np.ndarray] = Static[[[2, 3, 4], [4, 6, 3]]]
+    T: Final[np.ndarray] = Static[[[8, 20, 8], [16, 4, 4]]]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the unit counts N1..N3 on a copy of the solution."""

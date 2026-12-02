@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Bulk carriers design problem", bounds=((150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)), n_dims=6, n_objs=3, n_cons=9)

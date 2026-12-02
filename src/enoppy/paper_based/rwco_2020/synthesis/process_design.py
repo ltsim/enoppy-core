@@ -16,8 +16,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META
 from enoppy.paper_based.rwco_2020._matlab_helpers import matlab_round
 
@@ -43,7 +43,7 @@ class ProcessDesignProblem(EngineerProblem):
     the Cal_par box at ``x1 = 17.85`` and is approached from inside it.
     """
 
-    A: Final[np.ndarray] = frozen([85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085])
+    A: Final[np.ndarray] = Static[[85.334407, 0.0056858, 0.0006262, 0.0022053, 80.51249, 0.0071317, 0.0029955, 0.0021813, 9.300961, 0.0047026, 0.0012547, 0.0019085]]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Return a copy of ``x`` with the integer variables ``y1`` and ``y2`` rounded.

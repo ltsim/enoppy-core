@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Tubular Column Design Problem", bounds=((2.0, 14.0), (0.2, 0.8)), n_dims=2, n_cons=6)

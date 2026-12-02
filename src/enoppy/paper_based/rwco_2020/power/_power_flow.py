@@ -13,11 +13,12 @@ Private module -- import from it only inside the ``rwco_2020`` package.
 from __future__ import annotations
 
 import functools
+from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import equality_as_inequality, load_data
 from enoppy.paper_based.rwco_2020._matlab_helpers import ybus
 
@@ -43,30 +44,30 @@ def _admittance(prefix: str) -> np.ndarray:
 
 
 #: Distribution buses hosting the five DG units / capacitors of the 38-bus network.
-_DG_BUSES = frozen(np.array([34, 35, 36, 37, 38], dtype=int) - 1)
+_DG_BUSES: Final[np.ndarray] = Static[np.array([34, 35, 36, 37, 38], dtype=int) - 1]
 
 #: Generator buses of the IEEE 30-bus network (RC37-RC39), MATLAB numbering.
-_GEN_BUSES = frozen(np.array([2, 13, 22, 23, 27], dtype=int) - 1)
+_GEN_BUSES: Final[np.ndarray] = Static[np.array([2, 13, 22, 23, 27], dtype=int) - 1]
 
 #: All six generator buses used by the fuel-cost objective (RC38-RC39), MATLAB numbering.
-_FUEL_BUSES = frozen(np.array([1, 2, 13, 22, 23, 27], dtype=int) - 1)
+_FUEL_BUSES: Final[np.ndarray] = Static[np.array([1, 2, 13, 22, 23, 27], dtype=int) - 1]
 
 #: Fuel-cost coefficients ``a1, b1, c1`` of MATLAB ``prob_k == 38``.
-_FUEL_A = frozen(np.zeros(6))
-_FUEL_B = frozen([2.0, 1.75, 1.0, 3.25, 3.0, 3.0])
-_FUEL_C = frozen([0.02, 0.0175, 0.0625, 0.00834, 0.025, 0.0025])
+_FUEL_A: Final[np.ndarray] = Static[np.zeros(6)]
+_FUEL_B: Final[np.ndarray] = Static[[2.0, 1.75, 1.0, 3.25, 3.0, 3.0]]
+_FUEL_C: Final[np.ndarray] = Static[[0.02, 0.0175, 0.0625, 0.00834, 0.025, 0.0025]]
 
 #: Fixed DG dispatch of the grid-connected microgrid (RC41).
 _RC41_PDG = 0.2
 _RC41_QDG = 0.18
 
 #: Droop denominators of the islanded microgrid (RC40): ``Pc = 1/m_dc``, ``Qc = 1/R_dc``.
-_RC40_PC = frozen(1.0 / np.array([0.005102, 0.001502, 0.004506, 0.002253, 0.002253]))
-_RC40_QC = frozen(1.0 / np.array([0.05, 0.03, 0.05, 0.01, 0.1]))
+_RC40_PC: Final[np.ndarray] = Static[1.0 / np.array([0.005102, 0.001502, 0.004506, 0.002253, 0.002253])]
+_RC40_QC: Final[np.ndarray] = Static[1.0 / np.array([0.05, 0.03, 0.05, 0.01, 0.1])]
 
 #: Complex rotations of the three transformer phases of the unbalanced network (RC34).
-_PHASE_B = frozen(np.exp(1j * 4 * np.pi / 3))
-_PHASE_C = frozen(np.exp(1j * 2 * np.pi / 3))
+_PHASE_B: Final[np.ndarray] = Static[np.exp(1j * 4 * np.pi / 3)]
+_PHASE_C: Final[np.ndarray] = Static[np.exp(1j * 2 * np.pi / 3)]
 
 #: Number of buses of each network (the slack bus is bus 1, excluded from ``h`` where MATLAB does so).
 _N30 = 30
@@ -74,7 +75,7 @@ _N38 = 38
 
 
 #: DG buses of the 30-bus unbalanced network (RC34).
-_DG_BUSES_30 = frozen(np.array([9, 16, 21, 24, 30], dtype=int) - 1)
+_DG_BUSES_30: Final[np.ndarray] = Static[np.array([9, 16, 21, 24, 30], dtype=int) - 1]
 
 
 def _ieee_bounds() -> np.ndarray:
@@ -83,7 +84,7 @@ def _ieee_bounds() -> np.ndarray:
     The official code starts from ``[-1, 1]`` for every normalized variable and
     patches the ten generator dispatches with ``xmin37(117:126) = 0``. Doing that
     in a module constant would leave a mutable table shared by three problems, so
-    the patch happens here and :func:`~enoppy.define.frozen` hands the result over.
+    the patch happens here and :class:`~enoppy.functions.Static` hands the result over.
 
     Returns
     -------
@@ -92,7 +93,7 @@ def _ieee_bounds() -> np.ndarray:
     """
     bounds = np.array([(-1.0, 1.0)] * 126)
     bounds[116:126, 0] = 0.0
-    return frozen(bounds)
+    return Static[bounds]
 
 
 #: Bounds of the IEEE 30-bus optimal power flows RC37-RC39: normalized variables except the
@@ -101,7 +102,7 @@ _IEEE_BOUNDS = _ieee_bounds()
 
 #: Bounds of the droop-controller problems RC42/RC43: normalized voltages, droop/slack in
 #: ``[0, 2]`` (MATLAB ``xmin42(75:76)``/``xmax42(75:76)``) and gains in ``[0, 500]``.
-_DROOP_BOUNDS = frozen(np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2), np.array([(0.0, 500.0)] * 10)]))
+_DROOP_BOUNDS: Final[np.ndarray] = Static[np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2), np.array([(0.0, 500.0)] * 10)])]
 
 
 def _spread(values: np.ndarray, buses: np.ndarray, size: int) -> np.ndarray:

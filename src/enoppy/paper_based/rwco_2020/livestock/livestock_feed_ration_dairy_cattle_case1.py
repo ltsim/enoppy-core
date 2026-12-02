@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL
 
 from ._livestock import _LivestockFeedRationProblem

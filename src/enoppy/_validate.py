@@ -1,4 +1,4 @@
-"""Validate the shape and optima a problem declares through :func:`enoppy.define.define`.
+"""Validate the shape and optima a problem declares through :func:`enoppy.functions.define`.
 
 The checks are deliberately cheap: they inspect the declared values only, never
 build an instance, never call an objective or a constraint, and never read a

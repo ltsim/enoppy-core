@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Pressure Vessel Design Problem", bounds=((0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0)), n_dims=4, n_cons=4)

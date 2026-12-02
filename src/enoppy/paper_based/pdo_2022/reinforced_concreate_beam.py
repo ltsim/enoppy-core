@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Reinforced Concreate Beam Design Problem", bounds=((0.0, 10.99), (28.0, 40.99), (5.0, 10.0)), n_dims=3, n_cons=2)
