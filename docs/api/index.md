@@ -10,9 +10,11 @@ and their members (methods, properties, and attributes).
 :caption: Core
 
 engineer
+functions
 ```
 
-* [Engineer](engineer.md) — The base classes (`EngineerBase`, `EngineerProblem`) for every engineering problem in the library, and the `define` decorator for declaring a problem's shape.
+* [Engineer](engineer.md) — The base classes (`EngineerBase`, `EngineerProblem`) for every engineering problem in the library.
+* [Functions](functions.md) — The `define` decorator and the `Static` read-only array constant.
 
 ## Utilities
 

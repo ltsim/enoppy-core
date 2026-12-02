@@ -231,17 +231,16 @@ are kept for callers that already use them.
 
 ### Declaring a problem with `@define`
 
-A new problem inherits `EngineerProblem` from `enoppy.engineer` and implements
-`objectives` (and `constraints` when constrained). `EngineerProblem` is `object` at
-runtime, so it declares nothing; the `@define` decorator supplies the real
-`EngineerBase` base and records the name, box and counts as private class attributes:
+A new problem inherits `EngineerProblem` from `enoppy` and implements
+`objectives` (and `constraints` when constrained). The `@define` decorator records
+the name, box and counts as private class attributes on the concrete base:
 
 ```python
-from enoppy.define import define
-from enoppy.engineer import EngineerProblem
+import enoppy as enp
+from enoppy import EngineerProblem
 
 
-@define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_cons=1)
+@enp.define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_cons=1)
 class CantileverBeamProblem(EngineerProblem):
     def objectives(self, x): ...
     def constraints(self, x): ...
@@ -252,7 +251,7 @@ The decorated class is returned unchanged when it declares no mixins. With
 *mixins)`, so the problem's own methods win over the shared base, which in turn
 wins over `EngineerProblem`. The class keeps the original name, module, qualified
 name and docstring, so pickling, `isinstance` and introspection behave as usual.
-An explicit `class X(Engineer)` also works, though a problem source should derive
+An explicit `class X(EngineerBase)` also works, though a problem source should derive
 from `EngineerProblem`.
 
 Keyword-only arguments: `name`, `bounds`, `n_dims`, `n_objs`, `n_cons`,
@@ -265,7 +264,7 @@ objective of a shared base passes that base through `mixins=` and declares just
 what it changes:
 
 ```python
-@define(mixins=(_IEEEThirtyBusProblem,), name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
+@enp.define(mixins=(_IEEEThirtyBusProblem,), name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
 class OptimalPowerFlowFuelCostProblem(EngineerProblem): ...
 ```
 
@@ -279,7 +278,7 @@ a callable taking the class, resolved per instantiation. That is how a base
 shared by several problems declares a shape that depends on its subclasses:
 
 ```python
-@define(
+@enp.define(
     mixins=(_SOPWMInverterProblem,),
     name="SOPWM inverter",
     bounds=lambda cls: [(0.0, 90.0)] * cls.DIMS,
@@ -292,7 +291,7 @@ class SOPWMThreeLevelInverterProblem(EngineerProblem):
 With `strict=True` (the default) the callable is also called once at decoration
 time and its result is validated. A callable that cannot resolve yet — for
 example because it reads a constant a later subclass supplies — is not an error:
-that field is left for `Engineer.__init__` to resolve at instantiation.
+that field is left for `EngineerBase.__init__` to resolve at instantiation.
 `strict=False` keeps only the `bounds`/`n_dims` length check, which always runs.
 
 `bounds` and `x_global` are copied or frozen per instance, so one problem can
@@ -308,7 +307,7 @@ Everything else a problem defines — material data, load cases, published
 coefficients — is an upper-case constant:
 
 ```python
-@define(name="Piston lever design problem", bounds=..., n_cons=7)
+@enp.define(name="Piston lever design problem", bounds=..., n_cons=7)
 class PistonLeverProblem(EngineerProblem):
     L: Final[float] = 240.0
     P: Final[int] = 1500
@@ -323,7 +322,7 @@ that replaces it. A constant a base shares with its subclasses is declared
 `ClassVar` instead, which still forbids writing through an instance; that is how
 `DIMS`, `SIGNS`, `SCALE`, `EQ_RHS`, `RC` and `BEEF`, the per-case keys of the
 shared SOPWM and livestock bases, are declared. Values are immutable too —
-tuples for tables, and arrays through `enoppy.define.frozen`, which hands back a
+tuples for tables, and arrays through `enp.Static[[...]]`, which hands back a
 copy with `flags.writeable` cleared.
 
 Three spellings keep more than the bare upper-cased symbol, because a straight
