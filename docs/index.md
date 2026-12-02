@@ -23,6 +23,7 @@
 
 usage
 problems/index
+custom-problems
 formulations
 api/index
 references

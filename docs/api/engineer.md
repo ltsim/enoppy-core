@@ -22,6 +22,8 @@ meant to replace them.
 
 ## Defining a problem
 
+For a step-by-step guide with examples of custom problems, `Final`/`frozen` constants, `amend_position`, and `mixins`, see {doc}`/custom-problems`.
+
 ```{eval-rst}
 .. autofunction:: enoppy.define.define
 ```
