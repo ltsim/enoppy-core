@@ -430,7 +430,8 @@ uv run pytest                      # 711 tests: structure, golden values, optima
 uv run ruff check .                # lint
 uv run ruff format --check .       # formatting (CI enforces it)
 uv run mypy --config-file pyproject.toml
-uv run mkdocs serve                # local documentation
+uv run sphinx-autobuild docs docs/_build/html --watch src   # live-reload local documentation
+uv run sphinx-build -b html -W docs docs/_build/html        # build static documentation
 ```
 
 Linting is Ruff with `select = ["ALL"]` and a documented ignore list; mypy runs

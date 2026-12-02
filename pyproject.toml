@@ -60,11 +60,10 @@ dev = [
     "mypy-coverage>=0.2.4; python_version >= '3.11'",
 ]
 docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.6.0",
-    "mkdocs-bibtex>=2.15.0",
-    "mkdocstrings[python]>=0.28.0",
-    "pymdown-extensions>=10.0",
+    "sphinx>=8.0",
+    "sphinx-autobuild>=2024.10",
+    "myst-parser>=4.0",
+    "sphinxcontrib-bibtex>=2.6",
 ]
 
 [project.urls]
@@ -137,6 +136,8 @@ convention = "numpy"
 "tests/test_benchmark.py" = ["SLF001"]
 # NPY002: these tests drive the legacy global RNG on purpose, to pin reproducibility.
 "tests/paper_based/test_rwco_2020.py" = ["NPY002"]
+# INP001: Sphinx configuration file is not a Python package.
+"docs/conf.py" = ["INP001"]
 
 [tool.mypy]
 files = ["src/enoppy", "tests"]

@@ -10,7 +10,7 @@ uv sync --extra dev            # project + test/lint/type-check tools
 uv run pytest                  # the test suite
 ```
 
-Add `--extra docs` and `uv run mkdocs serve` if you are working on the
+Add `--extra docs` and `uv run sphinx-autobuild docs docs/_build/html --watch src` if you are working on the
 documentation site.
 
 ## Branch names

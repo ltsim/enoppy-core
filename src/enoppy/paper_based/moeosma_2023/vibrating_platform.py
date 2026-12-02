@@ -20,7 +20,7 @@ class VibratingPlatformProblem(EngineerProblem):
 
     Original Ref: On improving multiobjective genetic algorithms for design optimization
 
-    Layer constants and f1 = -pi / (2 L^2) sqrt(|EI / mu|) follow the MOEOSMA authors' code
+    Layer constants and ``f1 = -pi / (2 L^2) sqrt(|EI / mu|)`` follow the MOEOSMA authors' code
     (https://github.com/Shihong-Yin/MOEOSMA).
     """
 

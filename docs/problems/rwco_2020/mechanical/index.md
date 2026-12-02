@@ -1,0 +1,27 @@
+# Mechanical Engineering
+
+Mechanical engineering design optimization problems from the IEEE CEC2020 real-world suite ({cite}`kumar-2020`).
+
+```{toctree}
+:maxdepth: 1
+
+weight_minimization_speed_reducer
+optimal_design_industrial_refrigeration_system
+tension_compression_spring_design
+pressure_vessel_design
+welded_beam_design
+three_bar_truss_design
+multiple_disk_clutch_brake_design
+planetary_gear_train_design_optimization
+step_cone_pulley
+robot_gripper
+hydrostatic_thrust_bearing_design
+four_stage_gear_box
+ten_bar_truss_design
+rolling_element_bearing
+gas_transmission_compressor_design
+tension_compression_spring_case2_design
+gear_train_design
+himmelblau_constrained
+topology_optimization
+```

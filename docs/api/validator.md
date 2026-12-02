@@ -8,4 +8,8 @@ are accepted where a sequence is expected, `check_int` accepts integral floats
 (`3.0`) but rejects booleans and non-integral floats, and `check_float` accepts
 integers but rejects booleans.
 
-::: enoppy.utils.validator
+```{eval-rst}
+.. automodule:: enoppy.utils.validator
+   :members:
+   :show-inheritance:
+```

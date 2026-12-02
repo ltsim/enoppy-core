@@ -7,4 +7,8 @@ during fitting, and `inverse_transform` raises for a code that is not an integer
 index into the fitted vocabulary, rather than silently producing a wrong label.
 Both raise while the encoder is unfitted.
 
-::: enoppy.utils.encoder
+```{eval-rst}
+.. automodule:: enoppy.utils.encoder
+   :members:
+   :show-inheritance:
+```
