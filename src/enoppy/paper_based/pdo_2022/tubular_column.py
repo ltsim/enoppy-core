@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``TubularColumnProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,16 +19,15 @@ class TubularColumnProblem(Engineer):
 
     name = "Tubular Column Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=2, n_objs=1, n_cons=6, bounds=[(2.0, 14.0), (0.2, 0.8)], epsilon=1e-4, f_penalty=f_penalty)
-        self.xichma_y = 450
-        self.E = 0.65 * 10**6
-        self.P = 2300
-        self.pro = 0.002
-        self.L = 300
+    _n_dims = 2
+    _n_cons = 6
+    _bounds = ((2.0, 14.0), (0.2, 0.8))
+
+    #: Material and load constants of the formulation.
+    xichma_y = 450
+    E = 0.65 * 10**6
+    P = 2300
+    L = 300
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

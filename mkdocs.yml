@@ -68,8 +68,6 @@ nav:
       - Overview: api/index.md
       - Core:
           - Engineer: api/engineer.md
-      - Utils:
-          - Validators: api/validator.md
       - Paper-based:
           - ihaoavoa 2022: api/ihaoavoa_2022.md
           - moeosma 2023: api/moeosma_2023.md

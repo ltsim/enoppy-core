@@ -28,12 +28,8 @@ turbine, yielding 91 of the 105 distance constraints it describes.
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -520,13 +516,12 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
 
     name = "Optimal Sizing of Single Phase DG with Reactive Power Support for Phase Balancing at Main Transformer/Grid"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC34: 118 normalized variables, 108 equalities, no inequalities."""
-        super().__init__(n_dims=118, n_objs=1, n_cons=108, n_eq_cons=108, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 118), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[34]
+    _n_dims = 118
+    _n_cons = 108
+    _n_eq_cons = 108
+    _n_ineq_cons = 0
+    _bounds = np.array([(-1.0, 1.0)] * 118)
+    f_global = F_GLOBAL[34]
 
     @staticmethod
     def _voltages(x: np.ndarray) -> np.ndarray:
@@ -606,13 +601,12 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
 
     name = "Optimal Sizing of Distributed Generation for Active Power Loss Minimization"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC35: 153 normalized variables, 148 equalities, no inequalities."""
-        super().__init__(n_dims=153, n_objs=1, n_cons=148, n_eq_cons=148, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 153), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[35]
+    _n_dims = 153
+    _n_cons = 148
+    _n_eq_cons = 148
+    _n_ineq_cons = 0
+    _bounds = np.array([(-1.0, 1.0)] * 153)
+    f_global = F_GLOBAL[35]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the active power loss ``real(V1*conj(I1)) + sum(Psp)``.
@@ -665,13 +659,12 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
 
     name = "Optimal Sizing of Distributed Generation (DG) and Capacitors for Reactive Power Loss Minimization"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC36: 158 normalized variables, 148 equalities, no inequalities."""
-        super().__init__(n_dims=158, n_objs=1, n_cons=148, n_eq_cons=148, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 158), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[36]
+    _n_dims = 158
+    _n_cons = 148
+    _n_eq_cons = 148
+    _n_ineq_cons = 0
+    _bounds = np.array([(-1.0, 1.0)] * 158)
+    f_global = F_GLOBAL[36]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return half the active plus half the reactive power loss.
@@ -725,12 +718,11 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
 
     name = "Optimal power flow of the IEEE 30-bus system"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the shared 30-bus body: 126 variables, 116 equalities, no inequalities."""
-        super().__init__(n_dims=126, n_objs=1, n_cons=116, n_eq_cons=116, n_ineq_cons=0, bounds=(_IEEE_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
+    _n_dims = 126
+    _n_cons = 116
+    _n_eq_cons = 116
+    _n_ineq_cons = 0
+    _bounds = _IEEE_BOUNDS.copy()
 
     def _dispatch(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the IEEE 30-bus schedules and their power-flow currents.
@@ -840,13 +832,7 @@ class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Active Power Loss)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC37: 126 variables (generator dispatches in ``[0, 1]``), 116 equalities."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[37]
+    f_global = F_GLOBAL[37]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the active power loss ``real(V1*conj(I1)) + sum(Psp)``.
@@ -870,10 +856,7 @@ class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Fuel Cost)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC38 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[38]
+    f_global = F_GLOBAL[38]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the quadratic fuel cost of the six generators.
@@ -903,10 +886,7 @@ class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
 
     name = "Optimal Power Flow (Minimization of Active Power Loss and Fuel Cost)"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC39 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[39]
+    f_global = F_GLOBAL[39]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the fuel cost plus ``0.75*sum(Pg - P)``.
@@ -938,22 +918,12 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
 
     name = "Microgrid Power Flow (Islanded Case)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC40: 76 variables (droop in ``[0, 2]``), 76 equalities, no inequalities."""
-        super().__init__(
-            n_dims=76,
-            n_objs=1,
-            n_cons=76,
-            n_eq_cons=76,
-            n_ineq_cons=0,
-            bounds=np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[40]
+    _n_dims = 76
+    _n_cons = 76
+    _n_eq_cons = 76
+    _n_ineq_cons = 0
+    _bounds = np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2)])
+    f_global = F_GLOBAL[40]
 
     def _state(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the islanded microgrid with its fixed droop set-points.
@@ -1017,13 +987,12 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
 
     name = "Microgrid Power Flow (Grid-Connected Case)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC41: 74 normalized variables, 74 equalities, no inequalities."""
-        super().__init__(n_dims=74, n_objs=1, n_cons=74, n_eq_cons=74, n_ineq_cons=0, bounds=np.array([(-1.0, 1.0)] * 74), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[41]
+    _n_dims = 74
+    _n_cons = 74
+    _n_eq_cons = 74
+    _n_ineq_cons = 0
+    _bounds = np.array([(-1.0, 1.0)] * 74)
+    f_global = F_GLOBAL[41]
 
     def _injections(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Return ``(V, Psp, Qsp, curr)`` for the grid-connected microgrid.
@@ -1091,13 +1060,11 @@ class _DroopControllerProblem(_PowerFlowProblem):
 
     name = "Optimal setting of droop controller in an islanded microgrid"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the shared droop-controller state: 86 variables, 76 equalities."""
-        super().__init__(n_dims=86, n_objs=1, n_cons=76, n_eq_cons=76, n_ineq_cons=0, bounds=(_DROOP_BOUNDS.copy()), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[42]
+    _n_dims = 86
+    _n_cons = 76
+    _n_eq_cons = 76
+    _n_ineq_cons = 0
+    _bounds = _DROOP_BOUNDS.copy()
 
     def _state(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the droop-controller decision vector, whose set-points are decisions too.
@@ -1138,10 +1105,7 @@ class OptimalDroopControllerActivePowerLossProblem(_DroopControllerProblem):
 
     name = "Optimal Setting of Droop Controller for Minimization of Active Power Loss in Islanded Microgrids"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC42 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[42]
+    f_global = F_GLOBAL[42]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the total specified active power ``sum(Psp)`` over all buses.
@@ -1165,10 +1129,7 @@ class OptimalDroopControllerReactivePowerLossProblem(_DroopControllerProblem):
 
     name = "Optimal Setting of Droop Controller for Minimization of Reactive Power Loss in Islanded Microgrids"
 
-    def __init__(self, f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None) -> None:
-        """Initialize RC43 and set its published best-known objective value."""
-        super().__init__(f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[43]
+    f_global = F_GLOBAL[43]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return half the sum of specified reactive and active power.
@@ -1206,13 +1167,12 @@ class WindFarmLayoutProblem(Engineer):
 
     name = "Wind Farm Layout Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC44: 30 coordinates in ``[40, 1960]``, 91 inequalities."""
-        super().__init__(n_dims=30, n_objs=1, n_cons=91, n_eq_cons=0, n_ineq_cons=91, bounds=np.array([(40.0, 1960.0)] * 30), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[44]
+    _n_dims = 30
+    _n_cons = 91
+    _n_eq_cons = 0
+    _n_ineq_cons = 91
+    _bounds = np.array([(40.0, 1960.0)] * 30)
+    f_global = F_GLOBAL[44]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negative expected farm power.

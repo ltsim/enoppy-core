@@ -179,6 +179,11 @@ class _LivestockFeedRationProblem(Engineer):
     dims = 59
     rc = 51
     beef = True
+    f_global: float | None = None
+    #: Constraint layout: beef has 14 nutrient ranges plus one equality, dairy six equalities.
+    n_cons_case = 15
+    n_eq_cons_case = 1
+    n_ineq_cons_case = 14
 
     def __init__(
         self,
@@ -186,16 +191,13 @@ class _LivestockFeedRationProblem(Engineer):
     ) -> None:
         """Initialize the ration problem with bounds ``[0, 10]`` per ingredient."""
         super().__init__(
-            n_dims=(self.dims),
-            n_objs=1,
-            n_cons=(15 if self.beef else 7),
-            n_eq_cons=(1 if self.beef else 6),
-            n_ineq_cons=(14 if self.beef else 1),
-            bounds=(np.array([(0.0, 10.0)] * self.dims)),
-            epsilon=1e-4,
+            n_dims=self.dims,
+            n_cons=self.n_cons_case,
+            n_eq_cons=self.n_eq_cons_case,
+            n_ineq_cons=self.n_ineq_cons_case,
+            bounds=tuple([(0.0, 10.0)] * self.dims),
             f_penalty=f_penalty,
         )
-        self.f_global = F_GLOBAL[self.rc]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the ration cost ``sum(x .* price_row)``.
@@ -273,6 +275,7 @@ class LivestockFeedRationBeefCattleCase1Problem(_LivestockFeedRationProblem):
     dims = 59
     rc = 51
     beef = True
+    f_global = F_GLOBAL[51]
 
 
 class LivestockFeedRationBeefCattleCase2Problem(_LivestockFeedRationProblem):
@@ -282,6 +285,7 @@ class LivestockFeedRationBeefCattleCase2Problem(_LivestockFeedRationProblem):
     dims = 59
     rc = 52
     beef = True
+    f_global = F_GLOBAL[52]
 
 
 class LivestockFeedRationBeefCattleCase3Problem(_LivestockFeedRationProblem):
@@ -291,6 +295,7 @@ class LivestockFeedRationBeefCattleCase3Problem(_LivestockFeedRationProblem):
     dims = 59
     rc = 53
     beef = True
+    f_global = F_GLOBAL[53]
 
 
 class LivestockFeedRationBeefCattleCase4Problem(_LivestockFeedRationProblem):
@@ -300,6 +305,7 @@ class LivestockFeedRationBeefCattleCase4Problem(_LivestockFeedRationProblem):
     dims = 59
     rc = 54
     beef = True
+    f_global = F_GLOBAL[54]
 
 
 class LivestockFeedRationDairyCattleCase1Problem(_LivestockFeedRationProblem):
@@ -309,6 +315,10 @@ class LivestockFeedRationDairyCattleCase1Problem(_LivestockFeedRationProblem):
     dims = 64
     rc = 55
     beef = False
+    f_global = F_GLOBAL[55]
+    n_cons_case = 7
+    n_eq_cons_case = 6
+    n_ineq_cons_case = 1
 
 
 class LivestockFeedRationDairyCattleCase2Problem(_LivestockFeedRationProblem):
@@ -318,6 +328,10 @@ class LivestockFeedRationDairyCattleCase2Problem(_LivestockFeedRationProblem):
     dims = 64
     rc = 56
     beef = False
+    f_global = F_GLOBAL[56]
+    n_cons_case = 7
+    n_eq_cons_case = 6
+    n_ineq_cons_case = 1
 
 
 class LivestockFeedRationDairyCattleCase3Problem(_LivestockFeedRationProblem):
@@ -327,3 +341,7 @@ class LivestockFeedRationDairyCattleCase3Problem(_LivestockFeedRationProblem):
     dims = 64
     rc = 57
     beef = False
+    f_global = F_GLOBAL[57]
+    n_cons_case = 7
+    n_eq_cons_case = 6
+    n_ineq_cons_case = 1

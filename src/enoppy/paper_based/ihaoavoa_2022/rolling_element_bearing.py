@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``RollingElementBearingProblem`` from ``ihaoavoa_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -17,21 +15,13 @@ class RollingElementBearingProblem(Engineer):
 
     name = "Rolling element bearing design problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(
-            n_dims=10,
-            n_objs=1,
-            n_cons=9,
-            bounds=[(125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)],
-            f_penalty=f_penalty,
-        )
-        self.D = 160
-        self.d = 90
-        self.Bw = 30
-        self.ri = self.ro = 11.033
+    _n_dims = 10
+    _n_cons = 9
+    _bounds = ((125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85))
+
+    D = 160
+    d = 90
+    Bw = 30
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

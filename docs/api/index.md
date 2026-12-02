@@ -12,12 +12,6 @@ so you can jump straight to what you need.
 
     The abstract base class for every engineering problem in the library.
 
--   [**Validators**](validator.md)
-
-    ---
-
-    Helpers for validating values, tuples and bounds.
-
 -   [**ihaoavoa 2022**](ihaoavoa_2022.md)
 
     ---

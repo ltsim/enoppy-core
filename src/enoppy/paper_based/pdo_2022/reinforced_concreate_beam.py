@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``ReinforcedConcreateBeamProblem`` from ``pdo_2022``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -22,14 +20,12 @@ class ReinforcedConcreateBeamProblem(Engineer):
 
     name = "Reinforced Concreate Beam Design Problem"
 
+    _n_dims = 3
+    _n_cons = 2
+    _bounds = ((0.0, 10.99), (28.0, 40.99), (5.0, 10.0))
+
     #: Candidate steel areas 6-11; the decision variable indexes this list sorted ascending.
     areas = (6.0, 6.16, 6.32, 6.6, 7.0, 7.11, 7.2, 7.8, 7.9, 8.0, 8.4)
-
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=3, n_objs=1, n_cons=2, bounds=[(0.0, 10.99), (28.0, 40.99), (5.0, 10.0)], epsilon=1e-4, f_penalty=f_penalty)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""

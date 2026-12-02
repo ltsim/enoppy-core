@@ -26,12 +26,7 @@ reverse of the legacy enoppy file order.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 from enoppy.engineer import Engineer
 
@@ -48,22 +43,12 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 1)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC01 with D=9, eight equalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=9,
-            n_objs=1,
-            n_cons=RC_META[1][2],
-            n_eq_cons=8,
-            n_ineq_cons=0,
-            bounds=np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[1]
+    _n_dims = 9
+    _n_cons = RC_META[1][2]
+    _n_eq_cons = 8
+    _n_ineq_cons = 0
+    _bounds = np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)])
+    f_global = F_GLOBAL[1]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the exchanger-area cost ``35*x1**0.6 + 35*x2**0.6``.
@@ -129,36 +114,26 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
 
     name = "Heat Exchanger Network Design (case 2)"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC02 with D=11, nine equalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=11,
-            n_objs=1,
-            n_cons=RC_META[2][2],
-            n_eq_cons=9,
-            n_ineq_cons=0,
-            bounds=np.array(
-                [
-                    (10**4, 0.819 * 10**6),
-                    (10**4, 1.131 * 10**6),
-                    (10**4, 2.05 * 10**6),
-                    (0.0, 0.05074),
-                    (0.0, 0.05074),
-                    (0.0, 0.05074),
-                    (100.0, 200.0),
-                    (100.0, 300.0),
-                    (100.0, 300.0),
-                    (100.0, 300.0),
-                    (100.0, 400.0),
-                ]
-            ),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[2]
+    _n_dims = 11
+    _n_cons = RC_META[2][2]
+    _n_eq_cons = 9
+    _n_ineq_cons = 0
+    _bounds = np.array(
+        [
+            (10**4, 0.819 * 10**6),
+            (10**4, 1.131 * 10**6),
+            (10**4, 2.05 * 10**6),
+            (0.0, 0.05074),
+            (0.0, 0.05074),
+            (0.0, 0.05074),
+            (100.0, 200.0),
+            (100.0, 300.0),
+            (100.0, 300.0),
+            (100.0, 300.0),
+            (100.0, 400.0),
+        ]
+    )
+    f_global = F_GLOBAL[2]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the three-term area cost of the exchanger network.
@@ -225,22 +200,12 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
 
     name = "Optimal Operation of Alkylation Unit"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC03 with D=7, fourteen inequalities and bounds from Cal_par."""
-        super().__init__(
-            n_dims=7,
-            n_objs=1,
-            n_cons=RC_META[3][2],
-            n_eq_cons=0,
-            n_ineq_cons=14,
-            bounds=np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[3]
+    _n_dims = 7
+    _n_cons = RC_META[3][2]
+    _n_eq_cons = 0
+    _n_ineq_cons = 14
+    _bounds = np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)])
+    f_global = F_GLOBAL[3]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated operating profit of the alkylation unit.
@@ -314,26 +279,18 @@ class ReactorNetworkDesignProblem(Engineer):
 
     name = "Reactor Network Design"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC04 with D=6, four equalities, one inequality, Cal_par bounds."""
-        self.k1 = 0.09755988
-        self.k2 = 0.99 * self.k1
-        self.k3 = 0.0391908
-        self.k4 = 0.9 * self.k3
-        super().__init__(
-            n_dims=6,
-            n_objs=1,
-            n_cons=RC_META[4][2],
-            n_eq_cons=4,
-            n_ineq_cons=1,
-            bounds=np.array([(0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (1e-05, 16.0), (1e-05, 16.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[4]
+    _n_dims = 6
+    _n_cons = RC_META[4][2]
+    _n_eq_cons = 4
+    _n_ineq_cons = 1
+    _bounds = ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (1e-05, 16.0), (1e-05, 16.0))
+    f_global = F_GLOBAL[4]
+
+    #: First-order rate constants of the two-CSTR network.
+    k1 = 0.09755988
+    k2 = 0.99 * 0.09755988
+    k3 = 0.0391908
+    k4 = 0.9 * 0.0391908
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated outlet concentration ``-x4``.
@@ -411,22 +368,12 @@ class HaverlyPoolingProblem(Engineer):
 
     name = "Haverly's Pooling Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC05 with D=9, four equalities, two inequalities, Cal_par bounds."""
-        super().__init__(
-            n_dims=9,
-            n_objs=1,
-            n_cons=RC_META[5][2],
-            n_eq_cons=4,
-            n_ineq_cons=2,
-            bounds=np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)]),
-            epsilon=1e-4,
-            f_penalty=f_penalty,
-        )
-        self.f_global = F_GLOBAL[5]
+    _n_dims = 9
+    _n_cons = RC_META[5][2]
+    _n_eq_cons = 4
+    _n_ineq_cons = 2
+    _bounds = np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)])
+    f_global = F_GLOBAL[5]
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the negated pool revenue (maximum turns into a minimum).
@@ -508,16 +455,15 @@ class BlendingPoolingSeparationProblem(Engineer):
 
     name = "Blending-Pooling-Separation Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC06 with D=38, thirty-two equalities and Cal_par bounds."""
-        ub = [90, 150, 90, 150, 90, 90, 150, 90, 90, 90, 150, 150, 90, 90, 150, 90, 150, 90, 150, 90, 1, 1.2, 1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 0.5, 1.2, 0.5, 1.2, 1.2, 0.5, 1.2, 1.2]
-        super().__init__(
-            n_dims=38, n_objs=1, n_cons=RC_META[6][2], n_eq_cons=32, n_ineq_cons=0, bounds=np.array([(0.0, float(hi)) for hi in ub]), epsilon=1e-4, f_penalty=f_penalty
-        )
-        self.f_global = F_GLOBAL[6]
+    #: Cal_par upper bounds; the lower bound is zero for every variable.
+    _UB = (90, 150, 90, 150, 90, 90, 150, 90, 90, 90, 150, 150, 90, 90, 150, 90, 150, 90, 150, 90, 1, 1.2, 1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 0.5, 1.2, 0.5, 1.2, 1.2, 0.5, 1.2, 1.2)
+    _n_dims = 38
+    _n_cons = RC_META[6][2]
+    _n_eq_cons = 32
+    _n_ineq_cons = 0
+    f_global = F_GLOBAL[6]
+
+    _bounds = tuple((0.0, float(hi)) for hi in _UB)
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the blend cost ``0.9979 + 0.00432*x5 + 0.01517*x13``.
@@ -612,21 +558,24 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
 
     name = "Propane, Isobutane, n-Butane Nonsharp Separation"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize RC07 with D=48, thirty-eight equalities and Cal_par bounds."""
-        lb = np.zeros(48)
-        ub = np.ones(48)
-        lb[[23, 25, 27, 30]] = 0.849999
-        ub[3] = 140.0
-        ub[[24, 26, 31, 34, 36, 28]] = 30.0
-        ub[[1, 2, 4, 12, 13, 14]] = 90.0
-        ub[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
-        self.c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
-        super().__init__(n_dims=48, n_objs=1, n_cons=RC_META[7][2], n_eq_cons=38, n_ineq_cons=0, bounds=np.column_stack([lb, ub]), epsilon=1e-4, f_penalty=f_penalty)
-        self.f_global = F_GLOBAL[7]
+    _n_dims = 48
+    _n_cons = RC_META[7][2]
+    _n_eq_cons = 38
+    _n_ineq_cons = 0
+    f_global = F_GLOBAL[7]
+
+    #: Utility-cost polynomial coefficients of the fitted two-column model.
+    c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
+
+    #: Cal_par box: the unit interval with the composition and flow ranges overridden.
+    _lb = np.zeros(48)
+    _lb[[23, 25, 27, 30]] = 0.849999
+    _ub = np.ones(48)
+    _ub[3] = 140.0
+    _ub[[24, 26, 31, 34, 36, 28]] = 30.0
+    _ub[[1, 2, 4, 12, 13, 14]] = 90.0
+    _ub[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
+    _bounds = np.column_stack([_lb, _ub])
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Return the fitted two-column separation cost.

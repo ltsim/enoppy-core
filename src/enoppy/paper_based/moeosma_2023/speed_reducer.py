@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``SpeedReducerProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -22,13 +20,10 @@ class SpeedReducerProblem(Engineer):
 
     name = "Speed Reducer Design Problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(
-            n_dims=7, n_objs=2, n_cons=11, bounds=[(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)], epsilon=1e-4, f_penalty=f_penalty
-        )
+    _n_dims = 7
+    _n_cons = 11
+    _n_objs = 2
+    _bounds = ((2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5))
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""

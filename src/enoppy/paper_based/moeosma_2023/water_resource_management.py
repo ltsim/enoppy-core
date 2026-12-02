@@ -5,8 +5,6 @@
 # --------------------------------------------------%
 """``WaterResourceManagementProblem`` from ``moeosma_2023``."""
 
-from collections.abc import Callable
-
 import numpy as np
 
 from enoppy.engineer import Engineer
@@ -21,11 +19,10 @@ class WaterResourceManagementProblem(Engineer):
 
     name = "Water resource management problem"
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        super().__init__(n_dims=3, n_objs=5, n_cons=7, bounds=[(0.01, 0.45), (0.01, 0.1), (0.01, 0.1)], epsilon=1e-4, f_penalty=f_penalty)
+    _n_dims = 3
+    _n_cons = 7
+    _n_objs = 5
+    _bounds = ((0.01, 0.45), (0.01, 0.1), (0.01, 0.1))
 
     def get_objs(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
