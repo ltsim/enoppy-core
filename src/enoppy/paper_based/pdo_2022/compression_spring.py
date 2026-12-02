@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Compression Spring Design Problem", bounds=((0.05, 2.0), (0.25, 1.3), (2.0, 15.0)), n_dims=3, n_cons=4)
 class CompressionSpringProblem(Engineer):
     """
     x = [x1, x2, x3, x4].
@@ -20,18 +22,12 @@ class CompressionSpringProblem(Engineer):
     https://sci-hub.se/10.1016/s0166-3615(99)00046-9
     """
 
-    name = "Compression Spring Design Problem"
-
-    _n_dims = 3
-    _n_cons = 4
-    _bounds = ((0.05, 2.0), (0.25, 1.3), (2.0, 15.0))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (x[2] + 2) * x[1] * x[0] ** 2
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 1 - x[1] ** 3 * x[2] / (71785 * x[0] ** 4)
         g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[2] * x[0] ** 3 - x[0] ** 4)) + 1.0 / (5108 * x[0] ** 2) - 1

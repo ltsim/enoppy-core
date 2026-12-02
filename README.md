@@ -63,8 +63,8 @@ print(problem.f_global)  # best-known optimum from the paper
 print(problem.lb, problem.ub)  # search range, one bound per variable
 
 x = np.asarray(problem.create_solution(), dtype=float)  # random point in range
-problem.get_objs(x)  # objective vector
-problem.get_cons(x)  # constraints, <= 0 means feasible
+problem.objectives(x)  # objective vector
+problem.constraints(x)  # constraints, <= 0 means feasible
 problem.evaluate(x)  # penalized fitness (what a solver minimizes)
 ```
 
@@ -202,6 +202,7 @@ deliberately small: bounds in, objectives and constraints out.
 
 | Member | Meaning |
 | --- | --- |
+| `name` | the problem's human-readable name |
 | `bounds` | list of `(lower, upper)` pairs, one per variable |
 | `lb` / `ub` | NumPy arrays of the lower / upper bounds |
 | `n_dims` | number of decision variables |
@@ -212,11 +213,97 @@ deliberately small: bounds in, objectives and constraints out.
 | `create_solution()` | uniform random point inside the bounds |
 | `amend_position(x)` | repair hook for integer / discrete variables |
 | `check_solution(x)` | raises `ValueError` on a dimension mismatch |
-| `get_objs(x)` | objective vector |
-| `get_cons(x)` | constraint vector, feasible when `<= 0` |
-| `get_eq_cons(x)` / `get_ineq_cons(x)` | the raw equality / inequality parts |
+| `objectives(x)` | objective vector |
+| `constraints(x)` | constraint vector, feasible when `<= 0` |
+| `equalities(x)` / `inequalities(x)` | the raw equality / inequality parts |
 | `evaluate(x)` | penalized scalar fitness, what a solver minimizes |
 | `__call__(x)` | alias for `evaluate(x)` |
+
+Every member above is read-only. A problem declares its shape privately —
+`_name`, `_bounds`, `_n_dims`, `_f_global`, `_x_global`, `_epsilon`, `_w` — and
+the base exposes each one through a property, so no caller or solver can retune
+a benchmark through an instance of it. `get_objs`, `get_cons`, `get_eq_cons` and
+`get_ineq_cons` are the original ENOPPY spellings of `objectives`,
+`constraints`, `equalities` and `inequalities`; they delegate to the new names and
+are kept for callers that already use them.
+
+### Declaring a problem with `@define`
+
+A new problem subclasses `Engineer` and implements `objectives` (and
+`constraints` when constrained). Its name, box and counts are declared with the
+`enoppy.define` decorator, which writes the private class attributes and returns
+the same class:
+
+```python
+from enoppy.define import define
+from enoppy.engineer import Engineer
+
+
+@define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_cons=1)
+class CantileverBeamProblem(Engineer):
+    def objectives(self, x): ...
+    def constraints(self, x): ...
+```
+
+Keyword-only arguments: `name`, `bounds`, `n_dims`, `n_objs`, `n_cons`,
+`n_eq_cons`, `n_ineq_cons`, `f_global`, `x_global`, `epsilon`, `w`, and `of`.
+
+**Every argument is optional, and an omitted one is not written** — the class
+keeps what its parent declared. A problem that only changes the objective of a
+shared base declares just those two things:
+
+```python
+@define(name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
+class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem): ...
+```
+
+`bounds`, `n_dims`, `n_objs`, `n_cons`, `n_eq_cons` and `n_ineq_cons` may also be
+a callable taking the class, resolved per instantiation. That is how a base
+shared by several problems declares a shape that depends on its subclasses:
+
+```python
+@define(name="SOPWM inverter", bounds=lambda cls: [(0.0, 90.0)] * cls.DIMS, n_dims=lambda cls: cls.DIMS)
+class _SOPWMInverterProblem(Engineer):
+    DIMS: ClassVar[int] = 25
+```
+
+`bounds` and `x_global` are copied per instance, so one problem can never edit
+another's box. `of=SomeBase` asserts the inheritance at decoration time. The
+private attributes the decorator writes (`_bounds`, `_n_dims`, ...) can be
+declared directly instead, and the base constructor still accepts the same
+values — the decorator is sugar, not a second mechanism. `f_penalty` stays
+injectable through the inherited constructor.
+
+### Problem constants are UPPER_CASE and final
+
+Everything else a problem defines — material data, load cases, published
+coefficients — is an upper-case constant:
+
+```python
+@define(name="Piston lever design problem", bounds=..., n_cons=7)
+class PistonLeverProblem(Engineer):
+    L: Final[float] = 240.0
+    P: Final[int] = 1500
+    theta: Final[float] = np.pi / 4
+
+    def objectives(self, x):
+        return ... self.L * self.P ...
+```
+
+`Final` is the check: mypy rejects writing `problem.L`, and rejects a subclass
+that replaces it. A constant a base shares with its subclasses is declared
+`ClassVar` instead, which still forbids writing through an instance; that is how
+`DIMS`, `SIGNS`, `SCALE`, `EQ_RHS`, `RC` and `BEEF`, the per-case keys of the
+shared SOPWM and livestock bases, are declared. Values are immutable too —
+tuples for tables, and arrays through `enoppy.define.frozen`, which hands back a
+copy with `flags.writeable` cleared.
+
+Three spellings keep more than the bare upper-cased symbol, because a straight
+fold would collide: the rolling bearing's ball diameter is `D_BALL` against pitch
+diameter `D`, the hydrostatic bearing's exponent is `N_EXPONENT` against speed
+`N`, and RC07's Cal_par box stays `_lb` / `_ub` since `lb` and `ub` are base
+properties. `tests/test_problem_constants.py` enforces the whole convention
+across all 87 problems.
 
 ### Feasibility convention
 
@@ -266,7 +353,7 @@ print(result.fun, "published optimum:", problem.f_global)
 ```
 
 For large problems (RC35–RC43 reach 158 variables and 148 constraints), pre-screen
-with `problem.get_cons` — the default penalty is `1e8` per unit of violation, so
+with `problem.constraints` — the default penalty is `1e8` per unit of violation, so
 infeasible points dominate the landscape.
 
 ## Development

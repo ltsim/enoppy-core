@@ -15,7 +15,7 @@ from a bus admittance matrix ``Y = G + 1j*B`` and a per-bus complex power
 balance. The MATLAB evaluator repeats those ~30 lines once per problem; here
 they live in :func:`_power_flow_residuals` and its small helpers. Following the
 competition rule, every equality ``h(x) = 0`` is reported through
-``get_cons`` as ``|h(x)| - epsilon <= 0`` with ``epsilon = 1e-4``.
+``constraints`` as ``|h(x)| - epsilon <= 0`` with ``epsilon = 1e-4``.
 
 Known quirks of the official code, reproduced faithfully and documented at the
 respective classes: RC35 ignores its ``FunctionPS2_Q.csv`` load magnitudes,
@@ -31,6 +31,7 @@ import functools
 
 import numpy as np
 
+from enoppy.define import define, frozen
 from enoppy.engineer import Engineer
 
 from ._common import F_GLOBAL, equality_as_inequality, load_data
@@ -58,30 +59,30 @@ def _admittance(prefix: str) -> np.ndarray:
 
 
 #: Distribution buses hosting the five DG units / capacitors of the 38-bus network.
-_DG_BUSES = np.array([34, 35, 36, 37, 38], dtype=int) - 1
+_DG_BUSES = frozen(np.array([34, 35, 36, 37, 38], dtype=int) - 1)
 
 #: Generator buses of the IEEE 30-bus network (RC37-RC39), MATLAB numbering.
-_GEN_BUSES = np.array([2, 13, 22, 23, 27], dtype=int) - 1
+_GEN_BUSES = frozen(np.array([2, 13, 22, 23, 27], dtype=int) - 1)
 
 #: All six generator buses used by the fuel-cost objective (RC38-RC39), MATLAB numbering.
-_FUEL_BUSES = np.array([1, 2, 13, 22, 23, 27], dtype=int) - 1
+_FUEL_BUSES = frozen(np.array([1, 2, 13, 22, 23, 27], dtype=int) - 1)
 
 #: Fuel-cost coefficients ``a1, b1, c1`` of MATLAB ``prob_k == 38``.
-_FUEL_A = np.zeros(6)
-_FUEL_B = np.array([2.0, 1.75, 1.0, 3.25, 3.0, 3.0])
-_FUEL_C = np.array([0.02, 0.0175, 0.0625, 0.00834, 0.025, 0.0025])
+_FUEL_A = frozen(np.zeros(6))
+_FUEL_B = frozen([2.0, 1.75, 1.0, 3.25, 3.0, 3.0])
+_FUEL_C = frozen([0.02, 0.0175, 0.0625, 0.00834, 0.025, 0.0025])
 
 #: Fixed DG dispatch of the grid-connected microgrid (RC41).
 _RC41_PDG = 0.2
 _RC41_QDG = 0.18
 
 #: Droop denominators of the islanded microgrid (RC40): ``Pc = 1/m_dc``, ``Qc = 1/R_dc``.
-_RC40_PC = 1.0 / np.array([5.102e-03, 1.502e-03, 4.506e-03, 2.253e-03, 2.253e-03])
-_RC40_QC = 1.0 / np.array([0.05, 0.03, 0.05, 0.01, 0.10])
+_RC40_PC = frozen(1.0 / np.array([0.005102, 0.001502, 0.004506, 0.002253, 0.002253]))
+_RC40_QC = frozen(1.0 / np.array([0.05, 0.03, 0.05, 0.01, 0.1]))
 
 #: Complex rotations of the three transformer phases of the unbalanced network (RC34).
-_PHASE_B = np.exp(1j * 4 * np.pi / 3)
-_PHASE_C = np.exp(1j * 2 * np.pi / 3)
+_PHASE_B = frozen(np.exp(1j * 4 * np.pi / 3))
+_PHASE_C = frozen(np.exp(1j * 2 * np.pi / 3))
 
 #: Number of buses of each network (the slack bus is bus 1, excluded from ``h`` where MATLAB does so).
 _N30 = 30
@@ -89,17 +90,34 @@ _N38 = 38
 
 
 #: DG buses of the 30-bus unbalanced network (RC34).
-_DG_BUSES_30 = np.array([9, 16, 21, 24, 30], dtype=int) - 1
+_DG_BUSES_30 = frozen(np.array([9, 16, 21, 24, 30], dtype=int) - 1)
+
+
+def _ieee_bounds() -> np.ndarray:
+    """Build the IEEE 30-bus box, then freeze it.
+
+    The official code starts from ``[-1, 1]`` for every normalized variable and
+    patches the ten generator dispatches with ``xmin37(117:126) = 0``. Doing that
+    in a module constant would leave a mutable table shared by three problems, so
+    the patch happens here and :func:`~enoppy.define.frozen` hands the result over.
+
+    Returns
+    -------
+    np.ndarray
+        The read-only ``(126, 2)`` bound matrix of RC37-RC39.
+    """
+    bounds = np.array([(-1.0, 1.0)] * 126)
+    bounds[116:126, 0] = 0.0
+    return frozen(bounds)
 
 
 #: Bounds of the IEEE 30-bus optimal power flows RC37-RC39: normalized variables except the
 #: ten generator dispatches, which MATLAB puts in ``[0, 1]`` via ``xmin37(117:126) = 0``.
-_IEEE_BOUNDS = np.array([(-1.0, 1.0)] * 126)
-_IEEE_BOUNDS[116:126, 0] = 0.0
+_IEEE_BOUNDS = _ieee_bounds()
 
 #: Bounds of the droop-controller problems RC42/RC43: normalized voltages, droop/slack in
 #: ``[0, 2]`` (MATLAB ``xmin42(75:76)``/``xmax42(75:76)``) and gains in ``[0, 500]``.
-_DROOP_BOUNDS = np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2), np.array([(0.0, 500.0)] * 10)])
+_DROOP_BOUNDS = frozen(np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2), np.array([(0.0, 500.0)] * 10)]))
 
 
 def _spread(values: np.ndarray, buses: np.ndarray, size: int) -> np.ndarray:
@@ -336,9 +354,9 @@ _WF_WEIBULL_K = 2.0
 _WF_SPEED_STEP = 0.3
 #: Wind-speed bins between cut-in and rated speed (MATLAB ``n_ws = (rated - cut_in) / 0.3``).
 _WF_N_WS = int((_WF_RATED - _WF_CUT_IN) / _WF_SPEED_STEP)
-_WF_CATEGORIES = np.array([7, 5, 5, 5, 5, 4, 5, 6, 7, 7, 8, 9.5, 10, 8.5, 8.5, 6.5, 4.6, 2.6, 8, 5, 6.4, 5.2, 4.5, 3.9], dtype=float)
+_WF_CATEGORIES = frozen(np.array([7, 5, 5, 5, 5, 4, 5, 6, 7, 7, 8, 9.5, 10, 8.5, 8.5, 6.5, 4.6, 2.6, 8, 5, 6.4, 5.2, 4.5, 3.9], dtype=float))
 #: Energy weight of each of the 24 direction sectors (1-based sector 1 first).
-_WF_FREQUENCIES = np.array(
+_WF_FREQUENCIES = frozen(
     [
         0.0003,
         0.0072,
@@ -358,7 +376,7 @@ _WF_FREQUENCIES = np.array(
         0.0082,
         0.0041,
         0.0008,
-        0.0010,
+        0.001,
         0.0005,
         0.0013,
         0.0031,
@@ -366,10 +384,11 @@ _WF_FREQUENCIES = np.array(
         0.0222,
     ]
 )
-_WF_J = np.arange(1, _WF_N_WS + 1, dtype=float)
-_WF_V1 = _WF_CUT_IN + (_WF_J - 1) * _WF_SPEED_STEP
-_WF_V2 = _WF_CUT_IN + _WF_J * _WF_SPEED_STEP
-_WF_CURVE = 1500.0 * np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5) / (5.0 + np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5))
+
+_WF_J = frozen(np.arange(1, _WF_N_WS + 1, dtype=float))
+_WF_V1 = frozen(_WF_CUT_IN + (_WF_J - 1) * _WF_SPEED_STEP)
+_WF_V2 = frozen(_WF_CUT_IN + _WF_J * _WF_SPEED_STEP)
+_WF_CURVE = frozen(1500.0 * np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5) / (5.0 + np.exp((_WF_V1 + _WF_V2) / 2.0 - 7.5)))
 
 
 def _wind_wake_deficit(coordinate: np.ndarray) -> np.ndarray:
@@ -455,19 +474,18 @@ def _wind_farm_separations(x: np.ndarray) -> np.ndarray:
     return np.array(values, dtype=float)
 
 
+@define(name="Power system optimization problem")
 class _PowerFlowProblem(Engineer):
     """Shared plumbing of the constrained power-system problems (RC34-RC44).
 
-    Subclasses supply their raw equality residuals in :meth:`get_eq_cons` and,
-    when they have any, their raw inequality residuals in :meth:`get_ineq_cons`.
+    Subclasses supply their raw equality residuals in :meth:`equalities` and,
+    when they have any, their raw inequality residuals in :meth:`inequalities`.
     The competition folding ``|h| - epsilon`` and the penalized evaluation are
     inherited unchanged. Problems without equalities, i.e. RC44, simply do not
-    override :meth:`get_eq_cons`.
+    override :meth:`equalities`.
     """
 
-    name = "Power system optimization problem"
-
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Return the inequality residuals (feasible means ``g(x) <= 0``).
 
         Parameters
@@ -482,7 +500,7 @@ class _PowerFlowProblem(Engineer):
         """
         return np.zeros(0, dtype=float)
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return every constraint as ``g(x) <= 0``, equalities folded via ``|h| - epsilon``.
 
         Parameters
@@ -495,13 +513,22 @@ class _PowerFlowProblem(Engineer):
         np.ndarray
             The inequalities followed by ``|h(x)| - epsilon`` for each equality.
         """
-        gx = np.atleast_1d(np.asarray(self.get_ineq_cons(x), dtype=float)).ravel()
-        hx = equality_as_inequality(self.get_eq_cons(x), self.epsilon)
+        gx = np.atleast_1d(np.asarray(self.inequalities(x), dtype=float)).ravel()
+        hx = equality_as_inequality(self.equalities(x), self.epsilon)
         if hx.size:
             gx = np.concatenate([gx, hx])
         return gx
 
 
+@define(
+    name="Optimal Sizing of Single Phase DG with Reactive Power Support for Phase Balancing at Main Transformer/Grid",
+    bounds=np.array([(-1.0, 1.0)] * 118),
+    n_dims=118,
+    n_cons=108,
+    n_eq_cons=108,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[34],
+)
 class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
     """Optimal sizing of single-phase DGs for phase balancing (RC34).
 
@@ -513,15 +540,6 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
     equalities are the real/imaginary current injections and the active/reactive
     power mismatches of buses 4-30.
     """
-
-    name = "Optimal Sizing of Single Phase DG with Reactive Power Support for Phase Balancing at Main Transformer/Grid"
-
-    _n_dims = 118
-    _n_cons = 108
-    _n_eq_cons = 108
-    _n_ineq_cons = 0
-    _bounds = np.array([(-1.0, 1.0)] * 118)
-    f_global = F_GLOBAL[34]
 
     @staticmethod
     def _voltages(x: np.ndarray) -> np.ndarray:
@@ -543,7 +561,7 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
         V[2] = _PHASE_C
         return V
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the transformer current imbalance to minimize.
 
         Parameters
@@ -560,7 +578,7 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
         f1 = abs(curr[0] + curr[1] + curr[2]) + abs(curr[0] + _PHASE_B * curr[1] + _PHASE_C * curr[2])
         return np.array([float(f1)])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 108 raw power-flow equalities of buses 4-30.
 
         Parameters
@@ -585,6 +603,15 @@ class OptimalSizingSinglePhaseDGPhaseBalancingProblem(_PowerFlowProblem):
         return _stack_equalities(delIr[3:], delIm[3:], delP[3:], delQ[3:])
 
 
+@define(
+    name="Optimal Sizing of Distributed Generation for Active Power Loss Minimization",
+    bounds=np.array([(-1.0, 1.0)] * 153),
+    n_dims=153,
+    n_cons=148,
+    n_eq_cons=148,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[35],
+)
 class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
     """Optimal sizing of distributed generation for active power loss (RC35).
 
@@ -599,16 +626,7 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
     reproduced here verbatim.
     """
 
-    name = "Optimal Sizing of Distributed Generation for Active Power Loss Minimization"
-
-    _n_dims = 153
-    _n_cons = 148
-    _n_eq_cons = 148
-    _n_ineq_cons = 0
-    _bounds = np.array([(-1.0, 1.0)] * 153)
-    f_global = F_GLOBAL[35]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the active power loss ``real(V1*conj(I1)) + sum(Psp)``.
 
         Parameters
@@ -625,7 +643,7 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
         f1 = float(np.real(V[0] * np.conj(curr[0]))) + float(np.sum(Psp[1:_N38]))
         return np.array([f1])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 148 raw power-flow equalities of buses 2-38.
 
         Parameters
@@ -649,6 +667,15 @@ class OptimalSizingDGActivePowerLossProblem(_PowerFlowProblem):
         return _stack_equalities(delIr[1:], delIm[1:], delP[1:], delQ[1:])
 
 
+@define(
+    name="Optimal Sizing of Distributed Generation (DG) and Capacitors for Reactive Power Loss Minimization",
+    bounds=np.array([(-1.0, 1.0)] * 158),
+    n_dims=158,
+    n_cons=148,
+    n_eq_cons=148,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[36],
+)
 class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
     """Optimal sizing of DGs and capacitors for reactive power loss (RC36).
 
@@ -657,16 +684,7 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
     objective averages the active and the reactive power loss.
     """
 
-    name = "Optimal Sizing of Distributed Generation (DG) and Capacitors for Reactive Power Loss Minimization"
-
-    _n_dims = 158
-    _n_cons = 148
-    _n_eq_cons = 148
-    _n_ineq_cons = 0
-    _bounds = np.array([(-1.0, 1.0)] * 158)
-    f_global = F_GLOBAL[36]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return half the active plus half the reactive power loss.
 
         Parameters
@@ -684,7 +702,7 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
         f1 = 0.5 * (float(np.real(S1)) + float(np.sum(Psp[1:_N38]))) + 0.5 * (float(np.imag(S1)) + float(np.sum(Qsp[1:_N38])))
         return np.array([f1])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 148 raw power-flow equalities of buses 2-38.
 
         Parameters
@@ -707,6 +725,7 @@ class OptimalSizingDGCapacitorsReactivePowerLossProblem(_PowerFlowProblem):
         return _stack_equalities(delIr[1:], delIm[1:], delP[1:], delQ[1:])
 
 
+@define(name="Optimal power flow of the IEEE 30-bus system", bounds=_IEEE_BOUNDS, n_dims=126, n_cons=116, n_eq_cons=116, n_ineq_cons=0)
 class _IEEEThirtyBusProblem(_PowerFlowProblem):
     """Shared body of the three IEEE 30-bus optimal power flow problems.
 
@@ -715,14 +734,6 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
     active and reactive powers of those buses, and the active and reactive
     dispatches of the generators at buses 2, 13, 22, 23 and 27.
     """
-
-    name = "Optimal power flow of the IEEE 30-bus system"
-
-    _n_dims = 126
-    _n_cons = 116
-    _n_eq_cons = 116
-    _n_ineq_cons = 0
-    _bounds = _IEEE_BOUNDS.copy()
 
     def _dispatch(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the IEEE 30-bus schedules and their power-flow currents.
@@ -746,7 +757,7 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         Qg = _spread(x[121:126], _GEN_BUSES, _N30)
         return V, _admittance("FunctionPS11") @ V, Psp, Qsp, Pg, Qg
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 116 raw power-flow equalities of buses 2-30.
 
         Parameters
@@ -827,14 +838,11 @@ class _IEEEThirtyBusProblem(_PowerFlowProblem):
         return self._fuel_cost(x) + 0.75 * float(np.sum(generation - load_data("FunctionPS11_P.csv")))
 
 
+@define(name="Optimal Power Flow (Minimization of Active Power Loss)", f_global=F_GLOBAL[37])
 class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
     """Optimal power flow minimizing active power loss (RC37)."""
 
-    name = "Optimal Power Flow (Minimization of Active Power Loss)"
-
-    f_global = F_GLOBAL[37]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the active power loss ``real(V1*conj(I1)) + sum(Psp)``.
 
         Parameters
@@ -851,14 +859,11 @@ class OptimalPowerFlowActivePowerLossProblem(_IEEEThirtyBusProblem):
         return np.array([f1])
 
 
+@define(name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
 class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem):
     """Optimal power flow minimizing fuel cost (RC38)."""
 
-    name = "Optimal Power Flow (Minimization of Fuel Cost)"
-
-    f_global = F_GLOBAL[38]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the quadratic fuel cost of the six generators.
 
         Parameters
@@ -874,6 +879,7 @@ class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem):
         return np.array([self._fuel_cost(x)])
 
 
+@define(name="Optimal Power Flow (Active Power Loss and Fuel Cost)", f_global=F_GLOBAL[39])
 class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
     """Optimal power flow minimizing active power loss and fuel cost (RC39).
 
@@ -884,11 +890,7 @@ class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
     does.
     """
 
-    name = "Optimal Power Flow (Minimization of Active Power Loss and Fuel Cost)"
-
-    f_global = F_GLOBAL[39]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the fuel cost plus ``0.75*sum(Pg - P)``.
 
         Parameters
@@ -905,6 +907,15 @@ class OptimalPowerFlowLossAndFuelCostProblem(_IEEEThirtyBusProblem):
         return np.array([f1])
 
 
+@define(
+    name="Microgrid Power Flow (Islanded Case)",
+    bounds=np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2)]),
+    n_dims=76,
+    n_cons=76,
+    n_eq_cons=76,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[40],
+)
 class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
     """Microgrid power flow of the islanded case (RC40).
 
@@ -915,15 +926,6 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
     least-squares problem; the 76 equalities are the current-injection mismatches
     of all buses.
     """
-
-    name = "Microgrid Power Flow (Islanded Case)"
-
-    _n_dims = 76
-    _n_cons = 76
-    _n_eq_cons = 76
-    _n_ineq_cons = 0
-    _bounds = np.vstack([np.array([(-1.0, 1.0)] * 74), np.array([(0.0, 2.0)] * 2)])
-    f_global = F_GLOBAL[40]
 
     def _state(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the islanded microgrid with its fixed droop set-points.
@@ -941,7 +943,7 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
         xs = np.asarray(x, dtype=float)
         return _droop_state(xs, _spread(_RC40_PC, _DG_BUSES, _N38), _spread(_RC40_QC, _DG_BUSES, _N38))
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the squared active and reactive power mismatch of all buses.
 
         Parameters
@@ -957,7 +959,7 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
         V, Psp, Qsp, curr = self._state(x)
         return np.array([_power_mismatch_squares(V, curr, Psp, Qsp, 0)])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 76 raw current-injection equalities of all buses.
 
         Parameters
@@ -975,6 +977,7 @@ class MicrogridPowerFlowIslandedProblem(_PowerFlowProblem):
         return _stack_equalities(delIr, delIm)
 
 
+@define(name="Microgrid Power Flow (Grid-Connected Case)", bounds=np.array([(-1.0, 1.0)] * 74), n_dims=74, n_cons=74, n_eq_cons=74, n_ineq_cons=0, f_global=F_GLOBAL[41])
 class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
     """Microgrid power flow of the grid-connected case (RC41).
 
@@ -984,15 +987,6 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
     mismatch, restricted to buses 2-38, against the 74 current-injection
     equalities of those buses.
     """
-
-    name = "Microgrid Power Flow (Grid-Connected Case)"
-
-    _n_dims = 74
-    _n_cons = 74
-    _n_eq_cons = 74
-    _n_ineq_cons = 0
-    _bounds = np.array([(-1.0, 1.0)] * 74)
-    f_global = F_GLOBAL[41]
 
     def _injections(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Return ``(V, Psp, Qsp, curr)`` for the grid-connected microgrid.
@@ -1016,7 +1010,7 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
         Qsp = Qdg - _voltage_load(V, _load_table("Q"))
         return V, Psp, Qsp, _admittance("FunctionPS2") @ V
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the squared active and reactive power mismatch of buses 2-38.
 
         Parameters
@@ -1032,7 +1026,7 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
         V, Psp, Qsp, curr = self._injections(x)
         return np.array([_power_mismatch_squares(V, curr, Psp, Qsp, 1)])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 74 raw current-injection equalities of buses 2-38.
 
         Parameters
@@ -1050,6 +1044,7 @@ class MicrogridPowerFlowGridConnectedProblem(_PowerFlowProblem):
         return _stack_equalities(delIr[1:], delIm[1:])
 
 
+@define(name="Optimal setting of droop controller in an islanded microgrid", bounds=_DROOP_BOUNDS, n_dims=86, n_cons=76, n_eq_cons=76, n_ineq_cons=0)
 class _DroopControllerProblem(_PowerFlowProblem):
     """Shared body of the two droop-controller problems (RC42, RC43).
 
@@ -1057,14 +1052,6 @@ class _DroopControllerProblem(_PowerFlowProblem):
     capacitor reactive powers become decisions (variables 77-86, bounded
     ``[0, 500]``), so the droop ``w = x[74]`` no longer cancels them.
     """
-
-    name = "Optimal setting of droop controller in an islanded microgrid"
-
-    _n_dims = 86
-    _n_cons = 76
-    _n_eq_cons = 76
-    _n_ineq_cons = 0
-    _bounds = _DROOP_BOUNDS.copy()
 
     def _state(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Unpack the droop-controller decision vector, whose set-points are decisions too.
@@ -1082,7 +1069,7 @@ class _DroopControllerProblem(_PowerFlowProblem):
         xs = np.asarray(x, dtype=float)
         return _droop_state(xs, _spread(xs[76:81], _DG_BUSES, _N38), _spread(xs[81:86], _DG_BUSES, _N38))
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the 76 raw current-injection equalities of all buses.
 
         Parameters
@@ -1100,14 +1087,11 @@ class _DroopControllerProblem(_PowerFlowProblem):
         return _stack_equalities(delIr, delIm)
 
 
+@define(name="Optimal Setting of Droop Controller for Minimization of Active Power Loss in Islanded Microgrids", f_global=F_GLOBAL[42])
 class OptimalDroopControllerActivePowerLossProblem(_DroopControllerProblem):
     """Optimal droop controller settings minimizing active power loss (RC42)."""
 
-    name = "Optimal Setting of Droop Controller for Minimization of Active Power Loss in Islanded Microgrids"
-
-    f_global = F_GLOBAL[42]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the total specified active power ``sum(Psp)`` over all buses.
 
         Parameters
@@ -1124,14 +1108,11 @@ class OptimalDroopControllerActivePowerLossProblem(_DroopControllerProblem):
         return np.array([float(np.sum(Psp))])
 
 
+@define(name="Optimal Setting of Droop Controller for Minimization of Reactive Power Loss in Islanded Microgrids", f_global=F_GLOBAL[43])
 class OptimalDroopControllerReactivePowerLossProblem(_DroopControllerProblem):
     """Optimal droop controller settings minimizing reactive power loss (RC43)."""
 
-    name = "Optimal Setting of Droop Controller for Minimization of Reactive Power Loss in Islanded Microgrids"
-
-    f_global = F_GLOBAL[43]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return half the sum of specified reactive and active power.
 
         Parameters
@@ -1148,6 +1129,7 @@ class OptimalDroopControllerReactivePowerLossProblem(_DroopControllerProblem):
         return np.array([0.5 * (float(np.sum(Qsp)) + float(np.sum(Psp)))])
 
 
+@define(name="Wind Farm Layout Problem", bounds=np.array([(40.0, 1960.0)] * 30), n_dims=30, n_cons=91, n_eq_cons=0, n_ineq_cons=91, f_global=F_GLOBAL[44])
 class WindFarmLayoutProblem(Engineer):
     """Wind farm layout optimization (RC44).
 
@@ -1155,7 +1137,7 @@ class WindFarmLayoutProblem(Engineer):
     ``[40, 1960]^2`` by giving their coordinates directly. Minimizing the
     objective maximizes the expected annual production under a 24-sector Weibull
     wind rose with Jensen wake deficits. The inequalities are the pairwise
-    minimum-separation requirements; there are no equalities, so ``get_cons``
+    minimum-separation requirements; there are no equalities, so ``constraints``
     returns the raw inequalities.
 
     Two faithful reproductions of official-code quirks: the double loop that
@@ -1165,16 +1147,7 @@ class WindFarmLayoutProblem(Engineer):
     unused and therefore not ported.
     """
 
-    name = "Wind Farm Layout Problem"
-
-    _n_dims = 30
-    _n_cons = 91
-    _n_eq_cons = 0
-    _n_ineq_cons = 91
-    _bounds = np.array([(40.0, 1960.0)] * 30)
-    f_global = F_GLOBAL[44]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the negative expected farm power.
 
         Parameters
@@ -1189,7 +1162,7 @@ class WindFarmLayoutProblem(Engineer):
         """
         return np.array([_wind_farm_objective(x)])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return the 91 pairwise separation violations ``5*R - distance``.
 
         Parameters

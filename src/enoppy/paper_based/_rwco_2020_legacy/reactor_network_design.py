@@ -49,6 +49,10 @@ class ReactorNetworkDesignProblem(Engineer):
         f1 = -x[3]
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         hx = np.zeros(self.n_eq_cons)
@@ -73,6 +77,10 @@ class ReactorNetworkDesignProblem(Engineer):
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""

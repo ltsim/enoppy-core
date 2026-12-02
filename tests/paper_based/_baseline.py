@@ -63,8 +63,8 @@ def capture(rc: str) -> dict[str, Any]:
     for seed in SAMPLES:
         model = _legacy_problem(rc) if source == "legacy" else make_problem(rc)
         x = random_point(model, seed)
-        objs = np.asarray(model.get_objs(x), dtype=float).ravel()
-        cons = np.sort(np.asarray(model.get_cons(x), dtype=float).ravel())
+        objs = np.asarray(model.objectives(x), dtype=float).ravel()
+        cons = np.sort(np.asarray(model.constraints(x), dtype=float).ravel())
         samples.append({"seed": seed, "x": np.asarray(x, dtype=float), "objs": objs, "cons": cons})
     return {
         "rc": rc,

@@ -5,11 +5,15 @@
 # --------------------------------------------------%
 """``WeldedBeamProblem`` from ``pdo_2022``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Welded Beam Design Problem", bounds=((0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)), n_dims=4, n_cons=7)
 class WeldedBeamProblem(Engineer):
     """
     x = [x1, x2, x3, x4].
@@ -25,31 +29,20 @@ class WeldedBeamProblem(Engineer):
     then active at the published optimum x = [0.205730, 3.470489, 9.036624, 0.205730], f = 1.72486.
     """
 
-    name = "Welded Beam Design Problem"
+    XICHMA_MAX: Final[int] = 30000
+    P: Final[int] = 6000
+    L: Final[int] = 14
+    DELTA_MAX: Final[float] = 0.25
+    E: Final[int] = 30 * 10**6
+    THETA_MAX: Final[int] = 13600
+    G: Final[int] = 12 * 10**6
 
-    _n_dims = 4
-    _n_cons = 7
-    _bounds = (
-        (0.1, 2.0),
-        (0.1, 10.0),
-        (0.1, 10.0),
-        (0.1, 2.0),
-    )
-
-    xichma_max = 30000
-    P = 6000
-    L = 14
-    delta_max = 0.25
-    E = 30 * 10**6
-    theta_max = 13600
-    G = 12 * 10**6
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = x[0] ** 2 * x[1] * 1.10471 + 0.04811 * x[2] * x[3] * (14.0 + x[1])
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         Pc_X = 4.013 * self.E * np.sqrt(x[2] ** 2 * x[3] ** 6 / 36) / self.L**2 * (1.0 - x[2] * np.sqrt(self.E / (4 * self.G)) / (2 * self.L))
         J = 2 * (np.sqrt(2) * x[0] * x[1] * (x[1] ** 2 / 12 + ((x[0] + x[2]) / 2) ** 2))
@@ -60,11 +53,11 @@ class WeldedBeamProblem(Engineer):
         t_X = np.sqrt(t1**2 + 2 * t1 * t2 * x[1] / (2 * R) + t2**2)
         xichma_X = 6 * self.P * self.L / (x[3] * x[2] ** 2)
         delta_X = 4 * self.P * self.L**3 / (self.E * x[2] ** 3 * x[3])
-        g1 = t_X - self.theta_max
-        g2 = xichma_X - self.xichma_max
+        g1 = t_X - self.THETA_MAX
+        g2 = xichma_X - self.XICHMA_MAX
         g3 = x[0] - x[3]
         g4 = 0.10471 * x[0] ** 2 + 0.04811 * x[2] * x[3] * (14.0 + x[1]) - 5.0
         g5 = 0.125 - x[0]
-        g6 = delta_X - self.delta_max
+        g6 = delta_X - self.DELTA_MAX
         g7 = self.P - Pc_X
         return np.array([g1, g2, g3, g4, g5, g6, g7])

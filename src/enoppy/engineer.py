@@ -18,8 +18,16 @@ class Engineer(abc.ABC):
 
     All subclasses should implement the ``evaluate`` method for a particular problem.
 
+    The shape and the optima are declared privately (``_name``, ``_bounds``,
+    ``_n_dims``, ...) by :func:`~enoppy.define.define` or as class attributes,
+    and every one of them is exposed read-only here. The constants a problem
+    formula reads are UPPER_CASE ``Final`` attributes, so no solver or caller
+    edits a benchmark through an instance of it.
+
     Attributes
     ----------
+    name : str
+        The human-readable name of the problem, declared as ``_name``.
     bounds : list
         The lower/upper bounds of the problem. This a 2D-matrix of [lower, upper] array that contain the lower and upper bounds.
         By default, each problem has its own bounds. But user can try to put different bounds to test the problem.
@@ -36,13 +44,17 @@ class Engineer(abc.ABC):
         Note that some problems have multiple global minima, not all of which may be listed.
     """
 
-    name: ClassVar[str] = "Benchmark name"
+    _name: ClassVar[str] = "Benchmark name"
     _bounds: ClassVar[Sequence[tuple[float, float]] | np.ndarray | None] = None
     _n_dims: ClassVar[int | None] = None
     _n_objs: ClassVar[int] = 1
     _n_cons: ClassVar[int] = 0
     _n_eq_cons: ClassVar[int] = -1
     _n_ineq_cons: ClassVar[int] = -1
+    _f_global: ClassVar[float | None] = None
+    _x_global: ClassVar[np.ndarray | None] = None
+    _epsilon: ClassVar[float | None] = None
+    _w: ClassVar[float | None] = None
 
     def __init__(
         self,
@@ -54,8 +66,8 @@ class Engineer(abc.ABC):
         n_eq_cons: int | None = None,
         n_ineq_cons: int | None = None,
         bounds: Sequence[tuple[float, float]] | np.ndarray | None = None,
-        epsilon: float = 1e-4,
-        w: float = 1e8,
+        epsilon: float | None = None,
+        w: float | None = None,
     ) -> None:
         """
         Configure the problem's tolerance and penalty.
@@ -73,7 +85,7 @@ class Engineer(abc.ABC):
         n_objs : int, optional
             Number of objective functions; ``_n_objs`` when omitted.
         n_cons : int, optional
-            Number of constraints returned by :meth:`get_cons`; ``_n_cons`` when omitted.
+            Number of constraints returned by :meth:`constraints`; ``_n_cons`` when omitted.
         n_eq_cons : int, optional
             Number of equality constraints; ``_n_eq_cons`` when omitted.
         n_ineq_cons : int, optional
@@ -86,41 +98,69 @@ class Engineer(abc.ABC):
             Penalty weight of :meth:`default_penalty`.
         """
         cls = type(self)
-        if bounds is None:
-            declared = cls._bounds
-            if declared is not None:
-                # a private copy, so one instance cannot edit the class's bounds
-                bounds = declared.copy() if isinstance(declared, np.ndarray) else tuple(declared)
-        if n_dims is None:
-            n_dims = cls._n_dims if cls._n_dims is not None else (len(bounds) if bounds is not None else None)
+
+        def declared(key: str, given: object) -> object:
+            """Resolve one shape value: argument, then class attribute, then default.
+
+            A class attribute may be a callable taking the class, which is how a
+            base shared by several problems declares a shape that depends on its
+            subclasses.
+            """
+            if given is not None:
+                return given
+            value = getattr(cls, key, None)
+            return value(cls) if callable(value) else value
+
+        bounds = declared("_bounds", bounds)  # type: ignore[assignment]
+        if bounds is not None and not isinstance(bounds, np.ndarray):
+            # a private copy, so one instance cannot edit the class's bounds
+            bounds = tuple((float(pair[0]), float(pair[1])) for pair in bounds)
+        elif bounds is not None:
+            bounds = bounds.copy()
+        n_dims = declared("_n_dims", n_dims)  # type: ignore[assignment]
+        if n_dims is None and bounds is not None:
+            n_dims = len(bounds)
         if bounds is not None and n_dims is not None and len(bounds) != n_dims:
             msg = f"bounds has {len(bounds)} entries but n_dims is {n_dims}"
             raise ValueError(msg)
 
         self.__bounds: Sequence[tuple[float, float]] | np.ndarray | None = bounds
         self.__n_dims: int | None = n_dims
-        self.__n_objs: int = cls._n_objs if n_objs is None else n_objs
-        self.__n_cons: int = cls._n_cons if n_cons is None else n_cons
-        self.__n_eq_cons: int = cls._n_eq_cons if n_eq_cons is None else n_eq_cons
-        self.__n_ineq_cons: int = cls._n_ineq_cons if n_ineq_cons is None else n_ineq_cons
-        self.__epsilon: float = epsilon
-        self.__w: float = w
+        self.__n_objs: int = declared("_n_objs", n_objs)  # type: ignore[assignment]
+        self.__n_cons: int = declared("_n_cons", n_cons)  # type: ignore[assignment]
+        self.__n_eq_cons: int = declared("_n_eq_cons", n_eq_cons)  # type: ignore[assignment]
+        self.__n_ineq_cons: int = declared("_n_ineq_cons", n_ineq_cons)  # type: ignore[assignment]
+        self.__epsilon: float = epsilon if epsilon is not None else (cls._epsilon if cls._epsilon is not None else 1e-4)
+        self.__w: float = w if w is not None else (cls._w if cls._w is not None else 1e8)
         self.__f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] = f_penalty if callable(f_penalty) else self.default_penalty
 
-        self.f_global: float | None = getattr(self, "f_global", None)
-        self.x_global: np.ndarray | None = getattr(self, "x_global", None)
+        self.__f_global: float | None = cls._f_global
+        known = cls._x_global
+        self.__x_global: np.ndarray | None = np.asarray(known).copy() if known is not None else None
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the constraint functions for a given set of input values."""
         return np.zeros(self.n_cons)
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def get_cons(self, x: np.ndarray) -> np.ndarray:
+        """Return the constraint values; superseded by :meth:`constraints`."""
+        return self.constraints(x)
+
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the equality constraint functions for a given set of input values."""
         return np.zeros(0)
 
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Compute the values of the inequality constraint functions for a given set of input values."""
         return np.zeros(0)
+
+    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+        """Return the equality values; superseded by :meth:`equalities`."""
+        return self.equalities(x)
+
+    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+        """Return the inequality values; superseded by :meth:`inequalities`."""
+        return self.inequalities(x)
 
     @property
     def bounds(self) -> Sequence[tuple[float, float]] | np.ndarray:
@@ -176,6 +216,21 @@ class Engineer(abc.ABC):
     def f_penalty(self) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
         """The penalty function used by :meth:`evaluate`."""
         return self.__f_penalty
+
+    @property
+    def name(self) -> str:
+        """The human-readable name of the problem, declared as ``_name``."""
+        return self._name
+
+    @property
+    def f_global(self) -> float | None:
+        """Best-known objective value, ``None`` when unpublished."""
+        return self.__f_global
+
+    @property
+    def x_global(self) -> np.ndarray | None:
+        """A known location of the optimum, as a per-instance copy."""
+        return self.__x_global
 
     @property
     def lb(self) -> np.ndarray:
@@ -245,7 +300,7 @@ class Engineer(abc.ABC):
         return list_objs_new
 
     @abc.abstractmethod
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """
         Compute the objective functions of the problem.
 
@@ -259,6 +314,10 @@ class Engineer(abc.ABC):
         np.ndarray
             One value per objective.
         """
+
+    def get_objs(self, x: np.ndarray) -> np.ndarray:
+        """Return the objective values; superseded by :meth:`objectives`."""
+        return self.objectives(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """
@@ -280,7 +339,7 @@ class Engineer(abc.ABC):
         """
         self.check_solution(x)
         x = self.amend_position(x, self.lb, self.ub)
-        return self.f_penalty(self.get_objs(x), self.get_cons(x))
+        return self.f_penalty(self.objectives(x), self.constraints(x))
 
     def __call__(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution."""

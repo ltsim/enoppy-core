@@ -75,11 +75,11 @@ def test_create_solution_respects_bounds(rc: str) -> None:
 
 @pytest.mark.parametrize("rc", ALL_RC)
 def test_constraint_vector_is_aligned_with_declared_size(rc: str) -> None:
-    """get_cons returns exactly n_cons values in a 1-D vector."""
+    """constraints() returns exactly n_cons values in a 1-D vector."""
     problem = make_problem(rc)
     x = random_point(problem, SAMPLE_SEED)
-    objs = np.asarray(problem.get_objs(x), dtype=float).ravel()
-    cons = np.asarray(problem.get_cons(x), dtype=float)
+    objs = np.asarray(problem.objectives(x), dtype=float).ravel()
+    cons = np.asarray(problem.constraints(x), dtype=float)
     assert objs.size == problem.n_objs
     assert cons.ndim == 1, f"{rc} returned a {cons.ndim}-D constraint vector"
     assert len(cons) == problem.n_cons, f"{rc} declared {problem.n_cons} constraints, got {len(cons)}"
@@ -90,8 +90,8 @@ def test_values_finite_for_typical_solutions(rc: str) -> None:
     """Outside the known pathological problems, random points produce finite values."""
     problem = make_problem(rc)
     x = random_point(problem, SAMPLE_SEED)
-    assert np.isfinite(np.asarray(problem.get_objs(x), dtype=float)).all(), f"{rc} non-finite objective"
-    assert np.isfinite(np.asarray(problem.get_cons(x), dtype=float)).all(), f"{rc} non-finite constraint"
+    assert np.isfinite(np.asarray(problem.objectives(x), dtype=float)).all(), f"{rc} non-finite objective"
+    assert np.isfinite(np.asarray(problem.constraints(x), dtype=float)).all(), f"{rc} non-finite constraint"
     assert np.isfinite(np.asarray(problem.evaluate(np.array(x, dtype=float)), dtype=float)).all(), f"{rc} non-finite fitness"
 
 

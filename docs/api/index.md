@@ -10,7 +10,8 @@ so you can jump straight to what you need.
 
     ---
 
-    The abstract base class for every engineering problem in the library.
+    The abstract base class for every engineering problem in the library, and
+    the `define` decorator for declaring a problem's shape.
 
 -   [**ihaoavoa 2022**](ihaoavoa_2022.md)
 

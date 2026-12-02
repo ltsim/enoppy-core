@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Car side impact design problem", bounds=((0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)), n_dims=7, n_objs=3, n_cons=10)
 class CarSideImpactProblem(Engineer):
     """
     x = [x1, x2, x3, x4, x5, x6, x7].
@@ -17,14 +19,7 @@ class CarSideImpactProblem(Engineer):
     Original Ref:
     """
 
-    name = "Car side impact design problem"
-
-    _n_dims = 7
-    _n_cons = 10
-    _n_objs = 3
-    _bounds = ((0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         c1 = np.array([4.90, 6.67, 6.98, 4.01, 1.78, 1e-5, 2.73])
         V_mbp = 10.58 - 0.67275 * x[1] - 0.674 * x[0] * x[1]
@@ -34,7 +29,7 @@ class CarSideImpactProblem(Engineer):
         f3 = 0.5 * (V_mbp + V_fd)
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         V_mbp = 10.58 - 0.67275 * x[1] - 0.674 * x[0] * x[1]
         V_fd = 16.45 - 0.489 * x[2] * x[6] - 0.843 * x[4] * x[5]

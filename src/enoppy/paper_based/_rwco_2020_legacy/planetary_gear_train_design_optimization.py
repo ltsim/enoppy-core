@@ -64,6 +64,10 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         f1 = max([i1 - i01, i2 - i02, iR - i0R])
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         _N1, _N2, _N3, N4, _N5, N6, p = x[:6]
@@ -102,6 +106,10 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
         gx_values = self.get_ineq_cons(x)
         return np.concatenate((hx_values, gx_values))
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""

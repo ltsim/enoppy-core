@@ -5,11 +5,15 @@
 # --------------------------------------------------%
 """``ReinforcedConcreateBeamProblem`` from ``pdo_2022``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Reinforced Concreate Beam Design Problem", bounds=((0.0, 10.99), (28.0, 40.99), (5.0, 10.0)), n_dims=3, n_cons=2)
 class ReinforcedConcreateBeamProblem(Engineer):
     """
     x = [x1, x2, x3] = [index of the steel area As, width b, depth h].
@@ -18,28 +22,22 @@ class ReinforcedConcreateBeamProblem(Engineer):
     19(1), 2017: f = 29.4 As + 0.6 b h. Their optimum (As=6.32, b=34, h=8.5) gives f = 359.208.
     """
 
-    name = "Reinforced Concreate Beam Design Problem"
-
-    _n_dims = 3
-    _n_cons = 2
-    _bounds = ((0.0, 10.99), (28.0, 40.99), (5.0, 10.0))
-
     #: Candidate steel areas 6-11; the decision variable indexes this list sorted ascending.
-    areas = (6.0, 6.16, 6.32, 6.6, 7.0, 7.11, 7.2, 7.8, 7.9, 8.0, 8.4)
+    AREAS: Final[tuple[float, ...]] = (6.0, 6.16, 6.32, 6.6, 7.0, 7.11, 7.2, 7.8, 7.9, 8.0, 8.4)
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x = np.array(x, dtype=float)
-        x[0] = self.areas[int(x[0])]
+        x[0] = self.AREAS[int(x[0])]
         x[1] = int(x[1])
         return x
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 29.4 * x[0] + 0.6 * x[1] * x[2]
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = x[1] / x[2] - 4
         g2 = 180 + 7.375 * x[0] ** 2 / x[2] - x[0] * x[1]
@@ -50,6 +48,6 @@ class ReinforcedConcreateBeamProblem(Engineer):
         self.check_solution(x)
         if not isinstance(x[0], int):
             x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
+        list_objs = self.objectives(x)
+        list_cons = self.constraints(x)
         return self.f_penalty(list_objs, list_cons)

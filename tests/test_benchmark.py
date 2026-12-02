@@ -11,7 +11,7 @@ from enoppy.engineer import Engineer
 
 
 class _Engineer(Engineer):
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective; only the base class is under test."""
         return np.zeros(1)
 

@@ -7,9 +7,11 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Gear Train Design Problem", bounds=((12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99)), n_dims=4)
 class GearTrainProblem(Engineer):
     """
     Unconstrained discrete design optimization problem.
@@ -17,12 +19,7 @@ class GearTrainProblem(Engineer):
         [x1, x2, x3, x4] = [n_A, n_B, n_C, n_D].
     """
 
-    name = "Gear Train Design Problem"
-
-    _n_dims = 4
-    _bounds = ((12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99))
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = (1.0 / 6.931 - x[2] * x[1] / (x[0] * x[3])) ** 2
         return np.array([f1])
@@ -31,6 +28,6 @@ class GearTrainProblem(Engineer):
         """Amend the candidate solution so it satisfies the problem's constraints."""
         return np.asarray(x, int)
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         return np.array([])

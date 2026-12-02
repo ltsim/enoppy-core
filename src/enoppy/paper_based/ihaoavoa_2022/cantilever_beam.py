@@ -7,24 +7,20 @@
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_dims=5, n_cons=1)
 class CantileverBeamProblem(Engineer):
     """x = [x1, x2, x3, x4, x5]."""
 
-    name = "Cantilever beam design problem"
-
-    _n_dims = 5
-    _n_cons = 1
-    _bounds = [(0.01, 100.0)] * 5
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         f1 = 0.6224 * np.sum(x)
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         g1 = 61 / x[0] ** 3 + 27 / x[1] ** 3 + 19 / x[2] ** 3 + 7 / x[3] ** 3 + 1 / x[4] ** 3
         return np.array([g1])

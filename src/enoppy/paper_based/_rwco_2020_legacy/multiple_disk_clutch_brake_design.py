@@ -51,6 +51,10 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         f1 = np.pi * (x[1] ** 2 - x[0] ** 2) * x[2] * (x[4] + 1) * self.rho
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the inequality constraint function values for the candidate solution."""
         Rsr = 2 / 3 * (x[1] ** 3 - x[0] ** 3) / (x[1] ** 2 * x[0] ** 2)
@@ -75,6 +79,10 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
     def get_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         return self.get_ineq_cons(x)
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""

@@ -85,6 +85,10 @@ class BlendingPoolingSeparationProblem(Engineer):
         f1 = 0.9979 + 0.00432 * x[4] + 0.01517 * x[12]
         return np.array([f1])
 
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_objs."""
+        return self.get_objs(x)
+
     def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
         """Compute the equality constraint function values for the candidate solution."""
         hx = np.zeros(self.n_eq_cons)
@@ -126,6 +130,10 @@ class BlendingPoolingSeparationProblem(Engineer):
         """Compute the constraint function values for the candidate solution."""
         hx_list = self.get_eq_cons(x)
         return np.array([np.abs(hval) - self.epsilon for hval in hx_list])
+
+    def constraints(self, x: np.ndarray) -> np.ndarray:
+        """Alias kept because the base class renamed get_cons."""
+        return self.get_cons(x)
 
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution using the configured penalty function."""

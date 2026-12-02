@@ -5,11 +5,15 @@
 # --------------------------------------------------%
 """``MultiProductBatchPlantProblem`` from ``moeosma_2023``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define, frozen
 from enoppy.engineer import Engineer
 
 
+@define(name="Multi-product batch plant problem", bounds=tuple([(0.51, 3.49)] * 3 + [(250, 2500)] * 3 + [(6, 20), (4, 16), (40, 700), (10, 450)]), n_dims=10, n_objs=3, n_cons=10)
 class MultiProductBatchPlantProblem(Engineer):
     """
     x = [N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2] = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10].
@@ -19,21 +23,14 @@ class MultiProductBatchPlantProblem(Engineer):
     Bounds and constraints also match the MOEOSMA authors' code (https://github.com/Shihong-Yin/MOEOSMA).
     """
 
-    name = "Multi-product batch plant problem"
-
-    N = 2
-    M = 3
-    alpha = np.array([250, 250, 250])
-    beta = np.array([0.6, 0.6, 0.6])
-    H = 6000
-    Q = np.array([40000, 20000])
-    S = np.array([[2, 3, 4], [4, 6, 3]])
-    t = np.array([[8, 20, 8], [16, 4, 4]])
-
-    _n_dims = 10
-    _n_objs = 3
-    _n_cons = 10
-    _bounds = tuple([(0.51, 3.49)] * 3 + [(250, 2500)] * 3 + [(6, 20), (4, 16), (40, 700), (10, 450)])
+    N: Final[int] = 2
+    M: Final[int] = 3
+    ALPHA: Final[np.ndarray] = frozen([250, 250, 250])
+    BETA: Final[np.ndarray] = frozen([0.6, 0.6, 0.6])
+    H: Final[int] = 6000
+    Q: Final[np.ndarray] = frozen([40000, 20000])
+    S: Final[np.ndarray] = frozen([[2, 3, 4], [4, 6, 3]])
+    T: Final[np.ndarray] = frozen([[8, 20, 8], [16, 4, 4]])
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round the unit counts N1..N3 on a copy of the solution."""
@@ -41,20 +38,20 @@ class MultiProductBatchPlantProblem(Engineer):
         x[: self.M] = np.sign(x[: self.M]) * np.floor(np.abs(x[: self.M]) + 0.5)  # MATLAB round(): half away from zero
         return x
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         x = self.amend_position(x)
-        f1 = np.sum(self.alpha * x[: self.M] * (x[self.M : 2 * self.M] ** self.beta))
+        f1 = np.sum(self.ALPHA * x[: self.M] * (x[self.M : 2 * self.M] ** self.BETA))
         f2 = 65 * (self.Q[0] / x[8] + self.Q[1] / x[9]) + 0.08 * self.Q[0] + 0.1 * self.Q[1]
         f3 = self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         x = self.amend_position(x)
         units, volumes = x[: self.M], x[self.M : 2 * self.M]
         cycle_times, batches = x[2 * self.M : 2 * self.M + self.N], x[2 * self.M + self.N :]
         g1 = np.array([np.sum(self.Q * cycle_times / batches) - self.H])
         g2 = self.S.T @ batches - volumes
-        g3 = (self.t - np.outer(cycle_times, units)).ravel()
+        g3 = (self.T - np.outer(cycle_times, units)).ravel()
         return np.concatenate([g1, g2, g3])

@@ -21,13 +21,11 @@ MATLAB evaluator.
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING
+from typing import ClassVar
 
 import numpy as np
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 from ._common import F_GLOBAL, equality_as_inequality, load_data
@@ -167,6 +165,14 @@ def _dairy_constraints(x: np.ndarray, case: int) -> np.ndarray:
     )
 
 
+@define(
+    name="Livestock Feed Ration Optimization",
+    bounds=lambda cls: [(0.0, 10.0)] * cls.DIMS,
+    n_dims=lambda cls: cls.DIMS,
+    n_cons=lambda cls: 15 if cls.BEEF else 7,
+    n_eq_cons=lambda cls: 1 if cls.BEEF else 6,
+    n_ineq_cons=lambda cls: 14 if cls.BEEF else 1,
+)
 class _LivestockFeedRationProblem(Engineer):
     """Shared base for the seven livestock feed ration problems (RC51-RC57).
 
@@ -175,31 +181,11 @@ class _LivestockFeedRationProblem(Engineer):
     single all-zero inequality the MATLAB evaluator returns).
     """
 
-    name = "Livestock Feed Ration Optimization"
-    dims = 59
-    rc = 51
-    beef = True
-    f_global: float | None = None
-    #: Constraint layout: beef has 14 nutrient ranges plus one equality, dairy six equalities.
-    n_cons_case = 15
-    n_eq_cons_case = 1
-    n_ineq_cons_case = 14
+    DIMS: ClassVar[int] = 59
+    RC: ClassVar[int] = 51
+    BEEF: ClassVar[bool] = True
 
-    def __init__(
-        self,
-        f_penalty: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
-    ) -> None:
-        """Initialize the ration problem with bounds ``[0, 10]`` per ingredient."""
-        super().__init__(
-            n_dims=self.dims,
-            n_cons=self.n_cons_case,
-            n_eq_cons=self.n_eq_cons_case,
-            n_ineq_cons=self.n_ineq_cons_case,
-            bounds=tuple([(0.0, 10.0)] * self.dims),
-            f_penalty=f_penalty,
-        )
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the ration cost ``sum(x .* price_row)``.
 
         Parameters
@@ -212,10 +198,10 @@ class _LivestockFeedRationProblem(Engineer):
         np.ndarray
             Single-element objective vector.
         """
-        table = _feed_table() if self.beef else _dairy_table()
+        table = _feed_table() if self.BEEF else _dairy_table()
         return np.array([float(np.asarray(x, dtype=float) @ table[0])])
 
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Return the inequality constraints in the ``g(x) <= 0`` convention.
 
         For the beef cases these are the 14 nutrient-range constraints; the
@@ -231,11 +217,11 @@ class _LivestockFeedRationProblem(Engineer):
         np.ndarray
             14 values (beef) or a single zero (dairy).
         """
-        if self.beef:
-            return _beef_constraints(x, self.rc - 50)[0]
+        if self.BEEF:
+            return _beef_constraints(x, self.RC - 50)[0]
         return np.zeros(1)
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw equality constraints ``h(x)``.
 
         Parameters
@@ -248,11 +234,11 @@ class _LivestockFeedRationProblem(Engineer):
         np.ndarray
             One value (beef) or six values (dairy).
         """
-        if self.beef:
-            return _beef_constraints(x, self.rc - 50)[1]
-        return _dairy_constraints(x, self.rc - 54)
+        if self.BEEF:
+            return _beef_constraints(x, self.RC - 50)[1]
+        return _dairy_constraints(x, self.RC - 54)
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -265,83 +251,67 @@ class _LivestockFeedRationProblem(Engineer):
         np.ndarray
             Concatenation of the inequalities and folded equalities.
         """
-        return np.concatenate([self.get_ineq_cons(x), equality_as_inequality(self.get_eq_cons(x), self.epsilon)])
+        return np.concatenate([self.inequalities(x), equality_as_inequality(self.equalities(x), self.epsilon)])
 
 
+@define(name="Livestock Feed Ration - Beef Cattle (case 1)", f_global=F_GLOBAL[51])
 class LivestockFeedRationBeefCattleCase1Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for beef cattle, case 1 (RC51)."""
 
-    name = "Livestock Feed Ration - Beef Cattle (case 1)"
-    dims = 59
-    rc = 51
-    beef = True
-    f_global = F_GLOBAL[51]
+    DIMS: ClassVar[int] = 59
+    RC: ClassVar[int] = 51
+    BEEF: ClassVar[bool] = True
 
 
+@define(name="Livestock Feed Ration - Beef Cattle (case 2)", f_global=F_GLOBAL[52])
 class LivestockFeedRationBeefCattleCase2Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for beef cattle, case 2 (RC52)."""
 
-    name = "Livestock Feed Ration - Beef Cattle (case 2)"
-    dims = 59
-    rc = 52
-    beef = True
-    f_global = F_GLOBAL[52]
+    DIMS: ClassVar[int] = 59
+    RC: ClassVar[int] = 52
+    BEEF: ClassVar[bool] = True
 
 
+@define(name="Livestock Feed Ration - Beef Cattle (case 3)", f_global=F_GLOBAL[53])
 class LivestockFeedRationBeefCattleCase3Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for beef cattle, case 3 (RC53)."""
 
-    name = "Livestock Feed Ration - Beef Cattle (case 3)"
-    dims = 59
-    rc = 53
-    beef = True
-    f_global = F_GLOBAL[53]
+    DIMS: ClassVar[int] = 59
+    RC: ClassVar[int] = 53
+    BEEF: ClassVar[bool] = True
 
 
+@define(name="Livestock Feed Ration - Beef Cattle (case 4)", f_global=F_GLOBAL[54])
 class LivestockFeedRationBeefCattleCase4Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for beef cattle, case 4 (RC54)."""
 
-    name = "Livestock Feed Ration - Beef Cattle (case 4)"
-    dims = 59
-    rc = 54
-    beef = True
-    f_global = F_GLOBAL[54]
+    DIMS: ClassVar[int] = 59
+    RC: ClassVar[int] = 54
+    BEEF: ClassVar[bool] = True
 
 
+@define(name="Livestock Feed Ration - Dairy Cattle (case 1)", f_global=F_GLOBAL[55])
 class LivestockFeedRationDairyCattleCase1Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for dairy cattle, case 1 (RC55)."""
 
-    name = "Livestock Feed Ration - Dairy Cattle (case 1)"
-    dims = 64
-    rc = 55
-    beef = False
-    f_global = F_GLOBAL[55]
-    n_cons_case = 7
-    n_eq_cons_case = 6
-    n_ineq_cons_case = 1
+    DIMS: ClassVar[int] = 64
+    RC: ClassVar[int] = 55
+    BEEF: ClassVar[bool] = False
 
 
+@define(name="Livestock Feed Ration - Dairy Cattle (case 2)", f_global=F_GLOBAL[56])
 class LivestockFeedRationDairyCattleCase2Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for dairy cattle, case 2 (RC56)."""
 
-    name = "Livestock Feed Ration - Dairy Cattle (case 2)"
-    dims = 64
-    rc = 56
-    beef = False
-    f_global = F_GLOBAL[56]
-    n_cons_case = 7
-    n_eq_cons_case = 6
-    n_ineq_cons_case = 1
+    DIMS: ClassVar[int] = 64
+    RC: ClassVar[int] = 56
+    BEEF: ClassVar[bool] = False
 
 
+@define(name="Livestock Feed Ration - Dairy Cattle (case 3)", f_global=F_GLOBAL[57])
 class LivestockFeedRationDairyCattleCase3Problem(_LivestockFeedRationProblem):
     """Livestock feed ration optimization for dairy cattle, case 3 (RC57)."""
 
-    name = "Livestock Feed Ration - Dairy Cattle (case 3)"
-    dims = 64
-    rc = 57
-    beef = False
-    f_global = F_GLOBAL[57]
-    n_cons_case = 7
-    n_eq_cons_case = 6
-    n_ineq_cons_case = 1
+    DIMS: ClassVar[int] = 64
+    RC: ClassVar[int] = 57
+    BEEF: ClassVar[bool] = False

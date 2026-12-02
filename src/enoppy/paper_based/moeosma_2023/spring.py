@@ -5,13 +5,15 @@
 # --------------------------------------------------%
 """``SpringProblem`` from ``moeosma_2023``."""
 
-from typing import ClassVar
+from typing import Final
 
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(name="Spring Design Problem", bounds=((0, 41.99), (1.0, 30.0), (1, 32)), n_dims=3, n_objs=2, n_cons=8)
 class SpringProblem(Engineer):
     """
     x = [x1, x2, x3] = [d, D, N].
@@ -24,15 +26,8 @@ class SpringProblem(Engineer):
     rather than numerical order.
     """
 
-    name = "Spring Design Problem"
-
-    _n_dims = 3
-    _n_objs = 2
-    _n_cons = 8
-    _bounds = ((0, 41.99), (1.0, 30.0), (1, 32))
-
     #: Standard wire diameters, sorted ascending; the first decision variable indexes this.
-    wire: ClassVar[tuple[float, ...]] = tuple(
+    WIRE: Final[tuple[float, ...]] = tuple(
         sorted(
             (
                 0.009,
@@ -46,7 +41,7 @@ class SpringProblem(Engineer):
                 0.0162,
                 0.0173,
                 0.018,
-                0.020,
+                0.02,
                 0.023,
                 0.025,
                 0.028,
@@ -57,10 +52,10 @@ class SpringProblem(Engineer):
                 0.054,
                 0.063,
                 0.072,
-                0.080,
+                0.08,
                 0.092,
                 0.0105,
-                0.120,
+                0.12,
                 0.135,
                 0.148,
                 0.162,
@@ -76,7 +71,7 @@ class SpringProblem(Engineer):
                 0.362,
                 0.394,
                 0.4375,
-                0.500,
+                0.5,
             )
         )
     )
@@ -84,11 +79,11 @@ class SpringProblem(Engineer):
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x = np.array(x, dtype=float)
-        x[0] = self.wire[int(x[0])]
+        x[0] = self.WIRE[int(x[0])]
         x[2] = int(x[2])
         return x
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         d, D, N = x
         C = D / d
@@ -97,7 +92,7 @@ class SpringProblem(Engineer):
         f2 = 8000 * cf * D / (np.pi * d**3)
         return np.array([f1, f2])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
         G = 11.5 * 10**6
         K = G * (x[0] ** 4) / (8 * x[2] * (x[1] ** 3))
@@ -120,6 +115,6 @@ class SpringProblem(Engineer):
         self.check_solution(x)
         if not isinstance(x[0], int):
             x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
+        list_objs = self.objectives(x)
+        list_cons = self.constraints(x)
         return self.f_penalty(list_objs, list_cons)

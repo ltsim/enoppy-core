@@ -26,13 +26,25 @@ reverse of the legacy enoppy file order.
 
 from __future__ import annotations
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define, frozen
 from enoppy.engineer import Engineer
 
 from ._common import F_GLOBAL, RC_META, equality_as_inequality
 
 
+@define(
+    name="Heat Exchanger Network Design (case 1)",
+    bounds=np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)]),
+    n_dims=9,
+    n_cons=RC_META[1][2],
+    n_eq_cons=8,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[1],
+)
 class HeatExchangerNetworkDesignCase1Problem(Engineer):
     """Heat Exchanger Network Design case 1 (RC01), nine continuous variables.
 
@@ -41,16 +53,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
     temperature differences.
     """
 
-    name = "Heat Exchanger Network Design (case 1)"
-
-    _n_dims = 9
-    _n_cons = RC_META[1][2]
-    _n_eq_cons = 8
-    _n_ineq_cons = 0
-    _bounds = np.array([(0.0, 10.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0), (1000.0, 2000000.0), (0.0, 600.0), (100.0, 600.0), (100.0, 600.0), (100.0, 900.0)])
-    f_global = F_GLOBAL[1]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the exchanger-area cost ``35*x1**0.6 + 35*x2**0.6``.
 
         Parameters
@@ -65,7 +68,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         """
         return np.array([35.0 * x[0] ** 0.6 + 35.0 * x[1] ** 0.6])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw eight equality constraints ``h(x)`` of the network.
 
         Parameters
@@ -89,7 +92,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         hx[7] = x[5] * np.log(abs(x[8] - x[6]) + 1e-8) - x[5] * np.log(600.0) - x[8] + x[6] + 600.0
         return hx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -102,23 +105,12 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         np.ndarray
             Eight folded constraint values.
         """
-        return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
+        return equality_as_inequality(self.equalities(x), self.epsilon)
 
 
-class HeatExchangerNetworkDesignCase2Problem(Engineer):
-    """Heat Exchanger Network Design case 2 (RC02), eleven continuous variables.
-
-    Minimizes the sum of three area-cost terms subject to six duty-balance and
-    three log-mean-temperature-difference equalities.
-    """
-
-    name = "Heat Exchanger Network Design (case 2)"
-
-    _n_dims = 11
-    _n_cons = RC_META[2][2]
-    _n_eq_cons = 9
-    _n_ineq_cons = 0
-    _bounds = np.array(
+@define(
+    name="Heat Exchanger Network Design (case 2)",
+    bounds=np.array(
         [
             (10**4, 0.819 * 10**6),
             (10**4, 1.131 * 10**6),
@@ -132,10 +124,21 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
             (100.0, 300.0),
             (100.0, 400.0),
         ]
-    )
-    f_global = F_GLOBAL[2]
+    ),
+    n_dims=11,
+    n_cons=RC_META[2][2],
+    n_eq_cons=9,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[2],
+)
+class HeatExchangerNetworkDesignCase2Problem(Engineer):
+    """Heat Exchanger Network Design case 2 (RC02), eleven continuous variables.
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    Minimizes the sum of three area-cost terms subject to six duty-balance and
+    three log-mean-temperature-difference equalities.
+    """
+
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the three-term area cost of the exchanger network.
 
         Parameters
@@ -150,7 +153,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         """
         return np.array([(x[0] / (120.0 * x[3])) ** 0.6 + (x[1] / (80.0 * x[4])) ** 0.6 + (x[2] / (40.0 * x[5])) ** 0.6])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw nine equality constraints ``h(x)`` of the network.
 
         Parameters
@@ -175,7 +178,7 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         hx[8] = x[5] * np.log(abs(x[10] - x[7]) + 1e-8) - x[5] * np.log(100.0) - x[10] + x[7] + 100.0
         return hx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -188,9 +191,18 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         np.ndarray
             Nine folded constraint values.
         """
-        return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
+        return equality_as_inequality(self.equalities(x), self.epsilon)
 
 
+@define(
+    name="Optimal Operation of Alkylation Unit",
+    bounds=np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)]),
+    n_dims=7,
+    n_cons=RC_META[3][2],
+    n_eq_cons=0,
+    n_ineq_cons=14,
+    f_global=F_GLOBAL[3],
+)
 class OptimalOperationAlkylationUnitProblem(Engineer):
     """Optimal Operation of an Alkylation Unit (RC03), seven continuous variables.
 
@@ -198,16 +210,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
     nonlinear inequalities model reaction yield, octane, and recycle balances.
     """
 
-    name = "Optimal Operation of Alkylation Unit"
-
-    _n_dims = 7
-    _n_cons = RC_META[3][2]
-    _n_eq_cons = 0
-    _n_ineq_cons = 14
-    _bounds = np.array([(1000.0, 2000.0), (0.0, 100.0), (2000.0, 4000.0), (0.0, 100.0), (0.0, 100.0), (0.0, 20.0), (0.0, 200.0)])
-    f_global = F_GLOBAL[3]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the negated operating profit of the alkylation unit.
 
         Parameters
@@ -223,7 +226,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         f1 = -1.715 * x[0] - 0.035 * x[0] * x[5] - 4.0565 * x[2] - 10.0 * x[1] + 0.063 * x[2] * x[4]
         return np.array([f1])
 
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Return the fourteen process inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -253,7 +256,7 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         gx[13] = 1.22 * x[2] - x[5] * x[0] - x[0] + 1.0
         return gx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints (this problem has only inequalities).
 
         Parameters
@@ -266,9 +269,18 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         np.ndarray
             Fourteen inequality values.
         """
-        return self.get_ineq_cons(x)
+        return self.inequalities(x)
 
 
+@define(
+    name="Reactor Network Design",
+    bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (1e-05, 16.0), (1e-05, 16.0)),
+    n_dims=6,
+    n_cons=RC_META[4][2],
+    n_eq_cons=4,
+    n_ineq_cons=1,
+    f_global=F_GLOBAL[4],
+)
 class ReactorNetworkDesignProblem(Engineer):
     """Reactor Network Design (RC04), six continuous variables.
 
@@ -277,22 +289,13 @@ class ReactorNetworkDesignProblem(Engineer):
     total-volume inequality.
     """
 
-    name = "Reactor Network Design"
-
-    _n_dims = 6
-    _n_cons = RC_META[4][2]
-    _n_eq_cons = 4
-    _n_ineq_cons = 1
-    _bounds = ((0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (1e-05, 16.0), (1e-05, 16.0))
-    f_global = F_GLOBAL[4]
-
     #: First-order rate constants of the two-CSTR network.
-    k1 = 0.09755988
-    k2 = 0.99 * 0.09755988
-    k3 = 0.0391908
-    k4 = 0.9 * 0.0391908
+    K1: Final[float] = 0.09755988
+    K2: Final[float] = 0.99 * 0.09755988
+    K3: Final[float] = 0.0391908
+    K4: Final[float] = 0.9 * 0.0391908
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the negated outlet concentration ``-x4``.
 
         Parameters
@@ -307,7 +310,7 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.array([-x[3]])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw four steady-state mass-balance equalities ``h(x)``.
 
         Parameters
@@ -321,13 +324,13 @@ class ReactorNetworkDesignProblem(Engineer):
             Four raw equality values (feasible when ``|h| <= epsilon``).
         """
         hx = np.zeros(self.n_eq_cons)
-        hx[0] = x[0] + self.k1 * x[1] * x[4] - 1.0
-        hx[1] = x[1] - x[0] + self.k2 * x[1] * x[5]
-        hx[2] = x[2] + x[0] + self.k3 * x[2] * x[4] - 1.0
-        hx[3] = x[3] - x[2] + x[1] - x[0] + self.k4 * x[3] * x[5]
+        hx[0] = x[0] + self.K1 * x[1] * x[4] - 1.0
+        hx[1] = x[1] - x[0] + self.K2 * x[1] * x[5]
+        hx[2] = x[2] + x[0] + self.K3 * x[2] * x[4] - 1.0
+        hx[3] = x[3] - x[2] + x[1] - x[0] + self.K4 * x[3] * x[5]
         return hx
 
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Return the reactor-volume inequality ``sqrt(x5) + sqrt(x6) - 4``.
 
         Parameters
@@ -342,7 +345,7 @@ class ReactorNetworkDesignProblem(Engineer):
         """
         return np.array([np.sqrt(x[4]) + np.sqrt(x[5]) - 4.0])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -355,9 +358,18 @@ class ReactorNetworkDesignProblem(Engineer):
         np.ndarray
             Concatenation of four folded equalities and one inequality.
         """
-        return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
+        return np.concatenate([equality_as_inequality(self.equalities(x), self.epsilon), self.inequalities(x)])
 
 
+@define(
+    name="Haverly's Pooling Problem",
+    bounds=np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)]),
+    n_dims=9,
+    n_cons=RC_META[5][2],
+    n_eq_cons=4,
+    n_ineq_cons=2,
+    f_global=F_GLOBAL[5],
+)
 class HaverlyPoolingProblem(Engineer):
     """Haverly's Pooling Problem (RC05), nine continuous variables.
 
@@ -366,16 +378,7 @@ class HaverlyPoolingProblem(Engineer):
     quality-blending inequalities.
     """
 
-    name = "Haverly's Pooling Problem"
-
-    _n_dims = 9
-    _n_cons = RC_META[5][2]
-    _n_eq_cons = 4
-    _n_ineq_cons = 2
-    _bounds = np.array([(0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 100.0), (0.0, 200.0), (0.0, 100.0), (0.0, 200.0)])
-    f_global = F_GLOBAL[5]
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the negated pool revenue (maximum turns into a minimum).
 
         Parameters
@@ -391,7 +394,7 @@ class HaverlyPoolingProblem(Engineer):
         f1 = -(9.0 * x[0] + 15.0 * x[1] - 6.0 * x[2] - 16.0 * x[3] - 10.0 * (x[4] + x[5]))
         return np.array([f1])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw four material-balance equalities ``h(x)``.
 
         Parameters
@@ -411,7 +414,7 @@ class HaverlyPoolingProblem(Engineer):
         hx[3] = x[8] * x[6] + x[8] * x[7] - 3.0 * x[2] - x[3]
         return hx
 
-    def get_ineq_cons(self, x: np.ndarray) -> np.ndarray:
+    def inequalities(self, x: np.ndarray) -> np.ndarray:
         """Return the two quality-blending inequalities in the ``g(x) <= 0`` convention.
 
         Parameters
@@ -429,7 +432,7 @@ class HaverlyPoolingProblem(Engineer):
         gx[1] = x[8] * x[7] + 2.0 * x[5] - 1.5 * x[1]
         return gx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -442,9 +445,18 @@ class HaverlyPoolingProblem(Engineer):
         np.ndarray
             Concatenation of four folded equalities and two inequalities.
         """
-        return np.concatenate([equality_as_inequality(self.get_eq_cons(x), self.epsilon), self.get_ineq_cons(x)])
+        return np.concatenate([equality_as_inequality(self.equalities(x), self.epsilon), self.inequalities(x)])
 
 
+@define(
+    name="Blending-Pooling-Separation Problem",
+    bounds=lambda cls: [(0.0, float(hi)) for hi in cls.UB],
+    n_dims=38,
+    n_cons=RC_META[6][2],
+    n_eq_cons=32,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[6],
+)
 class BlendingPoolingSeparationProblem(Engineer):
     """Blending-Pooling-Separation problem (RC06), thirty-eight continuous variables.
 
@@ -453,19 +465,49 @@ class BlendingPoolingSeparationProblem(Engineer):
     fraction-sum closure (several forced-zero composition variables).
     """
 
-    name = "Blending-Pooling-Separation Problem"
-
     #: Cal_par upper bounds; the lower bound is zero for every variable.
-    _UB = (90, 150, 90, 150, 90, 90, 150, 90, 90, 90, 150, 150, 90, 90, 150, 90, 150, 90, 150, 90, 1, 1.2, 1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 0.5, 1.2, 0.5, 1.2, 1.2, 0.5, 1.2, 1.2)
-    _n_dims = 38
-    _n_cons = RC_META[6][2]
-    _n_eq_cons = 32
-    _n_ineq_cons = 0
-    f_global = F_GLOBAL[6]
+    UB: Final[tuple[float, ...]] = (
+        90,
+        150,
+        90,
+        150,
+        90,
+        90,
+        150,
+        90,
+        90,
+        90,
+        150,
+        150,
+        90,
+        90,
+        150,
+        90,
+        150,
+        90,
+        150,
+        90,
+        1,
+        1.2,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        0.5,
+        0.5,
+        0.5,
+        1.2,
+        0.5,
+        1.2,
+        1.2,
+        0.5,
+        1.2,
+        1.2,
+    )
 
-    _bounds = tuple((0.0, float(hi)) for hi in _UB)
-
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the blend cost ``0.9979 + 0.00432*x5 + 0.01517*x13``.
 
         Parameters
@@ -480,7 +522,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         """
         return np.array([0.9979 + 0.00432 * x[4] + 0.01517 * x[12]])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw thirty-two balance and closure equalities ``h(x)``.
 
         Follows the official ``prob_k == 6`` block of ``cec20_func.m``, where
@@ -532,7 +574,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         hx[31] = x[34]
         return hx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -545,9 +587,44 @@ class BlendingPoolingSeparationProblem(Engineer):
         np.ndarray
             Thirty-two folded constraint values.
         """
-        return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
+        return equality_as_inequality(self.equalities(x), self.epsilon)
 
 
+def _rc07_box() -> tuple[np.ndarray, np.ndarray]:
+    """Build the RC07 Cal_par bounds, then freeze them.
+
+    ``Cal_par.m`` starts from the unit interval and writes single entries to it,
+    so the arrays are assembled the same way. Doing that in the class body would
+    leave a mutable constant shared by every instance; here the mutation ends
+    before :func:`~enoppy.define.frozen` hands the box to the class.
+
+    Returns
+    -------
+    tuple[np.ndarray, np.ndarray]
+        The read-only lower and upper bound vectors.
+    """
+    lower = np.zeros(48)
+    lower[[23, 25, 27, 30]] = 0.849999
+    upper = np.ones(48)
+    upper[3] = 140.0
+    upper[[24, 26, 31, 34, 36, 28]] = 30.0
+    upper[[1, 2, 4, 12, 13, 14]] = 90.0
+    upper[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
+    return frozen(lower), frozen(upper)
+
+
+_RC07_LB, _RC07_UB = _rc07_box()
+
+
+@define(
+    name="Propane, Isobutane, n-Butane Nonsharp Separation",
+    bounds=lambda cls: np.column_stack([cls._lb, cls._ub]),
+    n_dims=48,
+    n_cons=RC_META[7][2],
+    n_eq_cons=38,
+    n_ineq_cons=0,
+    f_global=F_GLOBAL[7],
+)
 class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
     """Propane, Isobutane, n-Butane Nonsharp Separation (RC07), forty-eight variables.
 
@@ -556,28 +633,14 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
     and composition-closure equalities.
     """
 
-    name = "Propane, Isobutane, n-Butane Nonsharp Separation"
-
-    _n_dims = 48
-    _n_cons = RC_META[7][2]
-    _n_eq_cons = 38
-    _n_ineq_cons = 0
-    f_global = F_GLOBAL[7]
-
     #: Utility-cost polynomial coefficients of the fitted two-column model.
-    c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
+    C: Final[np.ndarray] = frozen([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
 
     #: Cal_par box: the unit interval with the composition and flow ranges overridden.
-    _lb = np.zeros(48)
-    _lb[[23, 25, 27, 30]] = 0.849999
-    _ub = np.ones(48)
-    _ub[3] = 140.0
-    _ub[[24, 26, 31, 34, 36, 28]] = 30.0
-    _ub[[1, 2, 4, 12, 13, 14]] = 90.0
-    _ub[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
-    _bounds = np.column_stack([_lb, _ub])
+    _lb: Final[np.ndarray] = _RC07_LB
+    _ub: Final[np.ndarray] = _RC07_UB
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return the fitted two-column separation cost.
 
         Mirrors the coefficient matrix ``c`` of the official block: each column
@@ -594,7 +657,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         np.ndarray
             Single-element objective vector.
         """
-        c = self.c
+        c = self.C
         f1 = (
             c[0, 0]
             + (c[1, 0] + c[2, 0] * x[23] + c[3, 0] * x[27] + c[4, 0] * x[32] + c[5, 0] * x[33]) * x[4]
@@ -603,7 +666,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         )
         return np.array([f1])
 
-    def get_eq_cons(self, x: np.ndarray) -> np.ndarray:
+    def equalities(self, x: np.ndarray) -> np.ndarray:
         """Return the raw thirty-eight stream and composition equalities ``h(x)``.
 
         Follows the official ``prob_k == 7`` block of ``cec20_func.m``, with
@@ -660,7 +723,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         hx[37] = x[45]
         return hx
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Return all constraints, equalities folded as ``|h| - epsilon <= 0``.
 
         Parameters
@@ -673,4 +736,4 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         np.ndarray
             Thirty-eight folded constraint values.
         """
-        return equality_as_inequality(self.get_eq_cons(x), self.epsilon)
+        return equality_as_inequality(self.equalities(x), self.epsilon)

@@ -34,8 +34,8 @@ def test_values_match_baseline(rc: str) -> None:
         x = np.asarray(sample["x"], dtype=float)
         assert len(x) == problem.n_dims, f"{rc}: recorded input has {len(x)} values, problem wants {problem.n_dims}"
 
-        objs = np.asarray(problem.get_objs(x), dtype=float).ravel()
-        cons = np.sort(np.asarray(problem.get_cons(x), dtype=float).ravel())
+        objs = np.asarray(problem.objectives(x), dtype=float).ravel()
+        cons = np.sort(np.asarray(problem.constraints(x), dtype=float).ravel())
         np.testing.assert_allclose(objs, sample["objs"], rtol=RTOL, atol=ATOL, equal_nan=True)
         np.testing.assert_allclose(cons, sample["cons"], rtol=RTOL, atol=ATOL, equal_nan=True)
 

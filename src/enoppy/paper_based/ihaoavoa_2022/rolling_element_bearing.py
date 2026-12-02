@@ -5,30 +5,36 @@
 # --------------------------------------------------%
 """``RollingElementBearingProblem`` from ``ihaoavoa_2022``."""
 
+from typing import Final
+
 import numpy as np
 
+from enoppy.define import define
 from enoppy.engineer import Engineer
 
 
+@define(
+    name="Rolling element bearing design problem",
+    bounds=((125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)),
+    n_dims=10,
+    n_cons=9,
+)
 class RollingElementBearingProblem(Engineer):
     """x = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10] = [Dm, Db, Z, fi, f0, Kdmin, Kdmax, theta, e, C]."""
 
-    name = "Rolling element bearing design problem"
-
-    _n_dims = 10
-    _n_cons = 9
-    _bounds = ((125.0, 150.0), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85))
-
-    D = 160
-    d = 90
-    Bw = 30
+    #: Pitch diameter, the paper's ``D``.
+    D: Final[int] = 160
+    #: Ball diameter, the paper's lowercase ``d``; spelled out so it does not fold into ``D``.
+    D_BALL: Final[int] = 90
+    #: Ball width, the paper's ``Bw``.
+    BW: Final[int] = 30
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Amend the candidate solution so it satisfies the problem's constraints."""
         x[2] = int(x[2])
         return x
 
-    def get_objs(self, x: np.ndarray) -> np.ndarray:
+    def objectives(self, x: np.ndarray) -> np.ndarray:
         """Compute the objective function values for the candidate solution."""
         gama = x[1] / x[0]
         t1 = 37.91 * (1 + (1.04 * ((1 - gama) / (1 + gama)) ** 1.72 * (x[3] / x[4] * (2 * x[4] - 1) / (2 * x[3] - 1)) ** 0.41) ** (10.0 / 3)) ** (-0.3)
@@ -36,19 +42,19 @@ class RollingElementBearingProblem(Engineer):
         f1 = fc * x[2] ** (2.0 / 3) * x[1] ** 1.8 if x[1] <= 25.4 else 3.647 * fc * x[2] ** (2.0 / 3) * x[1] ** 1.4
         return np.array([f1])
 
-    def get_cons(self, x: np.ndarray) -> np.ndarray:
+    def constraints(self, x: np.ndarray) -> np.ndarray:
         """Compute the constraint function values for the candidate solution."""
-        T = self.D - self.d - 2 * x[1]
-        xx = ((self.D - self.d) / 2 - 3 * (T / 4)) ** 2 + (self.D / 2 - T / 4 - x[1]) ** 2 - (self.d / 2 + T / 4) ** 2
-        yy = 2 * ((self.D - self.d) / 2 - 3 * T / 4) * (self.D / 2 - T / 4 - x[1])
+        T = self.D - self.D_BALL - 2 * x[1]
+        xx = ((self.D - self.D_BALL) / 2 - 3 * (T / 4)) ** 2 + (self.D / 2 - T / 4 - x[1]) ** 2 - (self.D_BALL / 2 + T / 4) ** 2
+        yy = 2 * ((self.D - self.D_BALL) / 2 - 3 * T / 4) * (self.D / 2 - T / 4 - x[1])
         theta0 = 2 * np.pi - 1.0 / np.cos(xx / yy)
 
         g1 = theta0 / (2.0 / np.sin(x[1] / x[0])) - x[2] + 1
-        g2 = x[5] * (self.D - self.d) - 2 * x[1]
-        g3 = 2 * x[1] - x[6] * (self.D - self.d)
-        g4 = x[-1] * self.Bw - x[1]
-        g5 = 0.5 * (self.D + self.d) - x[0]
-        g6 = x[0] - (0.5 + x[-2]) * (self.D + self.d)
+        g2 = x[5] * (self.D - self.D_BALL) - 2 * x[1]
+        g3 = 2 * x[1] - x[6] * (self.D - self.D_BALL)
+        g4 = x[-1] * self.BW - x[1]
+        g5 = 0.5 * (self.D + self.D_BALL) - x[0]
+        g6 = x[0] - (0.5 + x[-2]) * (self.D + self.D_BALL)
         g7 = x[-3] * x[1] - 0.5 * (self.D - x[0] - x[1])
         g8 = 0.515 - x[3]
         g9 = 0.515 - x[4]
