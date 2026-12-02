@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Speed Reducer Design Problem", bounds=((2.6, 3.6), (0.7, 0.8), (17, 28.99), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)), n_dims=7, n_cons=11)
-class SpeedReducerProblem(Engineer):
+class SpeedReducerProblem(EngineerProblem):
     """
     Depicts a gearbox that sits between the propeller and engine of an aeroplane.
 

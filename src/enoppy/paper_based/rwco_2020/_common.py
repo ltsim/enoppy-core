@@ -159,3 +159,14 @@ def equality_as_inequality(h_values: Any, epsilon: float = 1e-4) -> np.ndarray:
     Mirrors the benchmark rule ``|h(x)| - eps <= 0`` with ``eps = 1e-4``.
     """
     return np.abs(np.asarray(h_values, dtype=float)) - epsilon
+
+
+def as_float(x: np.ndarray | list[float]) -> np.ndarray:
+    """Return ``x`` as a 1-D float array, never a view of the caller's data."""
+    return np.atleast_1d(np.asarray(x, dtype=float)).copy()
+
+
+def sanitize_nonfinite(value: np.ndarray | float) -> np.ndarray:
+    """Replace non-finite entries with 1e4 (MATLAB guards ``imag(...) ~= 0``)."""
+    value = np.atleast_1d(np.asarray(value, dtype=float)).ravel()
+    return np.where(np.isfinite(value), value, 1e4)

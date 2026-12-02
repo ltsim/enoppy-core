@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Compression Spring Design Problem", bounds=((0.05, 2.0), (0.25, 1.3), (2.0, 15.0)), n_dims=3, n_cons=4)
-class CompressionSpringProblem(Engineer):
+class CompressionSpringProblem(EngineerProblem):
     """
     x = [x1, x2, x3, x4].
 

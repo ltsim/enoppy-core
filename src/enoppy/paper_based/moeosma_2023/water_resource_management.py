@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Water resource management problem", bounds=((0.01, 0.45), (0.01, 0.1), (0.01, 0.1)), n_dims=3, n_objs=5, n_cons=7)
-class WaterResourceManagementProblem(Engineer):
+class WaterResourceManagementProblem(EngineerProblem):
     """
     x =  [x1, x2, x3].
 

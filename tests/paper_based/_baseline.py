@@ -27,7 +27,7 @@ from enoppy.paper_based import _rwco_2020_legacy as legacy
 from tests.paper_based._rwco_support import REFERENCE, SEEDS, make_problem, random_point
 
 if TYPE_CHECKING:
-    from enoppy.engineer import Engineer
+    from enoppy.engineer import EngineerBase
 
 #: Where the per-problem CSV files live.
 DATA_DIR: Path = Path(__file__).parent.parent / "fixtures" / "rwco" / "data"
@@ -49,9 +49,9 @@ def path_for(rc: str) -> Path:
     return DATA_DIR / f"{rc}.csv"
 
 
-def _legacy_problem(rc: str) -> Engineer:
+def _legacy_problem(rc: str) -> EngineerBase:
     """Instantiate the frozen pre-refactor class that shares ``rc``'s name."""
-    problem: Engineer = getattr(legacy, getattr(rwco, rc).__name__)()
+    problem: EngineerBase = getattr(legacy, getattr(rwco, rc).__name__)()
     return problem
 
 

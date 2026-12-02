@@ -5,13 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 from enoppy.paper_based.pdo_2022 import WeldedBeamProblem
 
 READ_ONLY = ("name", "bounds", "n_dims", "n_objs", "n_cons", "n_eq_cons", "n_ineq_cons", "epsilon", "w", "f_penalty", "f_global", "x_global")
 
 
-class _Beam(Engineer):
+class _Beam(EngineerBase):
     """Minimal concrete problem used to exercise the base class."""
 
     _bounds = [(0.0, 1.0)] * 5
@@ -56,7 +56,7 @@ def test_penalty_defaults_and_custom_override() -> None:
     assert fallback.f_penalty == fallback.default_penalty
 
 
-class _TwoObjective(Engineer):
+class _TwoObjective(EngineerBase):
     """Declares two objectives so an explicit ``n_objs=1`` can be observed."""
 
     _n_dims = 2
@@ -68,7 +68,7 @@ class _TwoObjective(Engineer):
         return np.zeros(2)
 
 
-class _ArrayBounds(Engineer):
+class _ArrayBounds(EngineerBase):
     """Declares its bounds as an ndarray, the mutable case."""
 
     _n_dims = 2
@@ -79,7 +79,7 @@ class _ArrayBounds(Engineer):
         return np.zeros(1)
 
 
-class _WithOptimum(Engineer):
+class _WithOptimum(EngineerBase):
     """Declares both optima as class attributes."""
 
     _n_dims = 2

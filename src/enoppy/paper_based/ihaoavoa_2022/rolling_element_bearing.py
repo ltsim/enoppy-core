@@ -10,7 +10,7 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(
@@ -19,7 +19,7 @@ from enoppy.engineer import Engineer
     n_dims=10,
     n_cons=9,
 )
-class RollingElementBearingProblem(Engineer):
+class RollingElementBearingProblem(EngineerProblem):
     """x = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10] = [Dm, Db, Z, fi, f0, Kdmin, Kdmax, theta, e, C]."""
 
     #: Pitch diameter, the paper's ``D``.

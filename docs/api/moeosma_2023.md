@@ -1,21 +1,51 @@
 # moeosma 2023
 
 Engineering problems from the *Multi-objective equilibrium optimizer slime
-mould algorithm* paper ([@luo-2023]).
+mould algorithm* paper ({cite}`luo-2023`).
 
 ## Classes
 
-<div class="grid cards" markdown>
+* {py:class}`~enoppy.paper_based.moeosma_2023.SpeedReducerProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.SpringProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.HydrostaticThrustBearingProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.VibratingPlatformProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.CarSideImpactProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.WaterResourceManagementProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.BulkCarriersProblem`
+* {py:class}`~enoppy.paper_based.moeosma_2023.MultiProductBatchPlantProblem`
 
-- [SpeedReducerProblem](#enoppy.paper_based.moeosma_2023.SpeedReducerProblem)
-- [SpringProblem](#enoppy.paper_based.moeosma_2023.SpringProblem)
-- [HydrostaticThrustBearingProblem](#enoppy.paper_based.moeosma_2023.HydrostaticThrustBearingProblem)
-- [VibratingPlatformProblem](#enoppy.paper_based.moeosma_2023.VibratingPlatformProblem)
-- [CarSideImpactProblem](#enoppy.paper_based.moeosma_2023.CarSideImpactProblem)
-- [WaterResourceManagementProblem](#enoppy.paper_based.moeosma_2023.WaterResourceManagementProblem)
-- [BulkCarriersProblem](#enoppy.paper_based.moeosma_2023.BulkCarriersProblem)
-- [MultiProductBatchPlantProblem](#enoppy.paper_based.moeosma_2023.MultiProductBatchPlantProblem)
+```{eval-rst}
+.. currentmodule:: enoppy.paper_based.moeosma_2023
 
-</div>
+.. autoclass:: BulkCarriersProblem
+   :members:
+   :show-inheritance:
 
-::: enoppy.paper_based.moeosma_2023
+.. autoclass:: CarSideImpactProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: HydrostaticThrustBearingProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: MultiProductBatchPlantProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: SpeedReducerProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: SpringProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: VibratingPlatformProblem
+   :members:
+   :show-inheritance:
+
+.. autoclass:: WaterResourceManagementProblem
+   :members:
+   :show-inheritance:
+```

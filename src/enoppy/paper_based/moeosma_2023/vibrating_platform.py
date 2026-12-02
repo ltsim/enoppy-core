@@ -10,17 +10,17 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Vibrating platform design problem", bounds=((0.05, 0.5), (0.2, 0.5), (0.2, 0.6), (0.35, 0.5), (3, 6)), n_dims=5, n_objs=2, n_cons=5)
-class VibratingPlatformProblem(Engineer):
+class VibratingPlatformProblem(EngineerProblem):
     """
     x = [d1, d2, d3, b, L] = [x0, x1, x2, x3, x4].
 
     Original Ref: On improving multiobjective genetic algorithms for design optimization
 
-    Layer constants and f1 = -pi / (2 L^2) sqrt(|EI / mu|) follow the MOEOSMA authors' code
+    Layer constants and ``f1 = -pi / (2 L^2) sqrt(|EI / mu|)`` follow the MOEOSMA authors' code
     (https://github.com/Shihong-Yin/MOEOSMA).
     """
 

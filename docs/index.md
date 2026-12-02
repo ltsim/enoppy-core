@@ -1,15 +1,6 @@
----
-title: enoppy-core
-hide:
-  - navigation
-  - toc
----
-
-<div align="center" markdown>
-
 # enoppy-core
 
-**A Python library for engineering optimization problems.**
+**A curated collection of 82 real-world engineering optimization problems.**
 
 [![PyPI - Version](https://img.shields.io/pypi/v/enoppy-core?style=flat-square)](https://pypi.org/project/enoppy-core/)
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/enoppy-core?style=flat-square)](https://pypi.org/project/enoppy-core/)
@@ -19,85 +10,21 @@ hide:
 [![Docs](https://img.shields.io/github/actions/workflow/status/ltsim/enoppy-core/docs.yml?style=flat-square&logo=githubpages&label=Docs)](https://ltsim.github.io/enoppy-core/)
 [![Testing](https://img.shields.io/github/actions/workflow/status/ltsim/enoppy-core/test.yml?style=flat-square&logo=pytest&label=Testing)](https://github.com/ltsim/enoppy-core/actions)
 
-</div>
+## Overview
 
-<div class="grid cards" markdown>
+* **82 engineering problems**: Real-world single- and multi-objective constrained design problems from four benchmark suites and research papers—spanning structural, mechanical, chemical, process synthesis, power systems, power electronics, and livestock feed ration optimization—including the complete 57-problem IEEE CEC2020 real-world constrained suite.
+* **Faithful to the papers**: Each problem implements the objectives, constraints, variable bounds, and published optima or baseline references as reported in the literature, with full bibliographic metadata.
+* **Unified mathematical formulation**: Every benchmark follows a consistent formulation over decision variables, box bounds, objective functions, inequality and equality constraints, and penalty-based evaluation.
 
--   :material-engine: **82 engineering problems**
+## Contents
 
-    Real-world design problems from CEC competitions and research papers,
-    including the complete 57-problem IEEE CEC2020 real-world constrained
-    suite (RC01–RC57), from speed reducers to heat exchanger networks.
+```{toctree}
+:maxdepth: 2
 
--   :material-file-document-outline: **Faithful to the papers**
-
-    Each problem implements the objectives, constraints and bounds exactly
-    as published, with the full bibliography in `references.bib`.
-
--   :material-code-json: **One simple API**
-
-    Every problem shares the same `Engineer` interface: bounds, solution
-    creation, objectives, constraints and evaluation.
-
--   :material-cog: **Built on NumPy & SciPy**
-
-    Lightweight, vectorised and compatible with the latest Python and
-    NumPy versions.
-
-</div>
-
-## Installation
-
-```sh
-$ pip install enoppy-core
+usage
+problems/index
+custom-problems
+formulations
+api/index
+references
 ```
-
-or with `uv`:
-
-```sh
-$ uv add enoppy-core
-```
-
-or directly from GitHub:
-
-```sh
-$ pip install git+https://github.com/ltsim/enoppy-core
-```
-
-Then import it as any other module:
-
-```sh
-$ python
->>> import enoppy
->>> enoppy.__VERSION__
-```
-
-## Quickstart
-
-```python
-from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
-
-srp_prob = SpeedReducerProblem()
-print("Lower bound for this problem: ", srp_prob.lb)
-print("Upper bound for this problem: ", srp_prob.ub)
-x0 = srp_prob.create_solution()
-print("Get the objective values of x0: ", srp_prob.objectives(x0))
-print("Get the constraint values of x0: ", srp_prob.constraints(x0))
-print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
-```
-
-<div class="grid cards" markdown>
-
--   [**Usage guide** :octicons-arrow-right-24:](usage.md)
-
-    More examples, including custom penalty functions.
-
--   [**API reference** :octicons-arrow-right-24:](api/index.md)
-
-    Every module, class and method, kept separate and searchable.
-
--   [**References** :octicons-arrow-right-24:](references.md)
-
-    The papers behind the problems and how to cite this library.
-
-</div>

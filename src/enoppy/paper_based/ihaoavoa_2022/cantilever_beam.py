@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_dims=5, n_cons=1)
-class CantileverBeamProblem(Engineer):
+class CantileverBeamProblem(EngineerProblem):
     """x = [x1, x2, x3, x4, x5]."""
 
     def objectives(self, x: np.ndarray) -> np.ndarray:

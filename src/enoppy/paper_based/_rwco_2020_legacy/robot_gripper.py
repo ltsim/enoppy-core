@@ -9,12 +9,12 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 _GRIPPER_BOUNDS = np.array([(0, 60.0), (0, 60.0), (0, 90.0), (0, 90.0), (0, 90.0)])
 
 
-class RobotGripperProblem(Engineer):
+class RobotGripperProblem(EngineerBase):
     """
     Mechanical design problems.
 

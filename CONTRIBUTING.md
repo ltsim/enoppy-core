@@ -10,7 +10,7 @@ uv sync --extra dev            # project + test/lint/type-check tools
 uv run pytest                  # the test suite
 ```
 
-Add `--extra docs` and `uv run mkdocs serve` if you are working on the
+Add `--extra docs` and `uv run sphinx-autobuild docs docs/_build/html --watch src` if you are working on the
 documentation site.
 
 ## Branch names
@@ -81,11 +81,11 @@ full path and do not assume a single canonical version.
 
    ```python
    from enoppy.define import define
-   from enoppy.engineer import Engineer
+   from enoppy.engineer import EngineerBase
 
 
    @define(name="My problem", bounds=[(0.0, 1.0)] * 3, n_cons=2)
-   class MyProblem(Engineer): ...
+   class MyProblem(EngineerBase): ...
    ```
 
    Omit any argument the class should inherit; a problem that reuses a base's
@@ -93,7 +93,7 @@ full path and do not assume a single canonical version.
    itself takes a callable: `bounds=lambda cls: [(0.0, 10.0)] * cls.DIMS`.
    Passing the shape to `super().__init__(...)` still works and is what a class
    with genuinely computed behaviour uses. Bounds and counts are private to
-   `Engineer` and exposed read-only; do not assign them from a subclass.
+   `EngineerBase` and exposed read-only; do not assign them from a subclass.
 3. Implement `objectives`, and `constraints` when the problem is constrained, keeping
    the `g(x) <= 0` convention. Fold equalities as `abs(h) - 1e-4`.
 4. Declare any constant the formula reads as UPPER_CASE and `Final`:

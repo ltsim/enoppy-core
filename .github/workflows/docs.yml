@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   deploy:
-    name: mkdocs gh-deploy
+    name: sphinx gh-pages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -23,5 +23,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra docs
 
-      - name: Build and deploy docs
-        run: uv run mkdocs gh-deploy --force
+      - name: Build Sphinx docs
+        run: uv run sphinx-build -b html -W docs docs/_build/html
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/_build/html

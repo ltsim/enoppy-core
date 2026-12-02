@@ -1,47 +1,45 @@
 # API Reference
 
-This reference is organised by module. Each page lists a module's classes with
-their members grouped by category — methods and attributes are kept distinct —
-so you can jump straight to what you need.
+This reference is organised by module. Each page documents a module's classes
+and their members (methods, properties, and attributes).
 
-<div class="grid cards" markdown>
+## Core
 
--   [**Engineer**](engineer.md)
+```{toctree}
+:maxdepth: 2
+:caption: Core
 
-    ---
+engineer
+```
 
-    The abstract base class for every engineering problem in the library, and
-    the `define` decorator for declaring a problem's shape.
+* [Engineer](engineer.md) — The base classes (`EngineerBase`, `EngineerProblem`) for every engineering problem in the library, and the `define` decorator for declaring a problem's shape.
 
--   [**ihaoavoa 2022**](ihaoavoa_2022.md)
+## Utilities
 
-    ---
+```{toctree}
+:maxdepth: 2
+:caption: Utilities
 
-    Engineering problems from the IHAOAVOA 2022 paper.
+encoder
+validator
+```
 
--   [**moeosma 2023**](moeosma_2023.md)
+* [Encoder](encoder.md) — `LabelEncoder` for encoding categorical labels as integer indices.
+* [Validator](validator.md) — Input validation helpers (`is_in_bound`, `is_str_in_list`, `check_*`).
 
-    ---
+## Engineering Problems
 
-    Engineering problems from the MOEOSMA 2023 paper.
+```{toctree}
+:maxdepth: 2
+:caption: Engineering Problems
 
--   [**pdo 2022**](pdo_2022.md)
+ihaoavoa_2022
+moeosma_2023
+pdo_2022
+rwco_2020
+```
 
-    ---
-
-    Engineering problems from the PDO 2022 paper.
-
--   [**rwco 2020**](rwco_2020.md)
-
-    ---
-
-    Real-world constrained optimization problems from the RWCO 2020 test suite —
-    all 57 CEC2020 benchmarks, importable as `RC01` … `RC57`.
-
-</div>
-
-## Conventions
-
-* **Modules** are documented on dedicated pages.
-* **Classes** are listed at the top of each page as cards linking to their full documentation.
-* **Members** (methods, properties, attributes) are grouped by category and rendered with separated signatures.
+* [ihaoavoa 2022](ihaoavoa_2022.md) — Engineering problems from the IHAOAVOA 2022 paper.
+* [moeosma 2023](moeosma_2023.md) — Engineering problems from the MOEOSMA 2023 paper.
+* [pdo 2022](pdo_2022.md) — Engineering problems from the PDO 2022 paper.
+* [rwco 2020](rwco_2020.md) — Real-world constrained optimization problems from the RWCO 2020 test suite: all 57 IEEE CEC2020 benchmarks.

@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Bulk carriers design problem", bounds=((150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14.0, 18.0), (0.63, 0.75)), n_dims=6, n_objs=3, n_cons=9)
-class BulkCarriersProblem(Engineer):
+class BulkCarriersProblem(EngineerProblem):
     """
     x = [L, B, D, T, Vk, CB] = [x1, x2, x3, x4, x5, x6].
 

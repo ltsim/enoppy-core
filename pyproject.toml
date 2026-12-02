@@ -60,11 +60,10 @@ dev = [
     "mypy-coverage>=0.2.4; python_version >= '3.11'",
 ]
 docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.6.0",
-    "mkdocs-bibtex>=2.15.0",
-    "mkdocstrings[python]>=0.28.0",
-    "pymdown-extensions>=10.0",
+    "sphinx>=8.0",
+    "sphinx-autobuild>=2024.10",
+    "myst-parser>=4.0",
+    "sphinxcontrib-bibtex>=2.6",
 ]
 
 [project.urls]
@@ -125,10 +124,8 @@ convention = "numpy"
 # B027: empty methods in the abstract base are intentional optional overridables.
 # NPY002: create_solution must keep the global RNG; the baselines pin its values.
 "src/enoppy/engineer.py" = ["B027", "NPY002"]
-# E721: exact-type checks that deliberately exclude subclasses (e.g. bool).
-"src/enoppy/utils/validator.py" = ["E721"]
 # SLF001: sibling modules share the _sanitize guard of the mechanical area.
-"src/enoppy/paper_based/rwco_2020/*.py" = ["SLF001"]
+"src/enoppy/paper_based/rwco_2020/**/*.py" = ["SLF001"]
 # PLE0604: __all__ mixes names with a list comprehension of RC aliases.
 "src/enoppy/paper_based/rwco_2020/__init__.py" = ["PLE0604"]
 # ERA001: the frozen pre-refactor copy keeps the unported problems as commented code.
@@ -139,6 +136,8 @@ convention = "numpy"
 "tests/test_benchmark.py" = ["SLF001"]
 # NPY002: these tests drive the legacy global RNG on purpose, to pin reproducibility.
 "tests/paper_based/test_rwco_2020.py" = ["NPY002"]
+# INP001: Sphinx configuration file is not a Python package.
+"docs/conf.py" = ["INP001"]
 
 [tool.mypy]
 files = ["src/enoppy", "tests"]

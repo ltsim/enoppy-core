@@ -1,88 +1,67 @@
-# Usage
+# Problem Structure & Usage
 
-Every problem in enoppy shares the same `Engineer` interface. You pick a
-problem class (see the [API reference](api/index.md)), instantiate it, and
-evaluate candidate solutions.
+Every benchmark in `enoppy-core` is formulated as a bounded, constrained (or unconstrained) optimization problem over a $D$-dimensional decision vector $x = (x_1, \dots, x_D) \in \mathbb{R}^D$.
 
-## 0. The 57 CEC2020 real-world problems
+## Decision Variables and Bounds
 
-The RWCO 2020 suite is the IEEE CEC2020 competition benchmark: 57 constrained
-real-world problems, each reachable by its canonical code.
+Each decision variable $x_i$ is restricted to a box-constrained domain defined by lower and upper bounds:
 
-```python
-from enoppy.paper_based.rwco_2020 import RC01, RC34, RC57
+$$
+l_i \le x_i \le u_i, \quad i = 1, \dots, D.
+$$
 
-problem = RC01()  # Heat Exchanger Network Design (case 1)
-print(problem.name)  # official problem name
-print(problem.n_dims)  # 9 decision variables
-print(problem.n_cons)  # 8 constraints
-print(problem.f_global)  # best-known objective value from the paper
+Problems may involve continuous variables, integer/discrete variables, or mixed-integer variables. For problems with discrete or integer variables, continuous candidate vectors are rounded or mapped to valid discrete values prior to evaluating the objective and constraint functions, matching the convention of the original benchmark specifications.
 
-x0 = problem.create_solution()
-fitness = problem.evaluate(x0)
-```
+## Objective Functions
 
-The areas map to these ranges: industrial chemical processes RC01–RC07, process
-synthesis and design RC08–RC14, mechanical engineering RC15–RC33, power systems
-RC34–RC44, power electronics RC45–RC50, livestock feed ration RC51–RC57. Each
-area lives in its own module inside `enoppy.paper_based.rwco_2020`, so you can
-also import the descriptive name (`BlendingPoolingSeparationProblem`).
+A problem defines $M \ge 1$ objective functions to be minimized simultaneously:
 
-Constraints follow the competition convention: `g(x) <= 0` is feasible, and an
-equality `h(x) = 0` is folded into `|h(x)| - 1e-4 <= 0`. Integer variables are
-rounded inside the evaluator, exactly like the official MATLAB code, so passing
-a continuous vector still gives the black-box value.
+$$
+\min_{x} \; f(x) = \big(f_1(x), \dots, f_M(x)\big).
+$$
 
-## 1. Get a problem and evaluate it
+- **Single-objective problems** ($M = 1$) seek a single global minimum $f(x^*)$.
+- **Multi-objective problems** ($M > 1$) seek a Pareto-optimal trade-off front across competing objectives.
 
-```python
-from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
+## Constraints and Equality Tolerance
 
-# SRP = SpeedReducerProblem
-# SP = SpringProblem
-# HTBP = HydrostaticThrustBearingProblem
-# VPP = VibratingPlatformProblem
-# CSP = CarSideImpactProblem
-# WRMP = WaterResourceManagementProblem
-# BCP = BulkCarriersProblem
-# MPBPP = MultiProductBatchPlantProblem
+Constrained problems define $m$ inequality constraints and $p$ equality constraints. Throughout the library, feasibility follows the standard non-positive convention:
 
-srp_prob = SpeedReducerProblem()
-print("Lower bound for this problem: ", srp_prob.lb)
-print("Upper bound for this problem: ", srp_prob.ub)
-x0 = srp_prob.create_solution()
-print("Get the objective values of x0: ", srp_prob.objectives(x0))
-print("Get the constraint values of x0: ", srp_prob.constraints(x0))
-print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
-```
+$$
+g_j(x) \le 0, \quad j = 1, \dots, m.
+$$
 
-## 2. Design your own penalty function
+Equality constraints $h_k(x) = 0$ ($k = 1, \dots, p$) are folded into inequality form using a tolerance $\varepsilon = 10^{-4}$ (the IEEE CEC2020 convention):
 
-By default, enoppy combines objectives and constraints with a built-in
-penalty. You can plug in your own by passing `f_penalty` to the constructor:
+$$
+|h_k(x)| - 10^{-4} \le 0, \quad k = 1, \dots, p.
+$$
 
-```python
-import numpy as np
-from enoppy.paper_based.moeosma_2023 import HTBP
-# HTBP = HydrostaticThrustBearingProblem
+A candidate solution $x$ is feasible if and only if every inequality and folded equality constraint satisfies the $\le 0$ condition.
 
+## Penalty Formulation
 
-def penalty_func(list_objectives, list_constraints):
-    list_constraints[list_constraints < 0] = 0
-    return np.sum(list_objectives) + 1e5 * np.sum(list_constraints**2)
+To combine objective values and constraint violations into a scalar fitness value for single-objective solvers, constrained problems use an additive penalty formulation. By default, any positive constraint violation $\max(0, g_j(x))$ is penalized linearly with a large weight $w = 10^8$:
 
+$$
+F(x) = \sum_{r=1}^{M} f_r(x) + w \sum_{j=1}^{m + p} \max\big(0,\, \tilde{g}_j(x)\big),
+$$
 
-htbp_prob = HTBP(f_penalty=penalty_func)
-print("Lower bound for this problem: ", htbp_prob.lb)
-print("Upper bound for this problem: ", htbp_prob.ub)
+where $\tilde{g}_j(x)$ denotes the combined vector of inequality constraints and tolerance-folded equality constraints. Custom penalty functions can also be supplied when a different constraint-handling strategy is desired.
 
-x0 = htbp_prob.create_solution()
-print("Get the objective values of x0: ", htbp_prob.objectives(x0))
-print("Get the constraint values of x0: ", htbp_prob.constraints(x0))
-print("Evaluate with default penalty function: ", htbp_prob.evaluate(x0))
-```
+## Engineering Domains
+
+The 82 problems are drawn from four source publications, including the 57-problem IEEE CEC2020 real-world constrained optimization suite covering six engineering areas:
+
+- Industrial chemical processes
+- Process synthesis and design
+- Mechanical engineering
+- Power systems
+- Power electronics
+- Livestock feed ration optimization
 
 ## Where to go next
 
-* [API reference](api/index.md) — every module, class and method.
-* [References](references.md) — the papers behind the problems and citation info.
+* [Engineering Problems](problems/index.md) — mathematical formulations for all 82 problems.
+* [API Reference](api/index.md) — module and class documentation.
+* [References](references.md) — source publications and citation information.

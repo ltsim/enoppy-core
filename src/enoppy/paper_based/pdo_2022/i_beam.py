@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="I Beam Design Problem", bounds=((10, 50.0), (10, 80.0), (0.9, 5.0), (0.9, 5.0)), n_dims=4, n_cons=2)
-class IBeamProblem(Engineer):
+class IBeamProblem(EngineerProblem):
     """
     Minimizes the vertical deflection of a beam.
 

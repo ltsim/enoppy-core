@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 import enoppy.paper_based.rwco_2020 as rwco
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -95,13 +95,13 @@ REFERENCE: dict[str, tuple[str, int, int, float]] = {
 NONFINITE_OUTSIDE_FEASIBLE: frozenset[str] = frozenset({"RC01", "RC02", "RC24", "RC26", "RC27", "RC30", *[f"RC{i:02d}" for i in range(35, 44)]})
 
 
-def make_problem(rc: str) -> Engineer:
+def make_problem(rc: str) -> EngineerBase:
     """Instantiate the problem registered under ``rc`` (``"RC01"`` ... ``"RC57"``)."""
-    problem: Engineer = getattr(rwco, rc)()
+    problem: EngineerBase = getattr(rwco, rc)()
     return problem
 
 
-def random_point(problem: Engineer, seed: int) -> np.ndarray:
+def random_point(problem: EngineerBase, seed: int) -> np.ndarray:
     """Return a reproducible random solution, repaired for discrete variables.
 
     Problems with integer variables override :meth:`Engineer.amend_position`, and
@@ -110,12 +110,12 @@ def random_point(problem: Engineer, seed: int) -> np.ndarray:
     """
     rng = np.random.default_rng(seed)
     x = np.asarray(rng.uniform(problem.lb, problem.ub), dtype=float)
-    if type(problem).amend_position is not Engineer.amend_position:
+    if type(problem).amend_position is not EngineerBase.amend_position:
         x = np.asarray(problem.amend_position(np.array(x, dtype=float), problem.lb, problem.ub), dtype=float)
     return x
 
 
-def penalized_objective(problem: Engineer) -> Callable[[np.ndarray], float]:
+def penalized_objective(problem: EngineerBase) -> Callable[[np.ndarray], float]:
     """Return a quadratic-penalty scalar objective suitable for a bounded solver.
 
     Non-finite candidates map to a large constant instead of poisoning the

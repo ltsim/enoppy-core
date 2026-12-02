@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Three Bar Truss Design Problem", bounds=((0.0, 1.0), (0.0, 1.0)), n_dims=2, n_cons=3)
-class ThreeBarTrussProblem(Engineer):
+class ThreeBarTrussProblem(EngineerProblem):
     """
     Minimize three-bar structure weight subject to supporting a total load P acting vertically downwards.
 
