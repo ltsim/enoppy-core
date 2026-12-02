@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Car side impact design problem", bounds=((0.5, 1.5), (0.45, 1.35), (0.5, 1.5), (0.5, 1.5), (0.875, 2.625), (0.4, 1.2), (0.4, 1.2)), n_dims=7, n_objs=3, n_cons=10)

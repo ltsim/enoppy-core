@@ -21,8 +21,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META, equality_as_inequality
 
 
@@ -32,7 +32,7 @@ def _rc07_box() -> tuple[np.ndarray, np.ndarray]:
     ``Cal_par.m`` starts from the unit interval and writes single entries to it,
     so the arrays are assembled the same way. Doing that in the class body would
     leave a mutable constant shared by every instance; here the mutation ends
-    before :func:`~enoppy.define.frozen` hands the box to the class.
+    before :class:`~enoppy.functions.Static` hands the box to the class.
 
     Returns
     -------
@@ -46,7 +46,7 @@ def _rc07_box() -> tuple[np.ndarray, np.ndarray]:
     upper[[24, 26, 31, 34, 36, 28]] = 30.0
     upper[[1, 2, 4, 12, 13, 14]] = 90.0
     upper[[0, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19]] = 35.0
-    return frozen(lower), frozen(upper)
+    return Static[lower], Static[upper]
 
 
 _RC07_LB, _RC07_UB = _rc07_box()
@@ -70,7 +70,7 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(EngineerProblem):
     """
 
     #: Utility-cost polynomial coefficients of the fitted two-column model.
-    C: Final[np.ndarray] = frozen([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
+    C: Final[np.ndarray] = Static[[[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147], [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]]]
 
     #: Cal_par box: the unit interval with the composition and flow ranges overridden.
     _lb: Final[np.ndarray] = _RC07_LB

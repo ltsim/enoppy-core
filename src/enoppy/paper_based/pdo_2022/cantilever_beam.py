@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Cantilever Beam Design Problem", bounds=[(0.01, 100.0)] * 5, n_dims=5, n_cons=1)

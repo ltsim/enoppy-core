@@ -14,8 +14,8 @@ from typing import ClassVar
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL
 
 from ._sopwm import _SOPWMInverterProblem
@@ -32,6 +32,6 @@ class SOPWMFiveLevelInverterProblem(EngineerProblem):
     """
 
     DIMS: ClassVar[int] = 25
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1], dtype=float))
+    SIGNS: ClassVar[np.ndarray] = Static[np.array([1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1], dtype=float)]
     SCALE: ClassVar[float] = 0.5
     EQ_RHS: ClassVar[float] = 2 * 0.32

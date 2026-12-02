@@ -7,10 +7,12 @@ Ported from the official MATLAB helper functions inside ``cec20_func.m``:
 
 from __future__ import annotations
 
+from typing import Final
+
 import numpy as np
 from scipy.optimize import fminbound
 
-from enoppy.define import frozen
+from enoppy.functions import Static
 
 # --- Generic helpers ------------------------------------------------------
 
@@ -93,8 +95,8 @@ def ybus(linedata: np.ndarray, f: float = 1.0) -> np.ndarray:
 
 TRUSS_E = 6.98e10  # Young's elastic modulus (N/m^2)
 TRUSS_RHO = 2770.0  # density (kg/m^3)
-_TRUSS_GCOORD = frozen([[18.288, 18.288, 9.144, 9.144, 0.0, 0.0], [9.144, 0.0, 9.144, 0.0, 9.144, 0.0]])
-_TRUSS_ELEMENT = frozen([[3, 1, 4, 2, 3, 1, 4, 3, 2, 1], [5, 3, 6, 4, 4, 2, 5, 6, 3, 4]])
+_TRUSS_GCOORD: Final[np.ndarray] = Static[[[18.288, 18.288, 9.144, 9.144, 0.0, 0.0], [9.144, 0.0, 9.144, 0.0, 9.144, 0.0]]]
+_TRUSS_ELEMENT: Final[np.ndarray] = Static[[[3, 1, 4, 2, 3, 1, 4, 3, 2, 1], [5, 3, 6, 4, 4, 2, 5, 6, 3, 4]]]
 
 
 def truss_weight(section: np.ndarray) -> float:

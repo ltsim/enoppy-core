@@ -13,8 +13,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META, as_float, sanitize_nonfinite
 
 

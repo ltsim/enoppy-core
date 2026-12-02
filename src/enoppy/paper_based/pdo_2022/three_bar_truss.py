@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Three Bar Truss Design Problem", bounds=((0.0, 1.0), (0.0, 1.0)), n_dims=2, n_cons=3)

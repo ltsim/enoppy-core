@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Spring Design Problem", bounds=((0, 41.99), (1.0, 30.0), (1, 32)), n_dims=3, n_objs=2, n_cons=8)

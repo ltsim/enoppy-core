@@ -19,7 +19,7 @@ class EngineerBase(abc.ABC):
     All subclasses should implement the ``evaluate`` method for a particular problem.
 
     The shape and the optima are declared privately (``_name``, ``_bounds``,
-    ``_n_dims``, ...) by :func:`~enoppy.define.define` or as class attributes,
+    ``_n_dims``, ...) by :func:`~enoppy.functions.define` or as class attributes,
     and every one of them is exposed read-only here. The constants a problem
     formula reads are UPPER_CASE ``Final`` attributes, so no solver or caller
     edits a benchmark through an instance of it.
@@ -347,7 +347,7 @@ class EngineerBase(abc.ABC):
 
 
 class EngineerProblem(EngineerBase):
-    """Base class for every problem declared with :func:`enoppy.define.define`.
+    """Base class for every problem declared with :func:`enoppy.functions.define`.
 
     A problem subclasses this and implements :meth:`~Engineer.objectives`; the
     decorator records the name, box and counts and attaches any shared

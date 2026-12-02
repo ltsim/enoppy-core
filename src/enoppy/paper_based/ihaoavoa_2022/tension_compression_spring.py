@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Tension/compression spring design problem", bounds=((0.05, 2.0), (0.25, 1.3), (2.0, 15.0)), n_dims=3, n_cons=4)

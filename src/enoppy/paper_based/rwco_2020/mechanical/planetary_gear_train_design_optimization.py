@@ -14,8 +14,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META, as_float, equality_as_inequality
 
 
@@ -36,8 +36,8 @@ class PlanetaryGearTrainDesignOptimizationProblem(EngineerProblem):
     ``mind = [1.75, 2, 2.25, 2.5, 2.75, 3.0]`` with MATLAB 1-based indexing.
     """
 
-    PIND: Final[np.ndarray] = frozen(np.array([3, 4, 5], dtype=float))
-    MIND: Final[np.ndarray] = frozen([1.75, 2.0, 2.25, 2.5, 2.75, 3.0])
+    PIND: Final[np.ndarray] = Static[np.array([3, 4, 5], dtype=float)]
+    MIND: Final[np.ndarray] = Static[[1.75, 2.0, 2.25, 2.5, 2.75, 3.0]]
     DMAX: Final[int] = 220
     DLT22: Final[float] = 0.5
     DLT33: Final[float] = 0.5

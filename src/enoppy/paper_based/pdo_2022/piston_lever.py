@@ -9,8 +9,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Piston Lever Design Problem", bounds=((0.05, 500), (0.05, 500.0), (0.05, 120.0), (0.05, 500.0)), n_dims=4, n_cons=4)

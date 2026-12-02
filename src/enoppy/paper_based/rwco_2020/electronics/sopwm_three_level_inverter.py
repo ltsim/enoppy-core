@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL
 
 from ._sopwm import _SIGNS_THREE_LEVEL, _SOPWMInverterProblem

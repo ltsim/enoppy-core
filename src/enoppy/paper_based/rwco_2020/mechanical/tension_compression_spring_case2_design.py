@@ -12,8 +12,8 @@ from typing import Final
 
 import numpy as np
 
-from enoppy.define import define, frozen
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import Static, define
 from enoppy.paper_based.rwco_2020._common import F_GLOBAL, RC_META, as_float, sanitize_nonfinite
 
 
@@ -26,7 +26,7 @@ class TensionCompressionSpringCase2DesignProblem(EngineerProblem):
     """
 
     #: Wire-diameter table ``d`` from the official MATLAB block (values kept verbatim).
-    DIAMETERS: Final[np.ndarray] = frozen(
+    DIAMETERS: Final[np.ndarray] = Static[
         [
             0.009,
             0.0095,
@@ -71,7 +71,7 @@ class TensionCompressionSpringCase2DesignProblem(EngineerProblem):
             0.4375,
             0.5,
         ]
-    )
+    ]
 
     def amend_position(self, x: np.ndarray, lb: np.ndarray | None = None, ub: np.ndarray | None = None) -> np.ndarray:
         """Round coils and index, clamp the diameter-table index, keep x2 continuous."""

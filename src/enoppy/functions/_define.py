@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import numpy as np
 
-from ._validate import check_bounds, check_counts, check_name, check_optima
-from .engineer import EngineerBase, EngineerProblem
+from enoppy._validate import check_bounds, check_counts, check_name, check_optima
+from enoppy.engineer import EngineerBase, EngineerProblem
+
+from ._static import Static
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -22,34 +24,10 @@ _T = TypeVar("_T")
 _UNRESOLVED = object()
 
 
-def frozen(values: Any) -> np.ndarray:
-    """Return a read-only array holding a copy of ``values``.
-
-    A problem constant lives on the class, so every instance and every later
-    subclass shares it. Freezing the array makes writing into it raise
-    :class:`ValueError` instead of quietly editing the benchmark for everybody,
-    which is the runtime half of the ``Final``/``ClassVar`` annotations the
-    problems declare. The copy is taken first, so the caller keeps its own.
-
-    Parameters
-    ----------
-    values : array-like
-        Any input :func:`numpy.array` accepts.
-
-    Returns
-    -------
-    np.ndarray
-        An array with ``flags.writeable`` set to ``False``.
-    """
-    array = np.array(values, copy=True)
-    array.flags.writeable = False
-    return array
-
-
 def _copy_bounds(bounds: Bounds) -> Bounds:
     """Freeze a declared box so no two instances can share one mutable object."""
     if isinstance(bounds, np.ndarray):
-        return frozen(bounds)
+        return Static[bounds]
     return tuple((float(pair[0]), float(pair[1])) for pair in bounds)
 
 
@@ -187,8 +165,9 @@ def define(
     :meth:`EngineerBase.__init__` to resolve at instantiation.
 
     A problem's own constants are UPPER_CASE and declared ``Final`` (or
-    ``ClassVar`` when a subclass is meant to replace them), and :func:`frozen`
-    keeps an array constant from being edited in place.
+    ``ClassVar`` when a subclass is meant to replace them), and
+    :class:`~enoppy.functions.Static` keeps an array constant from being edited
+    in place.
 
     Parameters
     ----------
@@ -210,7 +189,7 @@ def define(
     f_global : float, optional
         Best-known objective value, when published.
     x_global : np.ndarray, optional
-        A known location of the optimum; frozen on the class, copied per instance.
+        A known location of the optimum; read-only on the class, copied per instance.
     epsilon : float, optional
         Equality tolerance; ``1e-4``, the CEC2020 rule, when omitted.
     w : float, optional
@@ -265,7 +244,7 @@ def define(
         if f_global is not None:
             cls._f_global = f_global
         if x_global is not None:
-            cls._x_global = frozen(np.asarray(x_global))
+            cls._x_global = Static[np.asarray(x_global)]
         if epsilon is not None:
             cls._epsilon = epsilon
         if w is not None:

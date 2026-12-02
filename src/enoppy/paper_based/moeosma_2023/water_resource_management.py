@@ -7,8 +7,8 @@
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 
 
 @define(name="Water resource management problem", bounds=((0.01, 0.45), (0.01, 0.1), (0.01, 0.1)), n_dims=3, n_objs=5, n_cons=7)

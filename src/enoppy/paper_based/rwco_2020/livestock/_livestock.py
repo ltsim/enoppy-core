@@ -16,8 +16,8 @@ from typing import ClassVar
 
 import numpy as np
 
-from enoppy.define import define
 from enoppy.engineer import EngineerProblem
+from enoppy.functions import define
 from enoppy.paper_based.rwco_2020._common import equality_as_inequality, load_data
 
 
