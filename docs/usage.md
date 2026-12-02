@@ -1,6 +1,6 @@
 # Usage
 
-Every problem in enoppy shares the same `Engineer` interface. You pick a
+Every problem in enoppy shares the same `EngineerBase` interface. You pick a
 problem class (see the [API reference](api/index.md)), instantiate it, and
 evaluate candidate solutions.
 
@@ -24,9 +24,11 @@ fitness = problem.evaluate(x0)
 
 The areas map to these ranges: industrial chemical processes RC01–RC07, process
 synthesis and design RC08–RC14, mechanical engineering RC15–RC33, power systems
-RC34–RC44, power electronics RC45–RC50, livestock feed ration RC51–RC57. Each
-area lives in its own module inside `enoppy.paper_based.rwco_2020`, so you can
-also import the descriptive name (`BlendingPoolingSeparationProblem`).
+RC34–RC44, power electronics RC45–RC50, livestock feed ration RC51–RC57. The
+classes are grouped into one subpackage per area, with each problem in its own
+module named after the class in snake_case, so you can also import the
+descriptive name (`BlendingPoolingSeparationProblem`) from the package or from
+its area package.
 
 Constraints follow the competition convention: `g(x) <= 0` is feasible, and an
 equality `h(x) = 0` is folded into `|h(x)| - 1e-4 <= 0`. Integer variables are

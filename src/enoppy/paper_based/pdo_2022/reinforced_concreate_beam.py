@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Reinforced Concreate Beam Design Problem", bounds=((0.0, 10.99), (28.0, 40.99), (5.0, 10.0)), n_dims=3, n_cons=2)
-class ReinforcedConcreateBeamProblem(Engineer):
+class ReinforcedConcreateBeamProblem(EngineerProblem):
     """
     x = [x1, x2, x3] = [index of the steel area As, width b, depth h].
 

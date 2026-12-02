@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Corrugated Bulkhead Design Problem", bounds=((0.0, 100), (0.0, 100.0), (0.0, 100.0), (0.0, 5.0)), n_dims=4, n_cons=6)
-class CorrugatedBulkheadProblem(Engineer):
+class CorrugatedBulkheadProblem(EngineerProblem):
     """[x1, x2, x3, x4] = [width, depth, length, thickness]."""
 
     def objectives(self, x: np.ndarray) -> np.ndarray:

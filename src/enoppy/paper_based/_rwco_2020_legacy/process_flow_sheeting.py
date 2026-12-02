@@ -9,10 +9,10 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 
-class ProcessFlowSheetingProblem(Engineer):
+class ProcessFlowSheetingProblem(EngineerBase):
     """
     Process design and synthesis problems.
 

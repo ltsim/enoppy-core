@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Pressure Vessel Design Problem", bounds=((0.0, 99.0), (0.0, 99.0), (10.0, 200.0), (10.0, 200.0)), n_dims=4, n_cons=4)
-class PressureVesselProblem(Engineer):
+class PressureVesselProblem(EngineerProblem):
     """
     x = [x1, x2, x3, x4].
 

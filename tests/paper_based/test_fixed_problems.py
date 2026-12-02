@@ -10,10 +10,10 @@ import pytest
 from enoppy.paper_based import ihaoavoa_2022, moeosma_2023, pdo_2022, rwco_2020
 
 if TYPE_CHECKING:
-    from enoppy.engineer import Engineer
+    from enoppy.engineer import EngineerBase
 
 
-def _points(problem: Engineer, count: int = 100) -> np.ndarray:
+def _points(problem: EngineerBase, count: int = 100) -> np.ndarray:
     return np.random.default_rng(0).uniform(problem.lb, problem.ub, (count, problem.n_dims))
 
 

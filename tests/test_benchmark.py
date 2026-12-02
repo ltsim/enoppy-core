@@ -7,10 +7,10 @@
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 
-class _Engineer(Engineer):
+class _Engineer(EngineerBase):
     def objectives(self, x: np.ndarray) -> np.ndarray:
         """Return a constant objective; only the base class is under test."""
         return np.zeros(1)

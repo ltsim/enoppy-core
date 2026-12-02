@@ -9,10 +9,10 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 
-class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
+class PropaneIsobutaneNButaneNonsharpSeparationProblem(EngineerBase):
     """
     Industrial Chemical Processes.
 

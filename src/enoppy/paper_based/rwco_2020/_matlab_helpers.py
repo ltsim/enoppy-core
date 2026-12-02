@@ -12,6 +12,27 @@ from scipy.optimize import fminbound
 
 from enoppy.define import frozen
 
+# --- Generic helpers ------------------------------------------------------
+
+
+def matlab_round(values: np.ndarray | float) -> np.ndarray | float:
+    """Round half away from zero, matching MATLAB's scalar ``round``.
+
+    Parameters
+    ----------
+    values : float or np.ndarray
+        Value(s) to round.
+
+    Returns
+    -------
+    float or np.ndarray
+        Rounded value(s), same shape as the input.
+    """
+    arr = np.asarray(values, dtype=float)
+    out = np.sign(arr) * np.floor(np.abs(arr) + 0.5)
+    return float(out) if np.ndim(values) == 0 else out
+
+
 # --- Robot gripper (RC24) -------------------------------------------------
 
 

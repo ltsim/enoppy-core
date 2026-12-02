@@ -9,10 +9,10 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 
-class HeatExchangerNetworkDesignCase1Problem(Engineer):
+class HeatExchangerNetworkDesignCase1Problem(EngineerBase):
     """
     Industrial Chemical Processes.
 

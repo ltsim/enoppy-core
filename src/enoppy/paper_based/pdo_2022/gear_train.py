@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Gear Train Design Problem", bounds=((12, 60.99), (12, 60.99), (12, 60.99), (12, 60.99)), n_dims=4)
-class GearTrainProblem(Engineer):
+class GearTrainProblem(EngineerProblem):
     """
     Unconstrained discrete design optimization problem.
 

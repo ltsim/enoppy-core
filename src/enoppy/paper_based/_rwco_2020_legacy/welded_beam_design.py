@@ -9,10 +9,10 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 
-class WeldedBeamDesignProblem(Engineer):
+class WeldedBeamDesignProblem(EngineerBase):
     """
     Mechanical design problems.
 

@@ -34,10 +34,10 @@ hide:
     Each problem implements the objectives, constraints and bounds exactly
     as published, with the full bibliography in `references.bib`.
 
--   :material-code-json: **One simple API**
+- :material-code-json: **One simple API**
 
-    Every problem shares the same `Engineer` interface: bounds, solution
-    creation, objectives, constraints and evaluation.
+    Every problem shares the same `EngineerBase` interface: bounds, solution
+  creation, objectives, constraints and evaluation.
 
 -   :material-cog: **Built on NumPy & SciPy**
 

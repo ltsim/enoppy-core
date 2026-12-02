@@ -1,21 +1,13 @@
-"""Power electronics problems from the RWCO 2020 test suite.
+"""Shared synchronous-optimal-PWM (SOPWM) machinery for RC45-RC50.
 
-Ported from the official MATLAB code of Kumar et al. (2020):
+Harmonic orders, weights, sign patterns, the weighted-harmonic-distortion
+objective, the fundamental-frequency equality and the private base class
+``_SOPWMInverterProblem``, ported from the official MATLAB evaluator
+(Kumar et al. 2020, Swarm and Evolutionary Computation 56:100693,
+DOI 10.1016/j.swevo.2020.100693; source
+https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation).
 
-    Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S.
-    *A test-suite of non-convex constrained optimization problems from the
-    real-world and some baseline results.* Swarm and Evolutionary Computation,
-    56, 100693. DOI: 10.1016/j.swevo.2020.100693
-
-Source: https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
-(``cec20_func.m`` blocks ``prob_k == 45`` ... ``prob_k == 50``, RC45-RC50).
-
-All six problems minimize the weighted harmonic distortion of a synchronous
-optimal pulse-width-modulated (SOPWM) staircase inverter. They share the same
-harmonic orders ``k``, the same switching-angle bounds ``[0, 90]`` degrees, and
-the same monotonicity constraints; they differ only in the sign pattern ``s``
-of the switching angles, the modulation index ``m``, the objective scaling, and
-the right-hand side of the fundamental-frequency equality constraint.
+Private module -- import from it only inside the ``rwco_2020`` package.
 """
 
 from __future__ import annotations
@@ -25,9 +17,8 @@ from typing import ClassVar
 import numpy as np
 
 from enoppy.define import define, frozen
-from enoppy.engineer import Engineer
-
-from ._common import F_GLOBAL, equality_as_inequality
+from enoppy.engineer import EngineerProblem
+from enoppy.paper_based.rwco_2020._common import equality_as_inequality
 
 #: Odd harmonic orders (multiples of 3 excluded) used by every SOPWM problem.
 _ORDERS = frozen(np.array([5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 35, 37, 41, 43, 47, 49, 53, 55, 59, 61, 65, 67, 71, 73, 77, 79, 83, 85, 91, 95, 97], dtype=float))
@@ -93,7 +84,7 @@ def _sopwm_equality(x: np.ndarray, signs: np.ndarray, rhs: float) -> float:
     n_eq_cons=1,
     n_ineq_cons=lambda cls: cls.DIMS - 1,
 )
-class _SOPWMInverterProblem(Engineer):
+class _SOPWMInverterProblem(EngineerProblem):
     """Shared base for the six SOPWM inverter problems (RC45-RC50).
 
     Subclasses fix the dimensionality, the sign pattern ``s``, the objective
@@ -165,63 +156,3 @@ class _SOPWMInverterProblem(Engineer):
             Concatenation of the ``D - 1`` inequalities and one folded equality.
         """
         return np.concatenate([self.inequalities(x), equality_as_inequality(self.equalities(x), self.epsilon)])
-
-
-@define(name="SOPWM for 3-Level Inverters", f_global=F_GLOBAL[45])
-class SOPWMThreeLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for a 3-level inverter (RC45)."""
-
-    DIMS: ClassVar[int] = 25
-    SIGNS: ClassVar[np.ndarray] = _SIGNS_THREE_LEVEL
-    SCALE: ClassVar[float] = 1.0
-    EQ_RHS: ClassVar[float] = 0.32  # 1 * m, m = 0.32
-
-
-@define(name="SOPWM for 5-Level Inverters", f_global=F_GLOBAL[46])
-class SOPWMFiveLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for a 5-level inverter (RC46)."""
-
-    DIMS: ClassVar[int] = 25
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1], dtype=float))
-    SCALE: ClassVar[float] = 0.5
-    EQ_RHS: ClassVar[float] = 2 * 0.32
-
-
-@define(name="SOPWM for 7-Level Inverters", f_global=F_GLOBAL[47])
-class SOPWMSevenLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for a 7-level inverter (RC47)."""
-
-    DIMS: ClassVar[int] = 25
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, -1, -1, 1, 1, 1], dtype=float))
-    SCALE: ClassVar[float] = 1.0 / 3.0
-    EQ_RHS: ClassVar[float] = 3 * 0.36
-
-
-@define(name="SOPWM for 9-Level Inverters", f_global=F_GLOBAL[48])
-class SOPWMNineLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for a 9-level inverter (RC48)."""
-
-    DIMS: ClassVar[int] = 30
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, 1, 1, 1, -1, 1, -1, -1, -1, 1, -1, -1, 1, 1, 1, 1, -1, 1, -1, -1, -1, 1, -1, -1, 1, 1, 1, 1, -1, 1], dtype=float))
-    SCALE: ClassVar[float] = 1.0 / 4.0
-    EQ_RHS: ClassVar[float] = 4 * 0.32
-
-
-@define(name="SOPWM for 11-Level Inverters", f_global=F_GLOBAL[49])
-class SOPWMElevenLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for an 11-level inverter (RC49)."""
-
-    DIMS: ClassVar[int] = 30
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, 1, 1, -1, 1, 1, -1, -1, 1, -1, -1], dtype=float))
-    SCALE: ClassVar[float] = 1.0 / 5.0
-    EQ_RHS: ClassVar[float] = 5 * 0.3333
-
-
-@define(name="SOPWM for 13-Level Inverters", f_global=F_GLOBAL[50])
-class SOPWMTirteenLevelInverterProblem(_SOPWMInverterProblem):
-    """Synchronous optimal PWM for a 13-level inverter (RC50)."""
-
-    DIMS: ClassVar[int] = 30
-    SIGNS: ClassVar[np.ndarray] = frozen(np.array([1, 1, 1, -1, 1, -1, 1, -1, 1, 1, 1, 1, -1, -1, -1, -1, 1, -1, 1, -1, 1, 1, 1, 1, -1, -1, -1, 1, -1, 1], dtype=float))
-    SCALE: ClassVar[float] = 1.0 / 6.0
-    EQ_RHS: ClassVar[float] = 6 * 0.32

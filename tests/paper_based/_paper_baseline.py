@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 MODULES: tuple[str, ...] = ("ihaoavoa_2022", "moeosma_2023", "pdo_2022")
 SEEDS: tuple[int, ...] = (0, 1)
@@ -23,10 +23,10 @@ KINDS: tuple[str, ...] = ("x", "objs", "cons")
 DATA_DIR: Path = Path(__file__).parent.parent / "fixtures"
 
 
-def problem_class(key: str) -> type[Engineer]:
+def problem_class(key: str) -> type[EngineerBase]:
     """Return the class for a ``module.Class`` key."""
     module, name = key.split(".")
-    cls: type[Engineer] = getattr(importlib.import_module(f"enoppy.paper_based.{module}"), name)
+    cls: type[EngineerBase] = getattr(importlib.import_module(f"enoppy.paper_based.{module}"), name)
     return cls
 
 
@@ -35,7 +35,7 @@ def _keys() -> list[str]:
     for module in MODULES:
         mod = importlib.import_module(f"enoppy.paper_based.{module}")
         for _, cls in inspect.getmembers(mod, inspect.isclass):
-            if issubclass(cls, Engineer) and cls.__module__.startswith(f"{mod.__name__}."):
+            if issubclass(cls, EngineerBase) and cls.__module__.startswith(f"{mod.__name__}."):
                 keys.append(f"{module}.{cls.__name__}")
     return sorted(set(keys))
 
@@ -49,7 +49,7 @@ def path_for(key: str) -> Path:
     return DATA_DIR / module / f"{name}.csv"
 
 
-def evaluate_at(problem: Engineer, x: np.ndarray) -> dict[str, np.ndarray]:
+def evaluate_at(problem: EngineerBase, x: np.ndarray) -> dict[str, np.ndarray]:
     """Compute objectives and constraints at an already amended solution."""
     return {
         "x": x,

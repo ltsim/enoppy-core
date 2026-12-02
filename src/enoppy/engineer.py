@@ -12,7 +12,7 @@ from typing import ClassVar
 import numpy as np
 
 
-class Engineer(abc.ABC):
+class EngineerBase(abc.ABC):
     """
     Defines an abstract class for engineering design problems.
 
@@ -344,3 +344,37 @@ class Engineer(abc.ABC):
     def __call__(self, x: np.ndarray) -> np.ndarray:
         """Evaluate the candidate solution."""
         return self.evaluate(x)
+
+
+class EngineerProblem(EngineerBase):
+    """Base class for every problem declared with :func:`enoppy.define.define`.
+
+    A problem subclasses this and implements :meth:`~Engineer.objectives`; the
+    decorator records the name, box and counts and attaches any shared
+    ``mixins``. The concrete :meth:`objectives` below is only a stand-in so a
+    problem whose objective comes from a mixin is still instantiable; a class
+    that supplies no objective of its own is rejected at decoration time by
+    ``@define(strict=True)`` and would otherwise raise ``NotImplementedError``
+    when evaluated.
+    """
+
+    def objectives(self, x: np.ndarray) -> np.ndarray:
+        """Raise because the problem implements no objective of its own.
+
+        Parameters
+        ----------
+        x : np.ndarray
+            Candidate vector; unused.
+
+        Returns
+        -------
+        np.ndarray
+            Never returns.
+
+        Raises
+        ------
+        NotImplementedError
+            Always, unless a subclass or a mixin overrides this method.
+        """
+        msg = f"{type(self).__name__} must implement objectives() or declare a mixin that does"
+        raise NotImplementedError(msg)

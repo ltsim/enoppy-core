@@ -40,6 +40,24 @@ so you can jump straight to what you need.
 
 </div>
 
+## Utilities
+
+<div class="grid cards" markdown>
+
+-   [**Encoder**](encoder.md)
+
+    ---
+
+    `LabelEncoder`, which maps categorical labels to integer indices and back.
+
+-   [**Validator**](validator.md)
+
+    ---
+
+    Bounds, string, boolean, number and sequence validation helpers.
+
+</div>
+
 ## Conventions
 
 * **Modules** are documented on dedicated pages.

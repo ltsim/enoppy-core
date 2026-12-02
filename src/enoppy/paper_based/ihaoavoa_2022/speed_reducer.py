@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Speed reducer design problem", bounds=((2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.8, 8.3), (2.9, 3.9), (5.0, 5.5)), n_dims=7, n_cons=11)
-class SpeedReducerProblem(Engineer):
+class SpeedReducerProblem(EngineerProblem):
     """
     x = [x1, x2, x3, x4, x5, x6, x7].
 

@@ -14,8 +14,7 @@ import numpy as np
 import pytest
 
 import enoppy.paper_based.rwco_2020 as rwco
-from enoppy.engineer import Engineer
-from enoppy.paper_based.rwco_2020 import chemical, electronics, livestock, mechanical, power, synthesis
+from enoppy.engineer import EngineerBase
 from tests.paper_based._rwco_support import ALL_RC, NONFINITE_OUTSIDE_FEASIBLE, REFERENCE, make_problem, random_point
 
 SAMPLE_SEED = 1234
@@ -24,7 +23,7 @@ SAMPLE_SEED = 1234
 @pytest.mark.parametrize("rc", ALL_RC)
 def test_alias_resolves_to_an_engineer(rc: str) -> None:
     """Every RC01-RC57 name resolves to an Engineer subclass."""
-    assert issubclass(getattr(rwco, rc), Engineer), f"{rc} is not an Engineer problem"
+    assert issubclass(getattr(rwco, rc), EngineerBase), f"{rc} is not an Engineer problem"
 
 
 def test_public_exports_complete() -> None:
@@ -137,13 +136,13 @@ def test_no_duplicate_classes_across_areas() -> None:
     assert len({id(t) for t in targets}) == len(targets)
 
 
-def test_area_modules_do_not_shadow_each_other() -> None:
-    """No two area modules export the same class object under different names."""
-    seen: dict[int, str] = {}
-    for module in (chemical, electronics, livestock, mechanical, power, synthesis):
-        for name, obj in vars(module).items():
-            if isinstance(obj, type) and obj.__module__ == module.__name__:
-                if id(obj) in seen:
-                    msg = f"{module.__name__}.{name} duplicates {seen[id(obj)]}"
-                    raise AssertionError(msg)
-                seen[id(obj)] = f"{module.__name__}.{name}"
+def test_each_problem_lives_in_its_area_module() -> None:
+    """Every RC alias is defined in a non-private module inside an area subpackage."""
+    for rc in ALL_RC:
+        module = getattr(rwco, rc).__module__
+        parts = module.split(".")
+        assert parts[:3] == ["enoppy", "paper_based", "rwco_2020"], f"{rc} is defined in {module}"
+        assert len(parts) == 5, f"{rc} should live in rwco_2020.<area>.<module>, found {module}"
+        area, stem = parts[3], parts[4]
+        assert not area.startswith("_"), f"{rc} should live in a public area package, found {area}"
+        assert not stem.startswith("_"), f"{rc} should live in its own module, found {stem}"

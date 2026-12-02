@@ -68,13 +68,13 @@ problem.constraints(x)  # constraints, <= 0 means feasible
 problem.evaluate(x)  # penalized fitness (what a solver minimizes)
 ```
 
-Every code also has a descriptive name, and each engineering area lives in its own
-module:
+Every code also has a descriptive name, and each problem lives in its own module
+named after the class, grouped into one subpackage per engineering area:
 
 ```python
 from enoppy.paper_based.rwco_2020 import BlendingPoolingSeparationProblem
-from enoppy.paper_based.rwco_2020.chemical import BlendingPoolingSeparationProblem
-from enoppy.paper_based.rwco_2020.mechanical import WeldedBeamDesignProblem
+from enoppy.paper_based.rwco_2020.chemical.blending_pooling_separation import BlendingPoolingSeparationProblem
+from enoppy.paper_based.rwco_2020.mechanical.welded_beam_design import WeldedBeamDesignProblem
 ```
 
 The paper-based problems keep their original class names:
@@ -195,10 +195,12 @@ and validated against the published optima. `D` = decision variables,
 | `enoppy.paper_based.moeosma_2023` | 8 | Speed reducer, spring, hydrostatic thrust bearing, vibrating platform, car side impact, water resources, bulk carriers, multi-product batch plant |
 | `enoppy.paper_based.pdo_2022` | 12 | Welded beam, pressure vessel, compression spring, speed reducer, three-bar truss, gear train, cantilever beam, I-beam, tubular column, piston lever, corrugated bulkhead, reinforced concrete beam |
 
-## The `Engineer` interface
+## The `EngineerBase` interface
 
-Every problem subclasses `enoppy.engineer.Engineer`, an `abc.ABC`. The interface is
-deliberately small: bounds in, objectives and constraints out.
+Every problem is declared with `@define` and inherits
+`enoppy.engineer.EngineerProblem`, the concrete base that supplies the engine.
+An instance of any problem is an `EngineerBase`. The interface is deliberately
+small: bounds in, objectives and constraints out.
 
 | Member | Meaning |
 | --- | --- |
@@ -229,50 +231,76 @@ are kept for callers that already use them.
 
 ### Declaring a problem with `@define`
 
-A new problem subclasses `Engineer` and implements `objectives` (and
-`constraints` when constrained). Its name, box and counts are declared with the
-`enoppy.define` decorator, which writes the private class attributes and returns
-the same class:
+A new problem inherits `EngineerProblem` from `enoppy.engineer` and implements
+`objectives` (and `constraints` when constrained). `EngineerProblem` is `object` at
+runtime, so it declares nothing; the `@define` decorator supplies the real
+`EngineerBase` base and records the name, box and counts as private class attributes:
 
 ```python
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Cantilever beam design problem", bounds=[(0.01, 100.0)] * 5, n_cons=1)
-class CantileverBeamProblem(Engineer):
+class CantileverBeamProblem(EngineerProblem):
     def objectives(self, x): ...
     def constraints(self, x): ...
 ```
 
+The decorated class is returned unchanged when it declares no mixins. With
+`mixins=` the decorator returns a class whose bases are `(decorated class,
+*mixins)`, so the problem's own methods win over the shared base, which in turn
+wins over `EngineerProblem`. The class keeps the original name, module, qualified
+name and docstring, so pickling, `isinstance` and introspection behave as usual.
+An explicit `class X(Engineer)` also works, though a problem source should derive
+from `EngineerProblem`.
+
 Keyword-only arguments: `name`, `bounds`, `n_dims`, `n_objs`, `n_cons`,
-`n_eq_cons`, `n_ineq_cons`, `f_global`, `x_global`, `epsilon`, `w`, and `of`.
+`n_eq_cons`, `n_ineq_cons`, `f_global`, `x_global`, `epsilon`, `w`, `mixins`, and
+`strict`.
 
 **Every argument is optional, and an omitted one is not written** — the class
-keeps what its parent declared. A problem that only changes the objective of a
-shared base declares just those two things:
+keeps what its parent or a mixin declared. A problem that only changes the
+objective of a shared base passes that base through `mixins=` and declares just
+what it changes:
 
 ```python
-@define(name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
-class OptimalPowerFlowFuelCostProblem(_IEEEThirtyBusProblem): ...
+@define(mixins=(_IEEEThirtyBusProblem,), name="Optimal Power Flow (Minimization of Fuel Cost)", f_global=F_GLOBAL[38])
+class OptimalPowerFlowFuelCostProblem(EngineerProblem): ...
 ```
+
+`mixins` accepts one class or a sequence of classes. They are inserted after the
+decorated class in the runtime bases, so the shared `objectives`/`constraints`
+resolve without the problem naming the base itself. Duplicates are dropped, and a
+class may not be its own mixin.
 
 `bounds`, `n_dims`, `n_objs`, `n_cons`, `n_eq_cons` and `n_ineq_cons` may also be
 a callable taking the class, resolved per instantiation. That is how a base
 shared by several problems declares a shape that depends on its subclasses:
 
 ```python
-@define(name="SOPWM inverter", bounds=lambda cls: [(0.0, 90.0)] * cls.DIMS, n_dims=lambda cls: cls.DIMS)
-class _SOPWMInverterProblem(Engineer):
+@define(
+    mixins=(_SOPWMInverterProblem,),
+    name="SOPWM inverter",
+    bounds=lambda cls: [(0.0, 90.0)] * cls.DIMS,
+    n_dims=lambda cls: cls.DIMS,
+)
+class SOPWMThreeLevelInverterProblem(EngineerProblem):
     DIMS: ClassVar[int] = 25
 ```
 
-`bounds` and `x_global` are copied per instance, so one problem can never edit
-another's box. `of=SomeBase` asserts the inheritance at decoration time. The
-private attributes the decorator writes (`_bounds`, `_n_dims`, ...) can be
-declared directly instead, and the base constructor still accepts the same
-values — the decorator is sugar, not a second mechanism. `f_penalty` stays
-injectable through the inherited constructor.
+With `strict=True` (the default) the callable is also called once at decoration
+time and its result is validated. A callable that cannot resolve yet — for
+example because it reads a constant a later subclass supplies — is not an error:
+that field is left for `Engineer.__init__` to resolve at instantiation.
+`strict=False` keeps only the `bounds`/`n_dims` length check, which always runs.
+
+`bounds` and `x_global` are copied or frozen per instance, so one problem can
+never edit another's box. The private attributes the decorator writes
+(`_bounds`, `_n_dims`, ...) can be declared directly instead, and the base
+constructor still accepts the same values — the decorator is sugar, not a second
+mechanism. `f_penalty` stays injectable through the inherited constructor. There
+is no `of=` argument: mixing in a shared base is what `mixins=` is for.
 
 ### Problem constants are UPPER_CASE and final
 
@@ -281,7 +309,7 @@ coefficients — is an upper-case constant:
 
 ```python
 @define(name="Piston lever design problem", bounds=..., n_cons=7)
-class PistonLeverProblem(Engineer):
+class PistonLeverProblem(EngineerProblem):
     L: Final[float] = 240.0
     P: Final[int] = 1500
     theta: Final[float] = np.pi / 4
@@ -355,6 +383,42 @@ print(result.fun, "published optimum:", problem.f_global)
 For large problems (RC35–RC43 reach 158 variables and 148 constraints), pre-screen
 with `problem.constraints` — the default penalty is `1e8` per unit of violation, so
 infeasible points dominate the landscape.
+
+## Utilities
+
+`enoppy.utils` carries small standalone helpers; they are not part of the
+`EngineerBase` interface.
+
+`LabelEncoder` maps categorical labels to integer indices:
+
+```python
+from enoppy.utils import LabelEncoder
+
+encoder = LabelEncoder()
+codes = encoder.fit_transform(["b", "a", "b"])  # array([1, 0, 1])
+encoder.inverse_transform(codes)  # array(['b', 'a', 'b'])
+```
+
+`transform` raises `ValueError` on an unseen label instead of inventing a code,
+`inverse_transform` raises on a non-integer or out-of-range code, and both raise
+while the encoder is unfitted. `unique_labels` and `label_to_index` expose the
+learned vocabulary.
+
+The validators (`is_in_bound`, `is_str_in_list`, `check_int`, `check_float`,
+`check_str`, `check_bool`, `check_tuple_int`, `check_tuple_float`) return the
+validated value and raise `ValueError` otherwise:
+
+```python
+from enoppy.utils import check_int, is_in_bound
+
+check_int("layers", 3.0, bound=(1, 10))  # 3
+is_in_bound(10, (0, 10))  # True — inclusive for tuples and lists
+```
+
+Semantics worth knowing: bounds are inclusive for tuple **and** list inputs;
+single-element tuples are accepted where a sequence is expected; `check_int`
+accepts integral floats (`3.0`) but rejects booleans and `3.5`; `check_float`
+accepts integers but rejects booleans.
 
 ## Development
 

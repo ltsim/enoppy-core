@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define, frozen
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Multi-product batch plant problem", bounds=tuple([(0.51, 3.49)] * 3 + [(250, 2500)] * 3 + [(6, 20), (4, 16), (40, 700), (10, 450)]), n_dims=10, n_objs=3, n_cons=10)
-class MultiProductBatchPlantProblem(Engineer):
+class MultiProductBatchPlantProblem(EngineerProblem):
     """
     x = [N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2] = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10].
 

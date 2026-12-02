@@ -8,6 +8,7 @@ stays possible, editing a shared array does not.
 
 from __future__ import annotations
 
+import abc
 import ast
 import importlib
 import pathlib
@@ -16,7 +17,7 @@ from typing import Any
 
 import numpy as np
 
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerBase
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "enoppy" / "paper_based"
@@ -113,24 +114,50 @@ def test_only_the_shared_keys_are_class_variables() -> None:
 
 def test_no_constant_shadows_an_engineer_member() -> None:
     """A class attribute over a base property would silently change what callers read."""
-    members = {name for name in dir(Engineer) if not name.startswith("__")}
+    members = {name for name in dir(EngineerBase) if not name.startswith("__")}
     clashes = [f"{path.name}:{cls.name}.{name}" for path, cls in _problem_classes() for node in cls.body if (name := _binding_name(node)) and name in members]
     assert not clashes, f"constants shadowing Engineer members: {clashes}"
+
+
+def _shared_bindings(obj: type) -> list[tuple[str, Any]]:
+    """Return ``(owner, value)`` for every constant bound along ``obj``'s MRO.
+
+    A problem's own namespace lives on the authored class that ``@define`` puts at
+    ``__mro__[1]``; the generated class only holds the metadata. Reading
+    ``vars(obj)`` alone would therefore find nothing to check.
+    """
+    bindings: list[tuple[str, Any]] = []
+    for base in obj.__mro__:
+        if base in (EngineerBase, abc.ABC, object):
+            continue
+        for key, value in vars(base).items():
+            if key in SHAPE_KEYS or key.startswith(("_abc", "__")) or callable(value) or isinstance(value, property):
+                continue
+            bindings.append((f"{base.__module__}.{base.__qualname__}.{key}", value))
+    return bindings
 
 
 def test_constants_hold_immutable_values() -> None:
     """A shared value cannot be edited in place: scalars, tuples or frozen arrays."""
     offenders = []
-    for module, obj in _declared_problems():
-        for key, value in vars(obj).items():
-            if key in SHAPE_KEYS or key.startswith(("_abc", "__")) or callable(value) or isinstance(value, property):
-                continue
+    for _module, obj in _declared_problems():
+        for where, value in _shared_bindings(obj):
             if isinstance(value, np.ndarray):
                 if value.flags.writeable:
-                    offenders.append(f"{module}.{obj.__name__}.{key} is a writable array")
+                    offenders.append(f"{where} is a writable array")
             elif not isinstance(value, (int, float, bool, str, bytes, tuple, frozenset)):
-                offenders.append(f"{module}.{obj.__name__}.{key} holds a mutable {type(value).__name__}")
+                offenders.append(f"{where} holds a mutable {type(value).__name__}")
     assert not offenders, "\n".join(offenders)
+
+
+def test_every_problem_derives_from_problem_base() -> None:
+    """Every problem names ``EngineerProblem`` as its only base; ``@define`` injects ``Engineer``."""
+    offenders = [
+        f"{path.relative_to(ROOT)}:{cls.name} has bases {[ast.unparse(base) for base in cls.bases]}"
+        for path, cls in _problem_classes()
+        if [ast.unparse(base) for base in cls.bases] != ["EngineerProblem"]
+    ]
+    assert not offenders, f"problem classes must derive from EngineerProblem alone: {offenders}"
 
 
 def test_module_tables_are_read_only() -> None:

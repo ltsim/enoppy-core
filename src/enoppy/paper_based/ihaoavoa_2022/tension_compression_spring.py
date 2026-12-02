@@ -8,11 +8,11 @@
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Tension/compression spring design problem", bounds=((0.05, 2.0), (0.25, 1.3), (2.0, 15.0)), n_dims=3, n_cons=4)
-class TensionCompressionSpringProblem(Engineer):
+class TensionCompressionSpringProblem(EngineerProblem):
     """x = [x1, x2, x3] = [d, D, N]."""
 
     def objectives(self, x: np.ndarray) -> np.ndarray:

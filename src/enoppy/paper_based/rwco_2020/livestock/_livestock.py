@@ -1,21 +1,12 @@
-"""Livestock feed ration optimization problems from the RWCO 2020 test suite.
+"""Shared livestock feed-ration machinery for RC51-RC57.
 
-Ported from the official MATLAB code of Kumar et al. (2020):
+The official FunctionRM feed and dairy tables, the beef- and dairy-constraint
+builders, and the private base class ``_LivestockFeedRationProblem``, ported
+from the official MATLAB evaluator (Kumar et al. 2020, Swarm and Evolutionary
+Computation 56:100693, DOI 10.1016/j.swevo.2020.100693; source
+https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation).
 
-    Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S.
-    *A test-suite of non-convex constrained optimization problems from the
-    real-world and some baseline results.* Swarm and Evolutionary Computation,
-    56, 100693. DOI: 10.1016/j.swevo.2020.100693
-
-Source: https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
-(``cec20_func.m`` blocks ``prob_k == 51`` ... ``prob_k == 57``, RC51-RC57).
-
-Each problem minimizes the cost ``x . P[0]`` of a feed ration subject to
-nutrient limits taken from the official input tables ``FunctionRM_feed.csv``
-(beef cattle, RC51-RC54) and ``FunctionRM_dairy.csv`` (dairy cattle,
-RC55-RC57). The beef cases share 14 inequalities plus one equality; the dairy
-cases are pure equality systems with a single zero inequality returned by the
-MATLAB evaluator.
+Private module -- import from it only inside the ``rwco_2020`` package.
 """
 
 from __future__ import annotations
@@ -26,9 +17,8 @@ from typing import ClassVar
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
-
-from ._common import F_GLOBAL, equality_as_inequality, load_data
+from enoppy.engineer import EngineerProblem
+from enoppy.paper_based.rwco_2020._common import equality_as_inequality, load_data
 
 
 @functools.cache
@@ -173,7 +163,7 @@ def _dairy_constraints(x: np.ndarray, case: int) -> np.ndarray:
     n_eq_cons=lambda cls: 1 if cls.BEEF else 6,
     n_ineq_cons=lambda cls: 14 if cls.BEEF else 1,
 )
-class _LivestockFeedRationProblem(Engineer):
+class _LivestockFeedRationProblem(EngineerProblem):
     """Shared base for the seven livestock feed ration problems (RC51-RC57).
 
     Subclasses fix the ingredient count, the data table, and the constraint
@@ -252,66 +242,3 @@ class _LivestockFeedRationProblem(Engineer):
             Concatenation of the inequalities and folded equalities.
         """
         return np.concatenate([self.inequalities(x), equality_as_inequality(self.equalities(x), self.epsilon)])
-
-
-@define(name="Livestock Feed Ration - Beef Cattle (case 1)", f_global=F_GLOBAL[51])
-class LivestockFeedRationBeefCattleCase1Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for beef cattle, case 1 (RC51)."""
-
-    DIMS: ClassVar[int] = 59
-    RC: ClassVar[int] = 51
-    BEEF: ClassVar[bool] = True
-
-
-@define(name="Livestock Feed Ration - Beef Cattle (case 2)", f_global=F_GLOBAL[52])
-class LivestockFeedRationBeefCattleCase2Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for beef cattle, case 2 (RC52)."""
-
-    DIMS: ClassVar[int] = 59
-    RC: ClassVar[int] = 52
-    BEEF: ClassVar[bool] = True
-
-
-@define(name="Livestock Feed Ration - Beef Cattle (case 3)", f_global=F_GLOBAL[53])
-class LivestockFeedRationBeefCattleCase3Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for beef cattle, case 3 (RC53)."""
-
-    DIMS: ClassVar[int] = 59
-    RC: ClassVar[int] = 53
-    BEEF: ClassVar[bool] = True
-
-
-@define(name="Livestock Feed Ration - Beef Cattle (case 4)", f_global=F_GLOBAL[54])
-class LivestockFeedRationBeefCattleCase4Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for beef cattle, case 4 (RC54)."""
-
-    DIMS: ClassVar[int] = 59
-    RC: ClassVar[int] = 54
-    BEEF: ClassVar[bool] = True
-
-
-@define(name="Livestock Feed Ration - Dairy Cattle (case 1)", f_global=F_GLOBAL[55])
-class LivestockFeedRationDairyCattleCase1Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for dairy cattle, case 1 (RC55)."""
-
-    DIMS: ClassVar[int] = 64
-    RC: ClassVar[int] = 55
-    BEEF: ClassVar[bool] = False
-
-
-@define(name="Livestock Feed Ration - Dairy Cattle (case 2)", f_global=F_GLOBAL[56])
-class LivestockFeedRationDairyCattleCase2Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for dairy cattle, case 2 (RC56)."""
-
-    DIMS: ClassVar[int] = 64
-    RC: ClassVar[int] = 56
-    BEEF: ClassVar[bool] = False
-
-
-@define(name="Livestock Feed Ration - Dairy Cattle (case 3)", f_global=F_GLOBAL[57])
-class LivestockFeedRationDairyCattleCase3Problem(_LivestockFeedRationProblem):
-    """Livestock feed ration optimization for dairy cattle, case 3 (RC57)."""
-
-    DIMS: ClassVar[int] = 64
-    RC: ClassVar[int] = 57
-    BEEF: ClassVar[bool] = False

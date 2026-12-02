@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Hydrostatic thrust bearing design problem", bounds=((1.0, 16.0), (1.0, 16.0), (1e-06, 1.6e-05), (1.0, 16.0)), n_dims=4, n_objs=2, n_cons=7)
-class HydrostaticThrustBearingProblem(Engineer):
+class HydrostaticThrustBearingProblem(EngineerProblem):
     """x = [x1, x2, x3, x4] = [R, R0, mu, Q]."""
 
     GAMMA: Final[float] = 0.0307

@@ -125,10 +125,8 @@ convention = "numpy"
 # B027: empty methods in the abstract base are intentional optional overridables.
 # NPY002: create_solution must keep the global RNG; the baselines pin its values.
 "src/enoppy/engineer.py" = ["B027", "NPY002"]
-# E721: exact-type checks that deliberately exclude subclasses (e.g. bool).
-"src/enoppy/utils/validator.py" = ["E721"]
 # SLF001: sibling modules share the _sanitize guard of the mechanical area.
-"src/enoppy/paper_based/rwco_2020/*.py" = ["SLF001"]
+"src/enoppy/paper_based/rwco_2020/**/*.py" = ["SLF001"]
 # PLE0604: __all__ mixes names with a list comprehension of RC aliases.
 "src/enoppy/paper_based/rwco_2020/__init__.py" = ["PLE0604"]
 # ERA001: the frozen pre-refactor copy keeps the unported problems as commented code.

@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Spring Design Problem", bounds=((0, 41.99), (1.0, 30.0), (1, 32)), n_dims=3, n_objs=2, n_cons=8)
-class SpringProblem(Engineer):
+class SpringProblem(EngineerProblem):
     """
     x = [x1, x2, x3] = [d, D, N].
 

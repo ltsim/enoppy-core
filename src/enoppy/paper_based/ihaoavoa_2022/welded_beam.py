@@ -10,11 +10,11 @@ from typing import Final
 import numpy as np
 
 from enoppy.define import define
-from enoppy.engineer import Engineer
+from enoppy.engineer import EngineerProblem
 
 
 @define(name="Welded beam design problem", bounds=((0.1, 2.0), (0.1, 10.0), (0.1, 10.0), (0.1, 2.0)), n_dims=4, n_cons=7)
-class WeldedBeamProblem(Engineer):
+class WeldedBeamProblem(EngineerProblem):
     """
     x = [x1, x2, x3, x4] = [h, l, t, b].
 

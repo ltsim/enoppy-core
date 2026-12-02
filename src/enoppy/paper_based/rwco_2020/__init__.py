@@ -5,8 +5,8 @@ Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S. (2020
 and some baseline results.* Swarm and Evolutionary Computation, 56, 100693.
 DOI: 10.1016/j.swevo.2020.100693
 
-The 57 problems are grouped by engineering area. Every problem is available both
-under its descriptive class name and as ``RC01`` … ``RC57``:
+Each problem lives in its own module inside the package. Every problem is
+available both under its descriptive class name and as ``RC01`` … ``RC57``:
 
 Examples
 --------
@@ -16,75 +16,63 @@ Examples
 """
 
 from ._common import F_GLOBAL, RC_META
-from .chemical import (
-    BlendingPoolingSeparationProblem,
-    HaverlyPoolingProblem,
-    HeatExchangerNetworkDesignCase1Problem,
-    HeatExchangerNetworkDesignCase2Problem,
-    OptimalOperationAlkylationUnitProblem,
-    PropaneIsobutaneNButaneNonsharpSeparationProblem,
-    ReactorNetworkDesignProblem,
-)
-from .electronics import (
-    SOPWMElevenLevelInverterProblem,
-    SOPWMFiveLevelInverterProblem,
-    SOPWMNineLevelInverterProblem,
-    SOPWMSevenLevelInverterProblem,
-    SOPWMThreeLevelInverterProblem,
-    SOPWMTirteenLevelInverterProblem,
-)
-from .livestock import (
-    LivestockFeedRationBeefCattleCase1Problem,
-    LivestockFeedRationBeefCattleCase2Problem,
-    LivestockFeedRationBeefCattleCase3Problem,
-    LivestockFeedRationBeefCattleCase4Problem,
-    LivestockFeedRationDairyCattleCase1Problem,
-    LivestockFeedRationDairyCattleCase2Problem,
-    LivestockFeedRationDairyCattleCase3Problem,
-)
-from .mechanical import (
-    FourStageGearBoxProblem,
-    GasTransmissionCompressorDesignProblem,
-    GearTrainDesignProblem,
-    HimmelblauConstrainedProblem,
-    HydrostaticThrustBearingDesignProblem,
-    MultipleDiskClutchBrakeDesignProblem,
-    OptimalDesignIndustrialRefrigerationSystemProblem,
-    PlanetaryGearTrainDesignOptimizationProblem,
-    PressureVesselDesignProblem,
-    RobotGripperProblem,
-    RollingElementBearingProblem,
-    StepConePulleyProblem,
-    TenBarTrussDesignProblem,
-    TensionCompressionSpringCase2DesignProblem,
-    TensionCompressionSpringDesignProblem,
-    ThreeBarTrussDesignProblem,
-    TopologyOptimizationProblem,
-    WeightMinimizationSpeedReducerProblem,
-    WeldedBeamDesignProblem,
-)
-from .power import (
-    MicrogridPowerFlowGridConnectedProblem,
-    MicrogridPowerFlowIslandedProblem,
-    OptimalDroopControllerActivePowerLossProblem,
-    OptimalDroopControllerReactivePowerLossProblem,
-    OptimalPowerFlowActivePowerLossProblem,
-    OptimalPowerFlowFuelCostProblem,
-    OptimalPowerFlowLossAndFuelCostProblem,
-    OptimalSizingDGActivePowerLossProblem,
-    OptimalSizingDGCapacitorsReactivePowerLossProblem,
-    OptimalSizingSinglePhaseDGPhaseBalancingProblem,
-    WindFarmLayoutProblem,
-)
-from .synthesis import (
-    MultiProductBatchPlantProblem,
-    ProcessDesignProblem,
-    ProcessFlowSheetingProblem,
-    ProcessSynthesis01Problem,
-    ProcessSynthesis02Problem,
-    ProcessSynthesisAndDesignProblem,
-    TwoReactorProblem,
-)
+from .chemical.blending_pooling_separation import BlendingPoolingSeparationProblem
+from .chemical.haverly_pooling import HaverlyPoolingProblem
+from .chemical.heat_exchanger_network_design_case1 import HeatExchangerNetworkDesignCase1Problem
+from .chemical.heat_exchanger_network_design_case2 import HeatExchangerNetworkDesignCase2Problem
+from .chemical.optimal_operation_alkylation_unit import OptimalOperationAlkylationUnitProblem
+from .chemical.propane_isobutane_n_butane_nonsharp_separation import PropaneIsobutaneNButaneNonsharpSeparationProblem
+from .chemical.reactor_network_design import ReactorNetworkDesignProblem
+from .electronics.sopwm_eleven_level_inverter import SOPWMElevenLevelInverterProblem
+from .electronics.sopwm_five_level_inverter import SOPWMFiveLevelInverterProblem
+from .electronics.sopwm_nine_level_inverter import SOPWMNineLevelInverterProblem
+from .electronics.sopwm_seven_level_inverter import SOPWMSevenLevelInverterProblem
+from .electronics.sopwm_three_level_inverter import SOPWMThreeLevelInverterProblem
+from .electronics.sopwm_tirteen_level_inverter import SOPWMTirteenLevelInverterProblem
+from .livestock.livestock_feed_ration_beef_cattle_case1 import LivestockFeedRationBeefCattleCase1Problem
+from .livestock.livestock_feed_ration_beef_cattle_case2 import LivestockFeedRationBeefCattleCase2Problem
+from .livestock.livestock_feed_ration_beef_cattle_case3 import LivestockFeedRationBeefCattleCase3Problem
+from .livestock.livestock_feed_ration_beef_cattle_case4 import LivestockFeedRationBeefCattleCase4Problem
+from .livestock.livestock_feed_ration_dairy_cattle_case1 import LivestockFeedRationDairyCattleCase1Problem
+from .livestock.livestock_feed_ration_dairy_cattle_case2 import LivestockFeedRationDairyCattleCase2Problem
+from .livestock.livestock_feed_ration_dairy_cattle_case3 import LivestockFeedRationDairyCattleCase3Problem
+from .mechanical.four_stage_gear_box import FourStageGearBoxProblem
+from .mechanical.gas_transmission_compressor_design import GasTransmissionCompressorDesignProblem
+from .mechanical.gear_train_design import GearTrainDesignProblem
+from .mechanical.himmelblau_constrained import HimmelblauConstrainedProblem
+from .mechanical.hydrostatic_thrust_bearing_design import HydrostaticThrustBearingDesignProblem
+from .mechanical.multiple_disk_clutch_brake_design import MultipleDiskClutchBrakeDesignProblem
+from .mechanical.optimal_design_industrial_refrigeration_system import OptimalDesignIndustrialRefrigerationSystemProblem
+from .mechanical.planetary_gear_train_design_optimization import PlanetaryGearTrainDesignOptimizationProblem
+from .mechanical.pressure_vessel_design import PressureVesselDesignProblem
+from .mechanical.robot_gripper import RobotGripperProblem
+from .mechanical.rolling_element_bearing import RollingElementBearingProblem
+from .mechanical.step_cone_pulley import StepConePulleyProblem
+from .mechanical.ten_bar_truss_design import TenBarTrussDesignProblem
+from .mechanical.tension_compression_spring_case2_design import TensionCompressionSpringCase2DesignProblem
+from .mechanical.tension_compression_spring_design import TensionCompressionSpringDesignProblem
+from .mechanical.three_bar_truss_design import ThreeBarTrussDesignProblem
+from .mechanical.topology_optimization import TopologyOptimizationProblem
+from .mechanical.weight_minimization_speed_reducer import WeightMinimizationSpeedReducerProblem
+from .mechanical.welded_beam_design import WeldedBeamDesignProblem
+from .power.microgrid_power_flow_grid_connected import MicrogridPowerFlowGridConnectedProblem
+from .power.microgrid_power_flow_islanded import MicrogridPowerFlowIslandedProblem
+from .power.optimal_droop_controller_active_power_loss import OptimalDroopControllerActivePowerLossProblem
+from .power.optimal_droop_controller_reactive_power_loss import OptimalDroopControllerReactivePowerLossProblem
+from .power.optimal_power_flow_active_power_loss import OptimalPowerFlowActivePowerLossProblem
+from .power.optimal_power_flow_fuel_cost import OptimalPowerFlowFuelCostProblem
+from .power.optimal_power_flow_loss_and_fuel_cost import OptimalPowerFlowLossAndFuelCostProblem
+from .power.optimal_sizing_dg_active_power_loss import OptimalSizingDGActivePowerLossProblem
+from .power.optimal_sizing_dg_capacitors_reactive_power_loss import OptimalSizingDGCapacitorsReactivePowerLossProblem
+from .power.optimal_sizing_single_phase_dg_phase_balancing import OptimalSizingSinglePhaseDGPhaseBalancingProblem
+from .power.wind_farm_layout import WindFarmLayoutProblem
+from .synthesis.multi_product_batch_plant import MultiProductBatchPlantProblem
+from .synthesis.process_design import ProcessDesignProblem
+from .synthesis.process_flow_sheeting import ProcessFlowSheetingProblem
+from .synthesis.process_synthesis01 import ProcessSynthesis01Problem
+from .synthesis.process_synthesis02 import ProcessSynthesis02Problem
+from .synthesis.process_synthesis_and_design import ProcessSynthesisAndDesignProblem
+from .synthesis.two_reactor import TwoReactorProblem
 
 # --- Canonical CEC2020 names ------------------------------------------------
 
