@@ -76,16 +76,16 @@ full path and do not assume a single canonical version.
 1. Add a module to the package for the source paper and define the class there.
    Re-export it from `__init__.py`, add its short alias, and list both in
    `__all__`.
-2. Declare the shape with the `enoppy.define` decorator, which sets the class
+2. Declare the shape with the `define` decorator, which sets the class
    attributes and returns the class unchanged:
 
    ```python
-   from enoppy.define import define
-   from enoppy.engineer import EngineerBase
+   from enoppy.engineer import EngineerProblem
+   from enoppy.functions import define
 
 
    @define(name="My problem", bounds=[(0.0, 1.0)] * 3, n_cons=2)
-   class MyProblem(EngineerBase): ...
+   class MyProblem(EngineerProblem): ...
    ```
 
    Omit any argument the class should inherit; a problem that reuses a base's
@@ -101,19 +101,25 @@ full path and do not assume a single canonical version.
    ```python
    from typing import ClassVar, Final
 
+   import numpy as np
+
+   from enoppy.engineer import EngineerProblem
+   from enoppy.functions import Static, define
+
 
    @define(name="My problem", bounds=lambda cls: [(0.0, 1.0)] * cls.DIMS, n_dims=lambda cls: cls.DIMS)
-   class MyProblem(Engineer):
+   class MyProblem(EngineerProblem):
        DIMS: ClassVar[int] = 3  # a subclass replaces this one
        LOAD: Final[int] = 1500  # this one is fixed
+       TABLE: Final[np.ndarray] = Static[[1.0, 2.0, 3.0]]
    ```
 
    `ClassVar` is only for a base's key that a subclass is meant to replace —
    mypy rejects an override of a `Final`, and rejects writing either of them
    through an instance. Names stay UPPER_CASE even when the paper writes `D` and
    `d` for two different quantities; the pair becomes `D` and `D_BALL`. Tables
-   are tuples; arrays go through `enoppy.define.frozen`, which returns a
-   read-only copy so a shared table cannot be edited in place.
+   are tuples; arrays go through `Static[...]` from `enoppy.functions`, which
+   returns a read-only copy so a shared table cannot be edited in place.
    `tests/test_problem_constants.py` checks every problem class in the package
    against this rule.
 5. Add the class to `tests/paper_based/test_package_layout.py` and record its
